@@ -2516,12 +2516,12 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
       <h4>Accounts and sync</h4>
       <p>This website syncs progress according to the <b>signed-in email account</b>, not the browser. Sign in with the same approved email on another device to load the same progress. Different accounts on the same browser keep separate progress.</p>
       <p>If you used the app before accounts were introduced, the existing local progress on that device is uploaded to the first account created there. A new account on a device with no previous progress starts empty. If you are signed out, changes are saved only in this browser and will not appear on other devices.</p>
-      <p>Cloud sync runs automatically at most once every 20 seconds while you are working. Press <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or use the <b>Sync</b> button on the Specialties home, to sync immediately. The app also syncs when the page is hidden or closed, and retries unsynced changes the next time you open it. <b>Lock</b> signs you out but does not delete anything.</p>
+      <p>Cloud sync runs automatically at most once every 60 seconds while you are working. Press <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or use the <b>Sync</b> button on the Specialties home, to sync immediately. The app also syncs when the page is hidden or closed, and retries unsynced changes the next time you open it. If you try to close or reload the page while changes are still unsynced, the browser may ask you to confirm before leaving. <b>Lock</b> signs you out but does not delete anything.</p>
       <p>New accounts need developer approval before they can sync. Until approved, the app shows <b>Pending approval.</b></p>
 
       <h4>Progress and storage</h4>
       <p>Progress, saved runs, notes, flags, highlights, revision sets and text settings are stored in this browser and synced to your approved account. Local autosave runs every five seconds.</p>
-      <p><b>Local safety net:</b> if cloud sync fails, your progress is not lost. Every change is saved in this browser first. The app keeps a pending-sync marker and retries automatically every 20 seconds while open, when the connection returns, when the page is hidden or closed, and the next time you open the site and sign in to the same account. Press <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or use <b>Sync</b> on the Specialties home, to retry immediately.</p>
+      <p><b>Local safety net:</b> if cloud sync fails, your progress is not lost. Every change is saved in this browser first. The app keeps a pending-sync marker and retries automatically every 60 seconds while open, when the connection returns, when the page is hidden or closed, and the next time you open the site and sign in to the same account. Press <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or use <b>Sync</b> on the Specialties home, to retry immediately.</p>
       <p>Keep this browser's site data until the sync succeeds. If you switch to another account before an unsynced change is uploaded, the local copy is backed up in this browser but is not automatically merged into the first account later. If two devices change the same progress while offline, the last device to sync wins for conflicting changes.</p>
     </div>
   </div>
@@ -7590,8 +7590,9 @@ $("passwordInput").focus();
   let allowed = false;
   let applyingRemote = false;
   let syncTimer = null;
+  let syncButtonBusy = false;
   let syncGeneration = 0;
-  const SYNC_INTERVAL = 20000;
+  const SYNC_INTERVAL = 60000;
 
   /* Replace the old shared-password form. */
   const oldForm = document.getElementById("passwordForm");
@@ -7812,6 +7813,12 @@ $("passwordInput").focus();
     .sync-toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));z-index:200;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;box-shadow:0 12px 30px -12px color-mix(in srgb,var(--ink) 30%,transparent);opacity:0;pointer-events:none;transform:translate(-50%,-8px);transition:opacity .16s ease,transform .16s ease;}
     .sync-toast.show{opacity:1;transform:translate(-50%,0);}
     .sync-toast.error{color:var(--bad);border-color:var(--bad);}
+    #btnSync.sync-pending{position:relative;border-color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 10%,transparent);animation:syncPendingPulse 2.2s ease-in-out infinite;}
+    #btnSync.syncing{opacity:.8;cursor:wait;}
+    #btnSync.syncing svg{animation:syncSpin 1s linear infinite;}
+    @keyframes syncPendingPulse{0%,100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 8%,transparent);}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--warn) 12%,transparent);}}
+    @keyframes syncSpin{to{transform:rotate(360deg);}}
+    @media (prefers-reduced-motion: reduce){#btnSync.sync-pending{animation:none;}#btnSync.syncing svg{animation:none;}}
   `;
   document.head.appendChild(syncToastStyle);
 
@@ -8121,6 +8128,7 @@ $("passwordInput").focus();
     if (!currentUser || !allowed) return;
     syncGeneration++;
     localStorage.setItem(syncDirtyKey(currentUser.uid), "1");
+    updateSyncButtonState();
     scheduleSync();
   }
 
@@ -8151,23 +8159,30 @@ $("passwordInput").focus();
       } else {
         scheduleSync();
       }
+      updateSyncButtonState();
       return true;
     } catch (error) {
       console.error("Cloud sync failed", error);
+      updateSyncButtonState();
       scheduleSync();
       return false;
     }
   }
 
   async function forceSync() {
+    if (syncButtonBusy) return;
     if (!currentUser || !allowed) {
       showSyncToast("Sign in to sync.", true);
       return;
     }
+    syncButtonBusy = true;
+    updateSyncButtonState();
     clearTimeout(syncTimer);
     syncTimer = null;
     showSyncToast("Syncing…");
     const synced = await pushState(currentUser);
+    syncButtonBusy = false;
+    updateSyncButtonState();
     showSyncToast(synced ? "Progress synced." : "Sync failed. Check your connection.", !synced);
   }
 
@@ -8175,6 +8190,25 @@ $("passwordInput").focus();
     return !!currentUser
       && allowed
       && localStorage.getItem(syncDirtyKey(currentUser.uid)) === "1";
+  }
+
+  function updateSyncButtonState() {
+    const button = document.getElementById("btnSync");
+    if (!button) return;
+    const pending = hasPendingSync();
+    button.classList.toggle("sync-pending", pending);
+    button.classList.toggle("syncing", syncButtonBusy);
+    button.disabled = syncButtonBusy;
+    button.title = syncButtonBusy
+      ? "Syncing…"
+      : pending
+        ? "Unsynced changes — click to sync"
+        : "Sync progress now (⌘J / Ctrl J)";
+    button.setAttribute("aria-label", syncButtonBusy
+      ? "Syncing progress"
+      : pending
+        ? "Unsynced changes — sync now"
+        : "Sync progress now");
   }
 
   function deviceLabel() {
@@ -8362,6 +8396,7 @@ $("passwordInput").focus();
 
       claimLocalState(user.uid);
       unlockApp();
+      updateSyncButtonState();
     } catch (error) {
       console.error("Account check failed", error);
       allowed = false;
@@ -8394,6 +8429,7 @@ $("passwordInput").focus();
       }
       setUnverified(false);
       setAuthMode("signin", false);
+      updateSyncButtonState();
       const gate = document.getElementById("passwordGate");
       const error = document.getElementById("passwordError");
       if (gate.classList.contains("hidden") || !error.textContent) {
@@ -8435,8 +8471,11 @@ $("passwordInput").focus();
     if (hasPendingSync()) pushState(currentUser);
   });
 
-  window.addEventListener("beforeunload", () => {
-    if (hasPendingSync()) pushState(currentUser);
+  window.addEventListener("beforeunload", event => {
+    if (!hasPendingSync()) return;
+    pushState(currentUser);
+    event.preventDefault();
+    event.returnValue = "";
   });
 
   emailInput.focus();
