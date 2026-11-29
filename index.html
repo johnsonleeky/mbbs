@@ -7903,7 +7903,30 @@ $("passwordInput").focus();
         await credential.user.sendEmailVerification();
         setError("Check your email (including spam) for verification, then wait for approval and sign in.");
       } else {
-        await auth.signInWithEmailAndPassword(email, password);
+        const credential = await auth.signInWithEmailAndPassword(email, password);
+        const signedInUser = credential.user;
+        await signedInUser.reload();
+
+        const verified = signedInUser.emailVerified ||
+          signedInUser.providerData.some(provider => provider.providerId === "google.com");
+
+        if (!verified) {
+          setUnverified(true);
+          showGate("Please verify your email, then sign in again.");
+          return;
+        }
+
+        setUnverified(false);
+        const allowSnap = await db.doc(`allowedUsers/${signedInUser.email.toLowerCase()}`).get();
+
+        if (!allowSnap.exists) {
+          await requestAccess(signedInUser);
+          showGate("Pending approval. Please check back later.");
+          return;
+        }
+
+        if (!unlocked) location.reload();
+        return;
       }
     } catch (error) {
       setError(authError(error));
