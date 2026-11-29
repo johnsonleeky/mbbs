@@ -7911,28 +7911,8 @@ $("passwordInput").focus();
         }
       } else {
         const credential = await auth.signInWithEmailAndPassword(email, password);
-        const signedInUser = credential.user;
-        await signedInUser.reload();
-
-        const verified = signedInUser.emailVerified ||
-          signedInUser.providerData.some(provider => provider.providerId === "google.com");
-
-        if (!verified) {
-          setUnverified(true);
-          showGate("Please verify your email, then sign in again.");
-          return;
-        }
-
-        setUnverified(false);
-        const allowSnap = await db.doc(`allowedUsers/${signedInUser.email.toLowerCase()}`).get();
-
-        if (!allowSnap.exists) {
-          await requestAccess(signedInUser);
-          showGate("Pending approval. Please check back later.");
-          return;
-        }
-
-        if (!unlocked) location.reload();
+        await credential.user.reload();
+        await processSignedInUser(credential.user);
         return;
       }
     } catch (error) {
@@ -8274,25 +8254,16 @@ $("passwordInput").focus();
     return false;
   }
 
-  auth.onAuthStateChanged(async user => {
+  let authProcessChain = Promise.resolve();
+
+  async function runSignedInUser(user) {
+    if (unlocked && currentUser && currentUser.uid === user.uid) return;
+
     currentUser = user;
     allowed = false;
     if (syncTimer) {
       clearTimeout(syncTimer);
       syncTimer = null;
-    }
-
-    if (!user) {
-      setUnverified(false);
-      setAuthMode("signin", false);
-      const gate = document.getElementById("passwordGate");
-      const error = document.getElementById("passwordError");
-      if (gate.classList.contains("hidden") || !error.textContent) {
-        showGate();
-      } else {
-        emailInput.focus();
-      }
-      return;
     }
 
     const verified = user.emailVerified ||
@@ -8400,6 +8371,39 @@ $("passwordInput").focus();
           ? "Could not upload this device's progress. Check your connection and try again."
           : "Could not load your account. Please try again.");
     }
+  }
+
+  function processSignedInUser(user) {
+    if (!user) return Promise.resolve();
+    const run = () => runSignedInUser(user).catch(error => {
+      console.error("Account check failed", error);
+      allowed = false;
+      showGate("Could not load your account. Please try again.");
+    });
+    authProcessChain = authProcessChain.then(run, run);
+    return authProcessChain;
+  }
+
+  auth.onAuthStateChanged(async user => {
+    if (!user) {
+      currentUser = null;
+      allowed = false;
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+      }
+      setUnverified(false);
+      setAuthMode("signin", false);
+      const gate = document.getElementById("passwordGate");
+      const error = document.getElementById("passwordError");
+      if (gate.classList.contains("hidden") || !error.textContent) {
+        showGate();
+      } else {
+        emailInput.focus();
+      }
+      return;
+    }
+    await processSignedInUser(user);
   });
 
   document.getElementById("btnLock")?.addEventListener("click", () => {
