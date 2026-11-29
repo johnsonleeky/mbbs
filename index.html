@@ -7711,6 +7711,7 @@ $("passwordInput").focus();
   const resendButton = form.querySelector("#btnAuthResend");
   let authMode = "signin";
   let helpTimer = null;
+  let justCreatedAccount = false;
 
   const FIELD_HELP = {
     email: "Enter a valid e-mail address. Check your spam or junk folders if you do not receive a verification email. Verification works best with Gmail.",
@@ -7899,9 +7900,15 @@ $("passwordInput").focus();
     setBusy(true);
     try {
       if (authMode === "create") {
-        const credential = await auth.createUserWithEmailAndPassword(email, password);
-        await credential.user.sendEmailVerification();
-        setError("Check your email (including spam) for verification, then wait for approval and sign in.");
+        justCreatedAccount = true;
+        try {
+          const credential = await auth.createUserWithEmailAndPassword(email, password);
+          await credential.user.sendEmailVerification();
+          setError("Check your email (including spam) for verification, then wait for approval and sign in.");
+        } catch (error) {
+          justCreatedAccount = false;
+          throw error;
+        }
       } else {
         const credential = await auth.signInWithEmailAndPassword(email, password);
         const signedInUser = credential.user;
@@ -8293,7 +8300,11 @@ $("passwordInput").focus();
 
     if (!verified) {
       setUnverified(true);
-      showGate("Please verify your email, then sign in again.");
+      if (justCreatedAccount) {
+        justCreatedAccount = false;
+      } else {
+        showGate("Please verify your email, then sign in again.");
+      }
       return;
     }
 
