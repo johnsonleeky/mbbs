@@ -2097,6 +2097,10 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 5.5v15"/><path d="M9 7.5h6M9 11h5"/></svg>
         <span>User Guide</span>
       </button>
+      <button class="menu-item" id="btnChangeLog" role="menuitem" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span>Change Log</span>
+      </button>
       <button class="menu-item" id="btnThemes" role="menuitem" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.2" cy="8.2" r="2.6"/><circle cx="15.8" cy="8.2" r="2.6"/><circle cx="8.2" cy="15.8" r="2.6"/><circle cx="15.8" cy="15.8" r="2.6"/></svg>
         <span>Select Theme</span>
@@ -2491,7 +2495,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
     <div class="guide-body">
       <h4>Getting around</h4>
       <ul>
-        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Select Theme</b> and <b>Lock</b>.</li>
+        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Change Log</b>, <b>Select Theme</b> and <b>Lock</b>.</li>
         <li>On the Specialties home, open a specialty or <b>Review</b>.</li>
         <li>Runs save automatically. <b>← All topics</b> leaves a run; <b>Resume last run</b> reopens the newest one.</li>
         <li>On a specialty page, use <b>Find a topic</b> and the status chips to narrow the topic list.</li>
@@ -2550,6 +2554,82 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
     </div>
   </div>
 </div>
+</div>
+
+<div class="modal-back hidden" id="changeLogModal" role="dialog" aria-modal="true" aria-labelledby="changeLogTitle">
+  <div class="modal guide-modal">
+    <div class="guide-head">
+      <h3 id="changeLogTitle">Change Log</h3>
+      <button class="btn ghost small" id="btnCloseChangeLog" type="button">Close</button>
+    </div>
+    <div class="guide-body">
+      <h4>29 Nov 2026</h4>
+      <ul>
+        <li><b>Accounts</b> — immediate pending-approval message and a clearer Sign in / Create account switch.</li>
+        <li><b>Sync</b> — 60-second autosync, amber Sync button for unsynced changes, and a browser warning when closing unsynced.</li>
+        <li><b>Guide</b> — condensed and updated for accounts and sync.</li>
+      </ul>
+
+      <h4>28 Nov 2026</h4>
+      <ul>
+        <li><b>Accounts and sync</b> — email accounts, per-account progress, approval, cross-device sync, manual Sync / ⌘J.</li>
+        <li><b>Reading</b> — Text Settings for text size and line spacing.</li>
+        <li><b>Notes</b> — movable and resizable Notes panel, including partly off-screen use.</li>
+        <li><b>Quiz UI</b> — simpler toolbar and updated question menu.</li>
+      </ul>
+
+      <h4>23–25 Nov 2026</h4>
+      <ul>
+        <li><b>Lock screen</b> — tulip scene, Didone title and two honeybees with desynchronised flower routes.</li>
+      </ul>
+
+      <h4>15–16 Nov 2026</h4>
+      <ul>
+        <li><b>Search</b> — global topic and question search with keyboard navigation, previews and progressive results.</li>
+        <li><b>Hub</b> — topic control rail, year filter above progress stats and excluded-year notice.</li>
+        <li><b>Figures</b> — faster image delivery and a figure lightbox.</li>
+      </ul>
+
+      <h4>12–13 Nov 2026</h4>
+      <ul>
+        <li>Per-specialty exam-year filters.</li>
+        <li>Section finder, question map and mobile quiz dock.</li>
+        <li>Topic terminology and accessibility updates.</li>
+      </ul>
+
+      <h4>9 Nov 2026</h4>
+      <ul>
+        <li>Selectable colour themes.</li>
+        <li>Review by flagged across specialties.</li>
+        <li>Animated home progress ring and interactive flower.</li>
+      </ul>
+
+      <h4>6–7 Nov 2026</h4>
+      <ul>
+        <li>Added 2026 final MB questions and rationales, plus content cleanup.</li>
+        <li>Review by year mock exams.</li>
+        <li>Quiet Paper card design and streamlined quiz actions.</li>
+        <li>About and User Guide added.</li>
+      </ul>
+
+      <h4>5 Nov 2026</h4>
+      <ul>
+        <li>Specialty-scoped Mixed Review.</li>
+        <li>Masthead navigation, specialty card artwork and a draggable scratchpad.</li>
+        <li>MCQ and answer-choice repairs.</li>
+      </ul>
+
+      <h4>20 Oct 2026</h4>
+      <ul>
+        <li>Split the master document into the deployable site with optimised figures and a repeatable build.</li>
+      </ul>
+
+      <h4>15 Oct 2026</h4>
+      <ul>
+        <li>First version of the HKU MBBS Question Bank.</li>
+      </ul>
+    </div>
+  </div>
 </div>
 
 <div id="searchBackdrop" class="search-backdrop hidden">
@@ -5240,6 +5320,13 @@ $("btnCloseGuide").addEventListener("click", closeGuide);
 $("guideModal").addEventListener("click", event => { if(event.target === $("guideModal")) closeGuide(); });
 document.addEventListener("keydown", event => { if(event.key === "Escape" && !$("guideModal").classList.contains("hidden")) closeGuide(); });
 
+function openChangeLog(){ closeHeaderMenu(false); $("changeLogModal").classList.remove("hidden"); $("btnCloseChangeLog").focus(); }
+function closeChangeLog(){ $("changeLogModal").classList.add("hidden"); $("btnMenuToggle").focus(); }
+$("btnChangeLog").addEventListener("click", openChangeLog);
+$("btnCloseChangeLog").addEventListener("click", closeChangeLog);
+$("changeLogModal").addEventListener("click", event => { if(event.target === $("changeLogModal")) closeChangeLog(); });
+document.addEventListener("keydown", event => { if(event.key === "Escape" && !$("changeLogModal").classList.contains("hidden")) closeChangeLog(); });
+
 const THEME_KEY = "hku_mbbs_theme_v1";
 const THEMES = [
   { id: "rose", name: "Rose", tag: "current", meta: "#FFF6FA", colors: ["#B12D63", "#FFB7D5", "#FFE4EF", "#FFF6FA"] },
@@ -5934,6 +6021,7 @@ function openSearch(){
   closeQuestionMap(false);
   if(!$("aboutModal").classList.contains("hidden")) closeAbout();
   if(!$("guideModal").classList.contains("hidden")) closeGuide();
+  if(!$("changeLogModal").classList.contains("hidden")) closeChangeLog();
   if(!$("themesModal").classList.contains("hidden")) closeThemes();
   searchOpen = true;
   searchReturnFocus = fallback;
@@ -6135,7 +6223,7 @@ document.addEventListener("keydown", e=>{
   if(!unlocked || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if(!$("flagPanel").classList.contains("hidden") || !$("highlightPopup").classList.contains("hidden")) return;
   if(window.getSelection() && !window.getSelection().isCollapsed) return;
-  if(!$("incompleteModal").classList.contains("hidden") || !$("resumeModal").classList.contains("hidden") || !$("aboutModal").classList.contains("hidden") || !$("guideModal").classList.contains("hidden") || !$("readingModal").classList.contains("hidden") || !$("quizMoreMenu").classList.contains("hidden")) return;
+  if(!$("incompleteModal").classList.contains("hidden") || !$("resumeModal").classList.contains("hidden") || !$("aboutModal").classList.contains("hidden") || !$("guideModal").classList.contains("hidden") || !$("changeLogModal").classList.contains("hidden") || !$("readingModal").classList.contains("hidden") || !$("quizMoreMenu").classList.contains("hidden")) return;
   if(part && QS()[queue[idx]] && QS()[queue[idx]].written && $("qOpts").classList.contains("hidden")) return;
   if(!$("screen-quiz").classList.contains("hidden")){
     const q = QS()[queue[idx]];
