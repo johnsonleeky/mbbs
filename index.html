@@ -796,6 +796,8 @@ header.top{
 .guide-body h4{font-size:13.5px; font-weight:800; color:var(--theme-gold,#A57B32); margin:18px 0 3px;}
 .guide-body h4:first-of-type{margin-top:0;}
 .guide-body p{font-size:13.5px; color:var(--ink);}
+.guide-body ul{margin:2px 0 0; padding-left:18px; color:var(--ink); font-size:13.5px; line-height:1.5;}
+.guide-body li{margin:3px 0;}
 .guide-body b{color:var(--accent);}
 .guide-body .about-highlight{color:var(--accent); font-weight:800;}
 .guide-body .guide-warning{
@@ -2488,41 +2490,63 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
     </div>
     <div class="guide-body">
       <h4>Getting around</h4>
-      <p>Use the menu for <b>About</b>, <b>User Guide</b>, <b>Select Theme</b> and <b>Lock</b>. On the Specialties home, choose a specialty card or <b>Review</b>. Runs save automatically; use <b>← All topics</b> to leave a run, and <b>Resume last run</b> reopens the newest saved run. On a specialty page, use <b>Find a topic</b> and the status chips to narrow a long topic list.</p>
+      <ul>
+        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Select Theme</b> and <b>Lock</b>.</li>
+        <li>On the Specialties home, open a specialty or <b>Review</b>.</li>
+        <li>Runs save automatically. <b>← All topics</b> leaves a run; <b>Resume last run</b> reopens the newest one.</li>
+        <li>On a specialty page, use <b>Find a topic</b> and the status chips to narrow the topic list.</li>
+      </ul>
 
-      <h4>Search</h4>
-      <p>Use the <b>Search</b> button on the Specialties home, or press <b>⌘K</b> on a Mac or <b>Ctrl K</b> on Windows, to search topics, question stems, answer choices, notes, flags and actions from any screen. Use <b>↑</b> and <b>↓</b> to move through the results and <b>Enter</b> to open one. Topics open their specialty page; questions open a preview without changing a saved run; notes and flags open their linked question; actions run the matching command.</p>
+      <h4>Search and year filter</h4>
+      <ul>
+        <li><b>Search</b> on the Specialties home, or press <b>⌘K</b> on a Mac or <b>Ctrl K</b> on Windows, to search topics, question stems, choices, notes, flags and actions. Use <b>↑/↓</b> and <b>Enter</b> to open a result.</li>
+        <li>Questions open as previews without changing a saved run; notes and flags open their linked question; actions run the matching command.</li>
+        <li>In a specialty, the <b>Filter</b> strip above the progress stats excludes ticked years (<b>2026–2020</b>, or <b>Older</b> for 2019 and earlier). Counts update and excluded years are listed below.</li>
+        <li>The filter is per specialty and remembered in this browser. Mixed review respects each specialty’s filter; <b>Review by year</b> has its own year picker.</li>
+      </ul>
 
-      <h4>Year filter</h4>
-      <p>Open a specialty and use the <b>Filter</b> strip above the progress stats. Tick exam years to leave them out of that specialty's questions: 2026 down to 2020, or <b>Older</b> for 2019 and earlier. Excluded years appear in a warning below the strip, and question counts update automatically. The choice applies only to that specialty and is remembered in this browser. Mixed review respects each specialty's filter; <b>Review by year</b> keeps its own year picker.</p>
+      <h4>Answering and revision</h4>
+      <ul>
+        <li>Select an answer and choose <b>Check answer</b>. Use <b>↑/↓</b> to move between choices.</li>
+        <li><b>Back</b>, <b>Next</b> and <b>Jump</b> move around. <b>Next</b> skips checking; checked answers stay locked.</li>
+        <li><b>Map</b> shows the whole run, including correct, incorrect, flagged and unchecked questions. On phones, quiz actions stay in a sticky bottom bar.</li>
+        <li>You can return to unanswered questions or finish anyway. Unanswered scorable questions count as incorrect and join the revision set.</li>
+        <li>Wrong answers join the topic’s revision set. Clear them by answering correctly later or deleting the attempt that added them.</li>
+      </ul>
 
-      <h4>Answering questions</h4>
-      <p>Select an answer and choose <b>Check answer</b>. Use <b>↑</b> and <b>↓</b> to move between answer choices. Use <b>Back</b>, <b>Next</b> and <b>Jump</b> to move around; <b>Next</b> moves on without checking the answer, and checked answers stay locked. Open <b>Map</b> to see the whole run, including correct, incorrect, flagged and not-checked questions. On phones, the main quiz actions stay in a sticky bottom bar. If you finish with unanswered questions, you can return to them or finish anyway. Unanswered scorable questions count as incorrect and join the revision set.</p>
+      <h4>Notes and flags</h4>
+      <ul>
+        <li><b>Notes</b> autosaves. Drag its header to move it — it can sit partly off-screen — or drag the bottom-right corner to resize.</li>
+        <li><b>Flag</b> marks a question. The <b>⋯</b> menu holds <b>Jump</b>, <b>Text Settings</b>, <b>Flagged</b>, <b>Finish Run</b> and <b>Abandon</b>.</li>
+        <li><b>Text Settings</b> changes text size and line spacing for questions, explanations and notes, and remembers the choice in this browser.</li>
+        <li>Select question text and choose <b>Save highlight</b> to highlight it.</li>
+        <li>Notes, flags and highlights stay until removed; clearing attempt history does not remove them.</li>
+      </ul>
 
-      <h4>Revision sets</h4>
-      <p>Wrong answers are added to the topic's revision set. Answer them correctly in a later run, or delete the attempt that added them, to clear them.</p>
-
-      <h4>Notes, flags and highlights</h4>
-      <p><b>Notes</b> saves automatically as you type; drag its header to move it (it can sit partly off-screen), or its bottom-right corner to resize. <b>Flag</b> marks a question for attention; the <b>⋯</b> menu holds the <b>Jump</b> form, <b>Text Settings</b>, <b>Flagged</b>, <b>Finish Run</b> and <b>Abandon</b>. <b>Text Settings</b> changes text size and line spacing for questions, explanations and notes, and remembers the choice in this browser. Select question text and choose <b>Save highlight</b> to highlight it. Notes, flags and highlights stay in this browser until you remove them; clearing attempt history does not remove them.</p>
-
-      <h4>Review</h4>
-      <p><b>Review by shuffle</b> draws unseen questions first, then repeats when necessary. Choose the specialty, question type and run length. Wrong answers join the revision set of the specialty they came from.</p>
-      <p><b>Review by flagged</b> collects every flagged question from the specialty you choose. Reviewing a flagged question does not remove its flag; flags stay until you unflag them.</p>
-      <p><b>Review by year</b> builds a full paper for the selected exam year and specialty. Answers stay hidden until you submit; mock scores are kept separately from topic best scores.</p>
-
-      <h4>Session logs</h4>
-      <p>Completed sessions keep a per-question log with your answer, the correct answer and the topic. Copy or download the log if you want a permanent record.</p>
+      <h4>Review and logs</h4>
+      <ul>
+        <li><b>Review by shuffle</b> draws unseen questions first, then repeats. Choose specialty, question type and run length; wrong answers join that specialty’s revision set.</li>
+        <li><b>Review by flagged</b> collects every flagged question for a specialty. Reviewing does not remove the flag.</li>
+        <li><b>Review by year</b> builds a full paper for a year and specialty. Answers stay hidden until submit; mock scores stay separate from topic bests.</li>
+        <li>Completed sessions keep a per-question log with your answer, correct answer and topic. Copy or download it for a permanent record.</li>
+      </ul>
 
       <h4>Accounts and sync</h4>
-      <p>This website syncs progress according to the <b>signed-in email account</b>, not the browser. Sign in with the same approved email on another device to load the same progress. Different accounts on the same browser keep separate progress.</p>
-      <p>If you used the app before accounts were introduced, the existing local progress on that device is uploaded to the first account created there. A new account on a device with no previous progress starts empty. If you are signed out, changes are saved only in this browser and will not appear on other devices.</p>
-      <p>Cloud sync runs automatically at most once every 60 seconds while you are working. Press <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or use the <b>Sync</b> button on the Specialties home, to sync immediately. The app also syncs when the page is hidden or closed, and retries unsynced changes the next time you open it. If you try to close or reload the page while changes are still unsynced, the browser may ask you to confirm before leaving. <b>Lock</b> signs you out but does not delete anything.</p>
-      <p>New accounts need developer approval before they can sync. Until approved, the app shows <b>Pending approval.</b></p>
+      <ul>
+        <li>Progress syncs by <b>signed-in email account</b>, not by browser. Use the same approved email on another device; different accounts on one browser stay separate.</li>
+        <li>Existing local progress is uploaded to the first account created on that device. A new account with no local progress starts empty. Signed-out changes stay in this browser only.</li>
+        <li>Autosync runs at most once every <b>60 seconds</b>. <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or <b>Sync</b> on the Specialties home, syncs immediately. The app also syncs when the page is hidden or closed, and retries later.</li>
+        <li>If you close or reload with unsynced changes, the browser may ask you to confirm.</li>
+        <li>New accounts need developer approval; until approved, the app shows <b>Pending approval</b>.</li>
+        <li><b>Lock</b> signs you out without deleting anything.</li>
+      </ul>
 
-      <h4>Progress and storage</h4>
-      <p>Progress, saved runs, notes, flags, highlights, revision sets and text settings are stored in this browser and synced to your approved account. Local autosave runs every five seconds.</p>
-      <p><b>Local safety net:</b> if cloud sync fails, your progress is not lost. Every change is saved in this browser first. The app keeps a pending-sync marker and retries automatically every 60 seconds while open, when the connection returns, when the page is hidden or closed, and the next time you open the site and sign in to the same account. Press <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or use <b>Sync</b> on the Specialties home, to retry immediately.</p>
-      <p>Keep this browser's site data until the sync succeeds. If you switch to another account before an unsynced change is uploaded, the local copy is backed up in this browser but is not automatically merged into the first account later. If two devices change the same progress while offline, the last device to sync wins for conflicting changes.</p>
+      <h4>Storage and conflicts</h4>
+      <ul>
+        <li>Progress, runs, notes, flags, highlights, revision sets and text settings are stored locally and synced to the approved account. Local autosave runs every <b>5 seconds</b>.</li>
+        <li>If cloud sync fails, changes remain in this browser and retry every 60 seconds, when the connection returns, when the page is hidden or closed, and on the next sign-in to the same account.</li>
+        <li>Keep the browser’s site data until sync succeeds. Switching accounts before syncing backs up the local copy but does not merge it later. If two devices edit offline, the last device to sync wins for conflicting changes.</li>
+      </ul>
     </div>
   </div>
 </div>
