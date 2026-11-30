@@ -2142,6 +2142,75 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 @media (max-width:380px){
   #screen-quiz .quiz-primary-actions .btn{font-size:11.5px;padding:0 14px;}
 }
+/* ---------- mobile home cards and topic rows ---------- */
+button,.opt{touch-action:manipulation;}
+.hub-topic-meta{display:contents;}
+.hub-mobile-label{display:none;}
+.hub-c .hub-topic-count b{font-weight:inherit;}
+@media (max-width:620px){
+  #categoryCards{gap:10px;}
+  #categoryCards .halo-row{gap:10px;margin:0;}
+  #categoryCards .category-card{height:124px;min-height:0;border-radius:16px;}
+  #categoryCards .category-card-main{height:100%;min-height:0;padding:14px 16px;justify-content:flex-start;}
+  #categoryCards .category-art,
+  #categoryCards .category-hairline,
+  #categoryCards .category-enter{display:none;}
+  #categoryCards .category-title{font-size:17px;line-height:1.2;padding-left:10px;}
+  #categoryCards .category-title::before{top:2px;bottom:2px;width:3px;}
+  #categoryCards .category-stats-line{margin-top:8px;font-size:11px;line-height:1.45;}
+  #categoryCards .category-stats-line b{font-size:13px;}
+  #categoryCards .category-review-line{font-size:12px;line-height:1.45;margin-top:5px;}
+  #categoryCards .review-card .category-title + .category-review-line{margin-top:8px;}
+  #categoryCards .category-title br{display:none;}
+  #screen-categories .disclaimer{padding:7px 9px;margin:4px 0 8px;border-radius:9px;font-size:10px;line-height:1.35;color:var(--muted);}
+  #screen-categories .disclaimer b{font-size:10px;}
+
+  .hub-band{display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-areas:"medal figures" "medal chips" "actions actions";gap:6px 12px;padding:14px 16px;align-items:start;justify-content:stretch;text-align:left;}
+  .hub-medal{grid-area:medal;width:82px;height:82px;align-self:start;}
+  .hub-figures{grid-area:figures;align-items:flex-start;text-align:left;}
+  .hub-figures b{font-size:28px;}
+  .hub-figures span{font-size:11px;}
+  .hub-chips{grid-area:chips;display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-start;margin-top:2px;}
+  .hub-chip{font-size:8.5px;padding:2px 5px;line-height:1.2;}
+  .hub-actions{grid-area:actions;width:100%;margin:4px 0 0;justify-content:center;gap:8px;flex-wrap:nowrap;}
+  #hubResume{min-height:48px;padding:12px 18px;font-size:12.5px;}
+  .hub-last{font-size:11px;max-width:90px;text-align:left;}
+
+  .hub-c .hub-topic-row{position:relative;grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"num main main" ". meta action";gap:5px 8px;padding:12px 4px;}
+  .hub-c .hub-topic-num{grid-area:num;align-self:start;margin-top:2px;}
+  .hub-c .hub-topic-main{grid-area:main;min-width:0;padding-right:30px;}
+  .hub-c .hub-topic-main b{font-size:14px;line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;}
+  .hub-c .hub-topic-main > span:not(.hub-mobile-label){font-size:9.5px;margin-top:2px;}
+  .hub-c .hub-topic-main .hub-mobile-label{display:block;font-size:7.5px;line-height:1;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:0 0 3px;}
+  .hub-c .hub-topic-meta{grid-area:meta;display:flex;align-items:flex-end;gap:12px;min-width:0;margin-top:2px;}
+  .hub-c .hub-topic-count,
+  .hub-c .hub-topic-progress,
+  .hub-c .hub-topic-best{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;}
+  .hub-c .hub-topic-count{font-size:11px;color:var(--ink);}
+  .hub-c .hub-topic-count .hub-mobile-label,
+  .hub-c .hub-topic-progress .hub-mobile-label,
+  .hub-c .hub-topic-best .hub-mobile-label{display:block;font-size:7.5px;line-height:1;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);}
+  .hub-c .hub-topic-count b{font-size:13px;font-weight:800;color:var(--navy);}
+  .hub-c .hub-topic-count .hub-count-kind{display:none;}
+  .hub-c .hub-topic-progress{display:grid;grid-template-columns:56px auto;grid-template-areas:"label label" "bar pct";gap:4px 5px;align-items:center;}
+  .hub-c .hub-topic-progress .hub-mobile-label{grid-area:label;}
+  .hub-c .hub-topic-progress .bar{grid-area:bar;width:56px;}
+  .hub-c .hub-topic-progress .pct{grid-area:pct;}
+  .hub-c .hub-topic-best{font-size:12px;text-align:left;}
+  .hub-c .hub-topic-best .hub-mobile-label{text-align:left;}
+  .hub-c .hub-topic-actions{position:static;grid-area:action;display:flex;justify-content:flex-end;align-self:end;margin:0;gap:0;}
+  .hub-c .hub-topic-start{order:2;min-width:60px;padding:7px 10px;font-size:10.5px;border-radius:8px;}
+  .hub-c .hub-topic-more{position:absolute;top:8px;right:2px;z-index:2;margin:0;padding:5px;font-size:17px;line-height:1;border-radius:6px;}
+  .hub-c .hub-topic-menu{top:38px;right:2px;left:auto;}
+}
+@media (max-width:380px){
+  #categoryCards .category-card{height:132px;}
+  #categoryCards .category-title{font-size:16px;}
+  .hub-c .hub-topic-meta{gap:8px;}
+  .hub-c .hub-topic-progress{grid-template-columns:48px auto;}
+  .hub-c .hub-topic-progress .bar{width:48px;}
+  .hub-c .hub-topic-start{min-width:54px;padding:6px 8px;font-size:10px;}
+}
 </style>
 </head>
 <body>
@@ -2614,7 +2683,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 
       <h4>Answering and revision</h4>
       <ul>
-        <li>Select an answer and choose <b>Check</b>. Use <b>↑/↓</b> to move between choices.</li>
+        <li>Select an answer and choose <b>Check</b>. Use <b>↑/↓</b> to move between choices. On phones, double-tap a choice to select and check it in one step.</li>
         <li><b>Back</b>, <b>Next</b> and <b>Jump</b> move around. <b>Next</b> skips checking; checked answers stay locked.</li>
         <li><b>Map</b> shows the whole run, including correct, incorrect, flagged and unchecked questions. On phones, quiz actions stay in a sticky bottom bar.</li>
         <li>You can return to unanswered questions or finish anyway. Unanswered scorable questions count as incorrect and join the revision set.</li>
@@ -2672,6 +2741,9 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
         <li>Left/Right arrows review answered questions; Right continues to the next unanswered, and Space still opens the next unanswered. Keyboard hints shortened.</li>
         <li>Corrected missing superscripts in lab values and units (10⁹/L, 10⁶/L, 10¹²/L, kg/m², mm³, I²).</li>
         <li>Added a “Report Issue” form on each question.</li>
+        <li>Mobile quiz: compact header and toolbar, a floating bottom dock with centred navigation icons, shorter Check / Next labels, and double-tap an answer choice to check it.</li>
+        <li>Mobile home and topics: simplified specialty and Review cards, a smaller disclaimer, a more compact progress band, and labelled Questions / Progress / Best stats with Start or Resume on the right.</li>
+        <li>Flag toggles no longer show a status message on phones, so the layout does not shift.</li>
       </ul>
 
       <h4>29 Nov 2026</h4>
@@ -2951,6 +3023,7 @@ let wrongPaging = false;
 let mode = "full";
 let queue = [];                    // question indices
 let idx = 0;
+let lastOptionTap = { question:null, letter:null, at:0 };
 let answers = {};                  // selected letter, not necessarily checked
 let checked = {};
 let revealed = {};
@@ -3355,7 +3428,7 @@ function partRow(p){
   const runPct = runTotal ? Math.round(runDone / runTotal * 100) : 0;
   const runStatus = s.sess ? "Paused" : (lastRec ? "Last run" : "Not started");
   const runStatusCls = s.sess ? "paused" : (lastRec ? "active" : "new");
-  const statusText = runTotal ? `${runStatus} · ${runPct}% complete` : "Not started";
+  const statusText = runStatus;
   const available = filteredQuestionsForPart(p);
   const availableCount = available.length;
   const noAvailable = !availableCount && !s.sess;
@@ -3365,10 +3438,12 @@ function partRow(p){
   const numLabel = /^\d$/.test(rawNum) ? "0" + rawNum : rawNum;
   return `<div class="hub-topic-row" data-status="${runStatusCls}">
       <span class="hub-topic-num">${esc(numLabel)}</span>
-      <div class="hub-topic-main"><b title="${esc(p.title)}">${esc(p.title)}</b><span>${statusText}</span></div>
-      <span class="hub-topic-count">${countLabel} ${p.kind === "written" ? "cases" : "questions"}</span>
-      <div class="hub-topic-progress">${runTotal ? `<span class="bar"><i style="width:${runPct}%"></i></span><span class="pct">${runPct}%</span>` : '<span class="bar empty"></span><span class="pct">—</span>'}</div>
-      <span class="hub-topic-best${s.best === null ? " muted" : ""}">${best}</span>
+      <div class="hub-topic-main"><span class="hub-mobile-label">Topic</span><b title="${esc(p.title)}">${esc(p.title)}</b><span>${statusText}</span></div>
+      <div class="hub-topic-meta">
+        <span class="hub-topic-count"><span class="hub-mobile-label">Questions</span><b>${countLabel}</b><span class="hub-count-kind"> ${p.kind === "written" ? "cases" : "questions"}</span></span>
+        <div class="hub-topic-progress"><span class="hub-mobile-label">Progress</span>${runTotal ? `<span class="bar"><i style="width:${runPct}%"></i></span><span class="pct">${runPct}%</span>` : '<span class="bar empty"></span><span class="pct">—</span>'}</div>
+        <span class="hub-topic-best${s.best === null ? " muted" : ""}"><span class="hub-mobile-label">Best</span><span class="hub-best-value">${best}</span></span>
+      </div>
       <div class="hub-topic-actions">
         <button class="hub-topic-start${(s.sess || lastRec) ? "" : " ghost"}" type="button" data-start="${p.key}" ${noAvailable ? "disabled" : ""} title="${noAvailable ? "No questions match the current year filter" : "Start or resume this topic"}">${startLabel}</button>
         <button class="hub-topic-more" type="button" data-topic-menu aria-expanded="false" aria-haspopup="menu" aria-label="More actions for ${esc(p.title)}">⋯</button>
@@ -4440,7 +4515,7 @@ function hubBandHtml(){
       </div>
       <div class="hub-figures"><b>${done.toLocaleString()}</b><span>of ${total.toLocaleString()} questions attempted</span></div>
       <div class="hub-chips">
-        <span class="hub-chip">${pct} of the bank</span>
+        <span class="hub-chip">${pct} of bank</span>
         <span class="hub-chip">${rev.toLocaleString()} to revise</span>
         <span class="hub-chip">${paused} paused</span>
       </div>
@@ -4734,7 +4809,8 @@ function updateNavigation(){
   $("jumpRange").textContent = `of ${queue.length}`;
   $("jumpInput").setAttribute("aria-label", `Jump to question, from 1 to ${queue.length}`);
   $("jumpError").textContent = "";
-  $("btnSkip").classList.toggle("hidden", mock || !!checked[QS()[queue[idx]].n]);
+  const keepSkipOnMobile = window.matchMedia("(max-width:700px)").matches;
+  $("btnSkip").classList.toggle("hidden", !keepSkipOnMobile && (mock || !!checked[QS()[queue[idx]].n]));
   if(!mock) $("btnSkip").textContent = idx === queue.length - 1 ? "Next & finish…" : "Next →";
   const dockProgress = $("dockProgress");
   if(dockProgress) dockProgress.textContent = `${idx + 1} / ${queue.length}`;
@@ -4751,6 +4827,7 @@ function renderQ(){
   closeQuizMore(false);
   clearAnnotationMessage();
   const q = QS()[queue[idx]];
+  if(lastOptionTap.question !== q.n) lastOptionTap = { question:q.n, letter:null, at:0 };
   const isMock = mode === "mock" && !!part.mock;
   $("feedbackZone").before($("qOpts"));
   const kind = isMock ? " · mock exam" : part.mockReview ? " · mock review" : mode==="review" ? " · revision set" : "";
@@ -4768,7 +4845,19 @@ function renderQ(){
     const label = unavailable ? "Option not available in source" : isUnavailableChoiceText(o.t) ? "No source option available (unscored; select to view notes)" : o.t;
     return `<button type="button" class="opt${answers[q.n] === o.l ? " selected" : ""}${unavailable ? " unavailable" : ""}" data-l="${o.l}" ${unavailable ? 'disabled aria-disabled="true" title="This source option was not recorded and cannot be selected"' : ""}><span class="letter">${o.l}</span><span class="txt">${esc(label)}</span></button>`;
   }).join("");
-  $("qOpts").querySelectorAll(".opt").forEach(b => b.addEventListener("click", ()=>select(b.dataset.l)));
+  $("qOpts").querySelectorAll(".opt").forEach(b => b.addEventListener("click", ()=>{
+    const letter = b.dataset.l;
+    select(letter);
+    if(!window.matchMedia("(max-width:700px)").matches) return;
+    if(mode === "mock" || mode === "preview") return;
+    const now = Date.now();
+    if(lastOptionTap.question === q.n && lastOptionTap.letter === letter && now - lastOptionTap.at <= 350){
+      lastOptionTap = { question:q.n, letter:null, at:0 };
+      submit();
+    }else{
+      lastOptionTap = { question:q.n, letter, at:now };
+    }
+  }));
   const lastLetter = q.opts[q.opts.length - 1].l;
   $("feedbackZone").innerHTML = "";
   $("btnQuit").classList.remove("hidden");
@@ -4781,7 +4870,7 @@ function renderQ(){
     $("btnSubmit").classList.add("hidden");
     $("btnNext").classList.remove("hidden");
     $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("Submit mock exam →", "Submit") : "Next";
-    $("btnSkip").classList.add("hidden");
+    $("btnSkip").classList.toggle("hidden", !window.matchMedia("(max-width:700px)").matches);
     $("btnFinishRun").textContent = "Submit mock exam";
     $("writtenInfo").textContent = "Write your response. Answers are revealed after you submit the mock exam.";
     $("kbdHint").innerHTML = (q.written
@@ -6850,8 +6939,8 @@ function showCategories(){
   $("btnBrandHome").title = "Specialties home";
   const cardOf = area => {
     const available = filteredQuestionsForArea(area);
-    const title = area.key === "Orthopaedics" ? "Orthopedics &amp;<br>Traumatology"
-      : area.key === "O&G" ? "Obstetrics &amp;<br>Gynecology"
+    const title = area.key === "Orthopaedics" ? "Orthopedics &amp; <br>Traumatology"
+      : area.key === "O&G" ? "Obstetrics &amp; <br>Gynecology"
       : esc(area.name);
     const titleClass = area.key === "Orthopaedics" ? " two-line"
       : area.key === "O&G" ? " two-line" : "";
@@ -7099,7 +7188,9 @@ function setQuestionFlag(key, number, flag){
   if(flag) flags[number] = true;
   else delete flags[number];
   if(!writeAnnotations(key, "flags", flags)) return;
-  annotationMessage(flag ? "Question flagged and saved." : "Question unflagged.");
+  if(!window.matchMedia("(max-width:700px)").matches){
+    annotationMessage(flag ? "Question flagged and saved." : "Question unflagged.");
+  }
   if(part && part.key === key && !$("screen-quiz").classList.contains("hidden")) refreshQuestionFlag();
   if(flagPanelPart) renderFlagList();
   const count = flaggedQuestions(key).length;
