@@ -336,6 +336,11 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .report-input{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink); font:inherit; font-size:14px;}
   .report-input:focus{outline:2px solid var(--accent); outline-offset:2px;}
   textarea.report-input{min-height:96px; resize:vertical;}
+  .report-actions{flex-wrap:nowrap;}
+  .report-actions .btn{flex:0 0 auto;}
+  .modal .report-status{flex:1 1 auto; min-width:0; margin:0; color:var(--muted); font-size:11px; line-height:1.35; text-align:right;}
+  .modal .report-status.error{color:var(--bad);}
+  .modal .report-status.success{color:var(--good);}
 
   /* ---------- global search ---------- */
   .search-sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
@@ -2331,8 +2336,8 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
               </div>
               <p id="jumpError" role="alert" class="navigation-error"></p>
             </form>
-            <button class="quiz-menu-item" id="btnReadingSettings" type="button" aria-haspopup="dialog">Text Settings</button>
             <button class="quiz-menu-item" id="btnOpenFlags" type="button" aria-haspopup="dialog">Flagged (0)</button>
+            <button class="quiz-menu-item" id="btnReadingSettings" type="button" aria-haspopup="dialog">Text Settings</button>
             <button class="quiz-menu-item" id="btnReportIssue" type="button" aria-haspopup="dialog">Report Issue</button>
             <button class="quiz-menu-item" id="btnFinishRun" type="button">Finish Run</button>
             <button class="quiz-menu-item danger" id="btnQuit" type="button">Abandon</button>
@@ -2652,7 +2657,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
     <form id="reportForm">
       <label class="report-label" for="reportType">Issue</label>
       <select class="report-input" id="reportType" required>
-        <option value="wrong-answer">Wrong answer / answer key</option>
+        <option value="wrong-answer">Wrong answer</option>
         <option value="typo">Typo or formatting</option>
         <option value="explanation">Missing or incorrect explanation</option>
         <option value="image">Broken or wrong image</option>
@@ -2670,11 +2675,11 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
       <label class="report-label" for="reportDetails">Details (optional)</label>
       <textarea class="report-input" id="reportDetails" rows="4" maxlength="1500" placeholder="What should be corrected?"></textarea>
 
-      <div class="btn-row" style="margin-top:14px;">
+      <div class="btn-row report-actions" style="margin-top:14px;">
+        <p id="reportStatus" class="report-status" role="status" aria-live="polite"></p>
         <button class="btn" id="btnSubmitReport" type="submit">Send report</button>
         <button class="btn ghost" id="btnCancelReport" type="button">Cancel</button>
       </div>
-      <p id="reportStatus" class="muted" role="status" aria-live="polite"></p>
     </form>
   </div>
 </div>
@@ -5428,6 +5433,7 @@ function openReportIssue(){
   $("reportContext").textContent = `Question ${idx + 1} of ${queue.length} · ${part.title}`;
   $("reportForm").reset();
   $("reportStatus").textContent = "";
+  $("reportStatus").className = "report-status";
   $("btnSubmitReport").disabled = false;
   $("btnSubmitReport").textContent = "Send report";
   $("btnCancelReport").textContent = "Cancel";
@@ -5438,6 +5444,7 @@ function openReportIssue(){
 function closeReportIssue(restoreFocus=true){
   $("reportModal").classList.add("hidden");
   $("reportStatus").textContent = "";
+  $("reportStatus").className = "report-status";
   if(restoreFocus) $("btnQuizMore").focus();
 }
 $("btnReportIssue").addEventListener("click", openReportIssue);
@@ -5452,11 +5459,13 @@ $("reportForm").addEventListener("submit", async event => {
   const message = $("reportDetails").value.trim();
   if(!message && $("reportType").value === "other"){
     $("reportStatus").textContent = "Please add a short note for an “Other” report.";
+    $("reportStatus").className = "report-status error";
     return;
   }
   submit.disabled = true;
   submit.textContent = "Sending…";
-  $("reportStatus").textContent = "";
+  $("reportStatus").textContent = "Sending…";
+  $("reportStatus").className = "report-status";
   try{
     if(typeof window.mbbsSubmitQuestionReport !== "function") throw new Error("Reporting is unavailable.");
     await window.mbbsSubmitQuestionReport({
@@ -5470,12 +5479,14 @@ $("reportForm").addEventListener("submit", async event => {
     $("reportStatus").textContent = navigator.onLine
       ? "Thanks — report sent."
       : "Saved — it will send when you are back online.";
+    $("reportStatus").className = "report-status success";
     submit.textContent = "Sent";
     $("btnCancelReport").textContent = "Close";
     reportContext = null;
   }catch(error){
     console.error("Question report failed", error);
     $("reportStatus").textContent = "Could not send the report. Check your connection and try again.";
+    $("reportStatus").className = "report-status error";
     submit.disabled = false;
     submit.textContent = "Send report";
   }
