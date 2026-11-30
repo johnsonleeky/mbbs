@@ -4762,6 +4762,44 @@ function next(){
   moveTo(idx + 1);
 }
 
+function questionAnswered(q){
+  if(!q) return false;
+  if(mode === "mock" && part && part.mock){
+    return q.written ? !!String(drafts[q.n] || "").trim() : !!answers[q.n];
+  }
+  return !!checked[q.n];
+}
+
+function moveToAnswered(direction){
+  if(runFinished || mode === "preview") return false;
+  for(let position = idx + direction; position >= 0 && position < queue.length; position += direction){
+    if(questionAnswered(QS()[queue[position]])){
+      moveTo(position);
+      return true;
+    }
+  }
+  return false;
+}
+
+function moveRight(){
+  if(runFinished || mode === "preview") return false;
+  if(moveToAnswered(1)) return true;
+  if(!questionAnswered(QS()[queue[idx]]) || idx >= queue.length - 1) return false;
+  moveTo(idx + 1);
+  return true;
+}
+
+function nextUnanswered(){
+  if(runFinished) return;
+  for(let position = idx + 1; position < queue.length; position++){
+    if(!questionAnswered(QS()[queue[position]])){ moveTo(position); return; }
+  }
+  for(let position = 0; position < idx; position++){
+    if(!questionAnswered(QS()[queue[position]])){ moveTo(position); return; }
+  }
+  next();
+}
+
 function jumpToQuestion(event){
   event.preventDefault();
   const value = $("jumpInput").value.trim();
@@ -6223,9 +6261,13 @@ document.addEventListener("keydown", e=>{
   if(!unlocked || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if(!$("flagPanel").classList.contains("hidden") || !$("highlightPopup").classList.contains("hidden")) return;
   if(window.getSelection() && !window.getSelection().isCollapsed) return;
-  if(!$("incompleteModal").classList.contains("hidden") || !$("resumeModal").classList.contains("hidden") || !$("aboutModal").classList.contains("hidden") || !$("guideModal").classList.contains("hidden") || !$("changeLogModal").classList.contains("hidden") || !$("readingModal").classList.contains("hidden") || !$("quizMoreMenu").classList.contains("hidden")) return;
-  if(part && QS()[queue[idx]] && QS()[queue[idx]].written && $("qOpts").classList.contains("hidden")) return;
+  if(!$("incompleteModal").classList.contains("hidden") || !$("resumeModal").classList.contains("hidden") || !$("aboutModal").classList.contains("hidden") || !$("guideModal").classList.contains("hidden") || !$("changeLogModal").classList.contains("hidden") || !$("readingModal").classList.contains("hidden") || !$("quizMoreMenu").classList.contains("hidden") || !$("questionMapPanel").classList.contains("hidden") || !$("figureLightbox").classList.contains("hidden")) return;
   if(!$("screen-quiz").classList.contains("hidden")){
+    if(e.key === "ArrowLeft" || e.key === "ArrowRight"){
+      if(e.key === "ArrowRight" ? moveRight() : moveToAnswered(-1)) e.preventDefault();
+      return;
+    }
+    if(part && QS()[queue[idx]] && QS()[queue[idx]].written && $("qOpts").classList.contains("hidden")) return;
     const q = QS()[queue[idx]];
     const notAnswered = q && !checked[q.n];
     if(q && notAnswered){
@@ -6248,7 +6290,8 @@ document.addEventListener("keydown", e=>{
       if(e.target.closest("button") && !e.target.closest("#qOpts .opt")) return;
       if(!$("btnNext").classList.contains("hidden")){
         e.preventDefault();
-        next();
+        if(mode === "preview") next();
+        else nextUnanswered();
       }else if(!$("btnSubmit").disabled){
         e.preventDefault();
         submit();
