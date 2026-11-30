@@ -338,7 +338,7 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   textarea.report-input{min-height:96px; resize:vertical;}
   .report-actions{flex-wrap:nowrap;}
   .report-actions .btn{flex:0 0 auto;}
-  .modal .report-status{flex:1 1 auto; min-width:0; margin:0; color:var(--muted); font-size:11px; line-height:1.35; text-align:right;}
+  .modal .report-status{flex:1 1 auto; min-width:0; margin:0; padding:0 6px; color:var(--muted); font-size:11px; line-height:1.35; text-align:center; text-wrap:balance;}
   .modal .report-status.error{color:var(--bad);}
   .modal .report-status.success{color:var(--good);}
 
@@ -2531,7 +2531,8 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
       <h4>Notes and flags</h4>
       <ul>
         <li><b>Notes</b> autosaves. Drag its header to move it — it can sit partly off-screen — or drag the bottom-right corner to resize.</li>
-        <li><b>Flag</b> marks a question. The <b>⋯</b> menu holds <b>Jump</b>, <b>Text Settings</b>, <b>Flagged</b>, <b>Finish Run</b> and <b>Abandon</b>.</li>
+        <li><b>Flag</b> marks a question. The <b>⋯</b> menu holds <b>Jump</b>, <b>Flagged</b>, <b>Text Settings</b>, <b>Report Issue</b>, <b>Finish Run</b> and <b>Abandon</b>.</li>
+        <li><b>Report Issue</b> lets you flag a wrong answer, typo, explanation, image or other problem; choose the location and add details, then <b>Send report</b>.</li>
         <li><b>Text Settings</b> changes text size and line spacing for questions, explanations and notes, and remembers the choice in this browser.</li>
         <li>Select question text and choose <b>Save highlight</b> to highlight it.</li>
         <li>Notes, flags and highlights stay until removed; clearing attempt history does not remove them.</li>
@@ -2577,7 +2578,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
       <ul>
         <li>Left/Right arrows review answered questions; Right continues to the next unanswered, and Space still opens the next unanswered. Keyboard hints shortened.</li>
         <li>Corrected missing superscripts in lab values and units (10⁹/L, 10⁶/L, 10¹²/L, kg/m², mm³, I²).</li>
-        <li>Added a “Report Issue” form on each question; reports are saved to Firestore for review.</li>
+        <li>Added a “Report Issue” form on each question.</li>
       </ul>
 
       <h4>29 Nov 2026</h4>
