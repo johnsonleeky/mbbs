@@ -2049,6 +2049,99 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 .reading-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card);}
 .reading-btn.primary:hover{filter:brightness(1.06);}
 .tool-icon{width:14px;height:14px;flex:0 0 auto;}
+/* ---------- focused mobile quiz ---------- */
+.qnum-compact,.topic-compact{display:none;}
+@media (max-width:560px){
+  .wrap{padding-left:12px;padding-right:12px;}
+  .masthead{padding:8px 0;}
+  .masthead-inner{padding:0 12px;gap:8px;}
+  .menu-toggle{width:40px;height:40px;}
+  .brand-words strong{font-size:13px;}
+  .masthead-home{padding:7px 10px;font-size:11.5px;}
+
+  #screen-quiz.card{padding:16px 14px;border-radius:14px;}
+  #screen-quiz .back-bar{margin-bottom:10px;gap:8px;flex-wrap:nowrap;}
+  #screen-quiz #btnHubFromQuiz{padding:5px 8px;font-size:10.5px;min-height:32px;}
+  #screen-quiz #quizPartName{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+
+  #screen-quiz .quiz-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:10px;}
+  #screen-quiz .quiz-toolbar-main{gap:6px;flex-wrap:nowrap;min-width:0;flex:1;}
+  #screen-quiz .qnum{font-size:9.5px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #screen-quiz .qnum .qnum-full,
+  #screen-quiz .topic-badge .topic-full{display:none;}
+  #screen-quiz .qnum .qnum-compact,
+  #screen-quiz .topic-badge .topic-compact{display:inline;}
+  #screen-quiz .topic-badge{font-size:8.5px;padding:3px 6px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;}
+  #screen-quiz .quiz-toolbar-actions{gap:4px;flex-wrap:nowrap;flex:0 0 auto;}
+  #screen-quiz .quiz-toolbar-actions .tool-btn{width:32px;height:32px;padding:0;font-size:0;gap:0;justify-content:center;}
+  #screen-quiz .quiz-toolbar-actions #btnQuestionMap,
+  #screen-quiz .quiz-toolbar-actions #btnScratchpad{width:32px;min-width:32px;height:32px;padding:0;justify-content:center;}
+  #screen-quiz .quiz-toolbar-actions .tool-btn svg{width:15px;height:15px;}
+  #screen-quiz .quiz-toolbar-actions .tool-btn span{display:none;}
+  #screen-quiz .quiz-toolbar-actions .tool-btn.icon{font-size:18px;}
+
+  #screen-quiz .progress-track{height:3px;}
+  #screen-quiz .quiz-status{margin:6px 0 12px;gap:8px;font-size:11px;}
+  #screen-quiz .quiz-status .score-so-far{font-size:11px;}
+  #screen-quiz .quiz-status .autosave-status{display:none;}
+
+  html{--reading-stem-size:17px;}
+  #screen-quiz .stem{margin:2px 0 14px;}
+  #screen-quiz .opts{gap:7px;}
+  #screen-quiz .opt{padding:11px 12px;font-size:calc(15px * var(--reading-scale));border-radius:9px;}
+  #screen-quiz .opt .letter{width:26px;height:26px;flex-basis:26px;font-size:12px;}
+}
+@media (max-width:700px){
+  #screen-quiz .quiz-actions{
+    left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:55;
+    display:flex;align-items:center;flex-wrap:nowrap;gap:6px;
+    margin:0;padding:7px;border:1px solid var(--line);border-radius:18px;
+    background:var(--card);
+    box-shadow:0 18px 40px -24px rgba(0,0,0,.55),0 4px 14px -10px rgba(0,0,0,.28);
+  }
+  html[data-theme] #screen-quiz .quiz-actions{background:var(--card);border-color:var(--line);}
+  #screen-quiz .quiz-nav-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
+  #screen-quiz #btnBack,#screen-quiz #btnSkip{
+    position:relative;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:14px;
+    background:transparent;box-shadow:none;color:var(--muted);font-size:0 !important;display:block;line-height:1;
+  }
+  #screen-quiz #btnBack::before,#screen-quiz #btnSkip::before{
+    content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:18px;height:18px;background:currentColor;
+    -webkit-mask-position:center;-webkit-mask-size:18px 18px;-webkit-mask-repeat:no-repeat;
+    mask-position:center;mask-size:18px 18px;mask-repeat:no-repeat;
+  }
+  #screen-quiz #btnBack::before{
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M15%205%208%2012l7%207'/%3E%3C/svg%3E");
+    mask-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M15%205%208%2012l7%207'/%3E%3C/svg%3E");
+  }
+  #screen-quiz #btnSkip::before{
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%205l7%207-7%207'/%3E%3C/svg%3E");
+    mask-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%205l7%207-7%207'/%3E%3C/svg%3E");
+  }
+  #screen-quiz #btnBack:disabled{opacity:.28;}
+  #screen-quiz #btnBack:hover,#screen-quiz #btnSkip:hover{background:var(--accent-soft);color:var(--accent);}
+  #screen-quiz #btnBack:focus-visible,#screen-quiz #btnSkip:focus-visible,
+  #screen-quiz .dock-flag:focus-visible,#screen-quiz .quiz-primary-actions .btn:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px;
+  }
+  #screen-quiz .dock-flag{
+    width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;
+    border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--muted);padding:0;
+  }
+  #screen-quiz .dock-flag .flag-icon{width:17px;height:17px;}
+  #screen-quiz .dock-flag[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);}
+  #screen-quiz .quiz-primary-actions{display:flex;flex:0 0 auto;width:auto;min-width:0;margin:0 0 0 auto;}
+  #screen-quiz .quiz-primary-actions .btn{
+    width:auto;min-width:120px;min-height:44px;padding:0 18px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:12px;line-height:1.1;white-space:nowrap;
+  }
+  #screen-quiz .dock-progress{display:none;}
+}
+@media (max-width:380px){
+  #screen-quiz .quiz-primary-actions .btn{font-size:11.5px;padding:0 14px;}
+}
 </style>
 </head>
 <body>
@@ -2323,7 +2416,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
           <span>Map</span>
         </button>
         <button class="tool-btn" id="btnFlagQuestion" type="button" aria-pressed="false"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg><span>Flag</span></button>
-        <button class="tool-btn" id="btnScratchpad" type="button" aria-haspopup="dialog"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg><span>Notes</span></button>
+        <button class="tool-btn" id="btnScratchpad" type="button" aria-haspopup="dialog" aria-label="Open notes"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg><span>Notes</span></button>
         <div class="quiz-more-wrap">
           <button class="tool-btn icon" id="btnQuizMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="quizMoreMenu" aria-label="More question actions">⋯</button>
           <div class="quiz-more hidden" id="quizMoreMenu" role="menu" tabindex="-1">
@@ -2371,7 +2464,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
       <span class="dock-progress" id="dockProgress">1 / 1</span>
       <div class="quiz-primary-actions">
         <button class="btn quiz-primary" id="btnSubmit" disabled>Check answer</button>
-        <button class="btn quiz-primary hidden" id="btnNext">Next question →</button>
+        <button class="btn quiz-primary hidden" id="btnNext">Next</button>
       </div>
     </div>
     <div class="kbd-hint" id="kbdHint"></div>
@@ -2521,7 +2614,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 
       <h4>Answering and revision</h4>
       <ul>
-        <li>Select an answer and choose <b>Check answer</b>. Use <b>↑/↓</b> to move between choices.</li>
+        <li>Select an answer and choose <b>Check</b>. Use <b>↑/↓</b> to move between choices.</li>
         <li><b>Back</b>, <b>Next</b> and <b>Jump</b> move around. <b>Next</b> skips checking; checked answers stay locked.</li>
         <li><b>Map</b> shows the whole run, including correct, incorrect, flagged and unchecked questions. On phones, quiz actions stay in a sticky bottom bar.</li>
         <li>You can return to unanswered questions or finish anyway. Unanswered scorable questions count as incorrect and join the revision set.</li>
@@ -4660,9 +4753,14 @@ function renderQ(){
   const q = QS()[queue[idx]];
   const isMock = mode === "mock" && !!part.mock;
   $("feedbackZone").before($("qOpts"));
-  $("qNum").textContent = `Question ${idx+1} / ${queue.length}` + (isMock ? " · mock exam" : part.mockReview ? " · mock review" : mode==="review" ? " · revision set" : "");
+  const kind = isMock ? " · mock exam" : part.mockReview ? " · mock review" : mode==="review" ? " · revision set" : "";
+  $("qNum").innerHTML = `<span class="qnum-full">Question ${idx+1} / ${queue.length}${kind}</span><span class="qnum-compact">Q${idx+1}/${queue.length}</span>`;
+  $("qNum").setAttribute("aria-label", `Question ${idx+1} of ${queue.length}${kind}`);
   const yearLabel = questionYearLabel(q);
-  $("qTopic").textContent = yearLabel ? "Year examined · " + yearLabel : "Year examined";
+  $("qTopic").innerHTML = yearLabel
+    ? `<span class="topic-full">Year examined · ${esc(yearLabel)}</span><span class="topic-compact">${esc(yearLabel)}</span>`
+    : `<span class="topic-full">Year examined</span><span class="topic-compact">Year</span>`;
+  $("qTopic").setAttribute("aria-label", yearLabel ? `Year examined: ${yearLabel}` : "Year examined");
   $("qStem").textContent = q.stem;
   $("qImages").innerHTML = (q.images || []).map(src => `<div class="expl-fig"><img src="${src}"${imageAttrs(src, true)} alt="Figure from question ${q.n}"></div>`).join("");
   $("qOpts").innerHTML = q.opts.map(o => {
@@ -4682,7 +4780,7 @@ function renderQ(){
   if(isMock){
     $("btnSubmit").classList.add("hidden");
     $("btnNext").classList.remove("hidden");
-    $("btnNext").textContent = idx === queue.length - 1 ? "Submit mock exam →" : "Next question →";
+    $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("Submit mock exam →", "Submit") : "Next";
     $("btnSkip").classList.add("hidden");
     $("btnFinishRun").textContent = "Submit mock exam";
     $("writtenInfo").textContent = "Write your response. Answers are revealed after you submit the mock exam.";
@@ -4782,7 +4880,7 @@ function renderCheckedFeedback(q){
   }
   $("btnSubmit").classList.add("hidden");
   $("btnNext").classList.remove("hidden");
-  $("btnNext").textContent = idx === queue.length - 1 ? "See my results →" : "Next question →";
+  $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("See my results →", "Results") : "Next";
   if(q.written) $("feedbackZone").after($("qOpts"));
   applySavedHighlights();
 }
@@ -6791,12 +6889,15 @@ function subjectForPart(partObj){
   return AREAS.find(area => area.parts.some(p => p.key === partObj.key));
 }
 
+function primaryActionText(full, compact){
+  return window.matchMedia("(max-width:700px)").matches ? compact : full;
+}
 function prepareWritten(q){
   $("writtenResponse").classList.toggle("hidden", !q.written);
   $("writtenInfo").classList.toggle("hidden", !q.written);
   $("writtenResponse").value = q.written ? (drafts[q.n] || "") : "";
   $("qOpts").classList.toggle("hidden", q.written);
-  $("btnSubmit").textContent = q.written ? "Reveal answer" : "Check answer";
+  $("btnSubmit").textContent = q.written ? primaryActionText("Reveal answer", "Reveal") : primaryActionText("Check answer", "Check");
   $("btnSubmit").disabled = q.written ? false : true;
 }
 
@@ -6807,7 +6908,7 @@ function revealWritten(q){
     `<div class="inferred-note">Compare your response with the answer, then choose your self-assessment below. This is not automatic marking.</div>`;
   $("feedbackZone").after($("qOpts"));
   $("qOpts").classList.remove("hidden");
-  $("btnSubmit").textContent = "Record self-assessment";
+  $("btnSubmit").textContent = primaryActionText("Record self-assessment", "Record");
   $("btnSubmit").disabled = !answers[q.n];
   applySavedHighlights();
 }
@@ -7359,8 +7460,20 @@ function toggleCurrentQuestionFlag(){
     if(part.flagged) refreshQuestionFlag();
   }
 }
+let dockFlagScroll = null;
 $("btnFlagQuestion").addEventListener("click", toggleCurrentQuestionFlag);
-$("btnDockFlag").addEventListener("click", toggleCurrentQuestionFlag);
+$("btnDockFlag").addEventListener("pointerdown", () => {
+  dockFlagScroll = { x: window.scrollX, y: window.scrollY };
+});
+$("btnDockFlag").addEventListener("click", () => {
+  const pos = dockFlagScroll;
+  dockFlagScroll = null;
+  toggleCurrentQuestionFlag();
+  if(pos){
+    const restore = () => window.scrollTo({ left:pos.x, top:pos.y, behavior:"instant" });
+    requestAnimationFrame(() => { restore(); requestAnimationFrame(restore); });
+  }
+});
 $("btnOpenFlags").addEventListener("click", () => {
   const trigger = $("btnQuizMore");
   closeQuizMore(false);
