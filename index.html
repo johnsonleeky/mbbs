@@ -2333,7 +2333,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
             </form>
             <button class="quiz-menu-item" id="btnReadingSettings" type="button" aria-haspopup="dialog">Text Settings</button>
             <button class="quiz-menu-item" id="btnOpenFlags" type="button" aria-haspopup="dialog">Flagged (0)</button>
-            <button class="quiz-menu-item" id="btnReportIssue" type="button" aria-haspopup="dialog">Report an issue</button>
+            <button class="quiz-menu-item" id="btnReportIssue" type="button" aria-haspopup="dialog">Report Issue</button>
             <button class="quiz-menu-item" id="btnFinishRun" type="button">Finish Run</button>
             <button class="quiz-menu-item danger" id="btnQuit" type="button">Abandon</button>
           </div>
@@ -2572,7 +2572,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
       <ul>
         <li>Left/Right arrows review answered questions; Right continues to the next unanswered, and Space still opens the next unanswered. Keyboard hints shortened.</li>
         <li>Corrected missing superscripts in lab values and units (10⁹/L, 10⁶/L, 10¹²/L, kg/m², mm³, I²).</li>
-        <li>Added a “Report an issue” form on each question; reports are saved to Firestore for review.</li>
+        <li>Added a “Report Issue” form on each question; reports are saved to Firestore for review.</li>
       </ul>
 
       <h4>29 Nov 2026</h4>
@@ -2646,11 +2646,11 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 
 <div class="modal-back hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle" aria-describedby="reportContext">
   <div class="modal" style="max-width:520px;">
-    <h3 id="reportTitle">Report an issue</h3>
+    <h3 id="reportTitle">Report Issue</h3>
     <p class="muted" id="reportContext"></p>
 
     <form id="reportForm">
-      <label class="report-label" for="reportType">What is wrong?</label>
+      <label class="report-label" for="reportType">Issue</label>
       <select class="report-input" id="reportType" required>
         <option value="wrong-answer">Wrong answer / answer key</option>
         <option value="typo">Typo or formatting</option>
@@ -2659,12 +2659,12 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
         <option value="other">Other</option>
       </select>
 
-      <label class="report-label" for="reportField">Where?</label>
+      <label class="report-label" for="reportField">Location</label>
       <select class="report-input" id="reportField">
-        <option value="question">Question / options</option>
+        <option value="question">Question and/or answer</option>
         <option value="explanation">Explanation</option>
-        <option value="aiSug">AI note</option>
-        <option value="other">Not sure</option>
+        <option value="aiSug">AI suggested answer</option>
+        <option value="other">Other</option>
       </select>
 
       <label class="report-label" for="reportDetails">Details (optional)</label>
