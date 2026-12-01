@@ -2295,6 +2295,29 @@ button,.opt{touch-action:manipulation;}
   .saq-reveal summary{font-size:9.5px;}
   .saq-ai-reason{font-size:11px;}
 }
+
+/* ---------- mock SAQ answer comparison ---------- */
+.mock-review-case{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);}
+.mock-review-case:first-child{margin-top:0;padding-top:0;border-top:0;}
+.mock-review-case-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.mock-review-case-title{font-size:14px;font-weight:900;color:var(--navy);}
+.mock-review-case-meta{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.mock-review-q{padding:16px 0 0;border-top:1px solid var(--line);margin-top:14px;}
+.mock-review-q:first-of-type{border-top:0;margin-top:0;padding-top:0;}
+.mock-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;}
+.mock-compare-block{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);}
+.mock-compare-block.user{background:var(--bg);border-left:3px solid var(--line);}
+.mock-compare-block .saq-label{margin-bottom:5px;}
+.mock-compare-block .saq-label.user{color:var(--muted);}
+.mock-compare-block .saq-text{font-size:12.5px;}
+.mock-compare-block .saq-ai-reason{font-size:11.5px;}
+.mock-compare-missing{font-style:italic;color:var(--muted);}
+.mock-review-legacy{margin:10px 0 2px;}
+@media(max-width:820px){
+  .mock-compare{grid-template-columns:1fr;gap:8px;}
+  .mock-review-case{margin-top:20px;padding-top:16px;}
+  .mock-review-case-head{align-items:flex-start;flex-direction:column;gap:3px;}
+}
 </style>
 </head>
 <body>
@@ -2647,6 +2670,7 @@ button,.opt{touch-action:manipulation;}
       <div class="bloom-div" aria-hidden="true"><span class="ln"></span><svg class="bloom" aria-hidden="true" viewBox="0 0 64 64" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><g transform="translate(32 32)"><ellipse rx="6.1" ry="11.4" cy="-12"/><ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(72)"/><ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(144)"/><ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(216)"/><ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(288)"/><circle r="3.1"/></g></svg><span class="ln"></span></div>
       <div class="btn-row" style="margin-top:16px;">
         <button class="btn" id="btnReviewWrongRes">↻ &nbsp;Review Incorrect Questions</button>
+        <button class="btn hidden" id="btnReviewMockSaqs">📝 &nbsp;Review SAQ answers</button>
         <button class="btn ghost hidden" id="btnReviewUnanswered">Review unanswered questions</button>
 <button class="btn ghost" id="btnRestart">↻ &nbsp;Restart (this part)</button>
         <button class="btn ghost" id="btnViewLogs">📋 &nbsp;Session log &amp; history</button>
@@ -2679,6 +2703,17 @@ button,.opt{touch-action:manipulation;}
         <span class="muted" id="copyNote" style="font-size:13px;"></span>
       </div>
       <div class="log-box hidden" id="resultLogBox"><pre id="logPre"></pre></div>
+    </div>
+  </section>
+
+  <!-- ============ MOCK SAQ REVIEW ============ -->
+  <section id="screen-mock-review" class="hidden">
+    <div class="card">
+      <div class="back-bar"><button class="btn ghost small" id="btnBackToMockResults">← &nbsp;Back to results</button><span class="muted" id="mockReviewPartName"></span></div>
+      <h2>Mock exam SAQ review <span class="sub">— your answers beside the source and AI answers</span></h2>
+      <p class="muted" id="mockReviewIntro" style="margin-bottom:16px;">Answers were hidden during the exam. Compare each of your answers with the source answer and the AI suggested answer below.</p>
+      <div id="mockReviewList"></div>
+      <div class="btn-row" style="margin-top:18px;"><button class="btn ghost" id="btnBackToMockResults2">← &nbsp;Back to results</button></div>
     </div>
   </section>
 
@@ -2827,6 +2862,7 @@ button,.opt{touch-action:manipulation;}
         <li>All SAQs rebuilt with a scenario, numbered questions, one answer box per question, and collapsed Show answer dropdowns with Expand / Collapse all.</li>
         <li>Answers now show the source answer, an AI suggested answer and reasoning; missing source answers are labelled.</li>
         <li>Self-assessment uses Correct / Needs revision, with per-question drafts saved in the session. Removed Reveal answer and marks badges.</li>
+        <li>Mock exams now use the same per-question SAQ layout; answers stay hidden until submission, then Review SAQ answers compares your response with the source and AI answers.</li>
         <li>Cleaned source-answer parsing across the bank.</li>
       </ul>
 
@@ -4853,7 +4889,7 @@ function hideAll(){
   $("btnCategories").classList.remove("hidden");
   $("btnBrandHome").title = "Back to Specialties";
   closeHeaderMenu(false);
-  ["screen-categories","screen-hub","screen-mixed","screen-quiz","screen-result","screen-logs","screen-review-summary"].forEach(id => $(id).classList.add("hidden"));
+  ["screen-categories","screen-hub","screen-mixed","screen-quiz","screen-result","screen-mock-review","screen-logs","screen-review-summary"].forEach(id => $(id).classList.add("hidden"));
   $("incompleteModal").classList.add("hidden");
   clearResultHeavyDom();
   stopMockTimer();
@@ -4893,7 +4929,7 @@ function isCorrect(q){
 function updateNavigation(){
   const mock = mode === "mock" && !!part.mock;
   const completed = mock
-    ? queue.filter(i => { const q = QS()[i]; return q.written ? !!String(drafts[q.n] || "").trim() : !!answers[q.n]; }).length
+    ? queue.filter(i => { const q = QS()[i]; return q.written ? writtenDraftComplete(q) : !!answers[q.n]; }).length
     : queue.filter(i => checked[QS()[i].n]).length;
   $("progressFill").style.width = (completed / queue.length * 100) + "%";
   $("scoreSoFar").textContent = mock
@@ -4933,6 +4969,11 @@ function setSaqDraft(q, index, value){
   if(!Array.isArray(saqDrafts[q.n])) saqDrafts[q.n] = [];
   saqDrafts[q.n][index] = String(value || "");
 }
+function writtenDraftComplete(q){
+  if(!isStructuredSaq(q)) return !!String(drafts[q.n] || "").trim();
+  const values = saqDraftArray(q);
+  return q.saq.some((step, index) => String(values[index] || "").trim()) || !!String(drafts[q.n] || "").trim();
+}
 function saqScenario(q){
   if(Object.prototype.hasOwnProperty.call(q, "scenario")) return String(q.scenario || "").trim();
   let text = String(q.stem || "");
@@ -4945,7 +4986,8 @@ function saqScenario(q){
   text = text.replace(/\n{3,}/g, "\n\n").trim();
   return text;
 }
-function renderSaqWorkspace(q){
+function renderSaqWorkspace(q, opts={}){
+  const showAnswers = opts.showAnswers !== false;
   const chevron = '<svg class="saq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   const scenario = saqScenario(q);
   const scenarioBlock = scenario ? `<div class="saq-scenario"><div class="saq-kicker">Scenario</div><div class="saq-scenario-text">${inlineMD(scenario)}</div></div>` : "";
@@ -4955,14 +4997,16 @@ function renderSaqWorkspace(q){
     const why = String(step.why || "").trim();
     const sourceBlock = `<div class="saq-answer-group"><div class="saq-label source">Source Answer</div>${source ? `<div class="saq-text">${inlineMD(source)}</div>` : '<div class="saq-text saq-missing">Not recorded in the source.</div>'}</div>`;
     const aiBlock = ai ? `<div class="saq-answer-group"><div class="saq-label ai">AI Suggested Answer</div><div class="saq-text">${inlineMD(ai)}</div>${why ? `<div class="saq-ai-reason"><b>AI Reasoning</b>${inlineMD(why)}</div>` : ""}</div>` : "";
+    const answerHtml = showAnswers ? `<details class="saq-reveal"><summary><span class="saq-show-closed">Show answer</span><span class="saq-show-open">Hide answer</span>${chevron}</summary><div class="saq-answers">${sourceBlock}${aiBlock}</div></details>` : "";
     return `<div class="saq-question">
       <div class="saq-qtitle"><span class="saq-qnum">Q${index + 1}</span><span>${esc(cleanSaqQuestion(step.q))}</span></div>
       <textarea class="saq-entry" data-saq-i="${index}" aria-label="${esc(cleanSaqQuestion(step.q))}" placeholder="Write or think through your answer (saved with this session)."></textarea>
-      <details class="saq-reveal"><summary><span class="saq-show-closed">Show answer</span><span class="saq-show-open">Hide answer</span>${chevron}</summary><div class="saq-answers">${sourceBlock}${aiBlock}</div></details>
+      ${answerHtml}
     </div>`;
   }).join("");
+  const tools = showAnswers ? '<div class="saq-tools"><button class="saq-tool" type="button" data-saq-expand>Expand all</button><button class="saq-tool" type="button" data-saq-collapse>Collapse all</button></div>' : "";
   $("saqWorkspace").innerHTML = `${scenarioBlock}
-    <div class="saq-questions-head"><div class="saq-questions-title">Questions</div><div class="saq-tools"><button class="saq-tool" type="button" data-saq-expand>Expand all</button><button class="saq-tool" type="button" data-saq-collapse>Collapse all</button></div></div>
+    <div class="saq-questions-head"><div class="saq-questions-title">Questions</div>${tools}</div>
     ${steps}`;
   const workspace = $("saqWorkspace");
   workspace.querySelectorAll("[data-saq-i]").forEach(textarea => {
@@ -4973,13 +5017,16 @@ function renderSaqWorkspace(q){
     }else{
       textarea.addEventListener("input", () => {
         setSaqDraft(q, index, textarea.value);
+        if(mode === "mock" && part && part.mock) updateNavigation();
       });
     }
   });
-  const expand = workspace.querySelector("[data-saq-expand]");
-  const collapse = workspace.querySelector("[data-saq-collapse]");
-  if(expand) expand.addEventListener("click", () => workspace.querySelectorAll("details").forEach(detail => { detail.open = true; }));
-  if(collapse) collapse.addEventListener("click", () => workspace.querySelectorAll("details").forEach(detail => { detail.open = false; }));
+  if(showAnswers){
+    const expand = workspace.querySelector("[data-saq-expand]");
+    const collapse = workspace.querySelector("[data-saq-collapse]");
+    if(expand) expand.addEventListener("click", () => workspace.querySelectorAll("details").forEach(detail => { detail.open = true; }));
+    if(collapse) collapse.addEventListener("click", () => workspace.querySelectorAll("details").forEach(detail => { detail.open = false; }));
+  }
 }
 function renderQ(){
   closeScratchpad(false);
@@ -4990,7 +5037,8 @@ function renderQ(){
   const q = QS()[queue[idx]];
   if(lastOptionTap.question !== q.n) lastOptionTap = { question:q.n, letter:null, at:0 };
   const isMock = mode === "mock" && !!part.mock;
-  const structuredSaq = isStructuredSaq(q) && !isMock;
+  const structuredSaq = isStructuredSaq(q);
+  const mockSaq = structuredSaq && isMock;
   $("saqWorkspace").classList.add("hidden");
   $("saqWorkspace").innerHTML = "";
   $("qStem").classList.remove("hidden");
@@ -5027,33 +5075,45 @@ function renderQ(){
   $("feedbackZone").innerHTML = "";
   $("btnQuit").classList.remove("hidden");
   if(structuredSaq){
-    revealed[q.n] = true;
     $("qStem").classList.add("hidden");
     $("saqWorkspace").classList.remove("hidden");
-    renderSaqWorkspace(q);
     $("writtenResponse").classList.add("hidden");
-    $("saqWorkspace").after($("saqSelfHead"));
-    $("saqSelfHead").after($("qOpts"));
-    $("saqSelfHead").classList.remove("hidden");
-    $("qOpts").classList.add("saq-self-opts");
-    $("qOpts").classList.remove("hidden");
-    $("qOpts").querySelectorAll(".opt").forEach(button => {
-      if(checked[q.n]) button.disabled = true;
-      if(answers[q.n] === button.dataset.l) button.classList.add("selected");
-    });
-    if(checked[q.n]){
-      $("feedbackZone").innerHTML = `<div class="banner ${isCorrect(q) ? "good" : "bad"}">Self-assessment recorded: ${esc(optText(q, answers[q.n] || ""))}.</div>`;
+    if(mockSaq){
+      renderSaqWorkspace(q, {showAnswers:false});
+      $("qOpts").classList.add("hidden");
+      $("saqSelfHead").classList.add("hidden");
       $("btnSubmit").classList.add("hidden");
       $("btnNext").classList.remove("hidden");
-      $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("See my results →", "Results") : "Next";
+      $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("Submit mock exam →", "Submit") : "Next";
+      $("btnSkip").classList.toggle("hidden", !window.matchMedia("(max-width:700px)").matches);
+      $("btnFinishRun").textContent = "Submit mock exam";
+      $("kbdHint").innerHTML = "";
     }else{
-      $("btnSubmit").classList.remove("hidden");
-      $("btnSubmit").textContent = primaryActionText("Record self-assessment", "Record");
-      $("btnSubmit").disabled = !answers[q.n];
-      $("btnNext").classList.add("hidden");
+      revealed[q.n] = true;
+      renderSaqWorkspace(q);
+      $("saqWorkspace").after($("saqSelfHead"));
+      $("saqSelfHead").after($("qOpts"));
+      $("saqSelfHead").classList.remove("hidden");
+      $("qOpts").classList.add("saq-self-opts");
+      $("qOpts").classList.remove("hidden");
+      $("qOpts").querySelectorAll(".opt").forEach(button => {
+        if(checked[q.n]) button.disabled = true;
+        if(answers[q.n] === button.dataset.l) button.classList.add("selected");
+      });
+      if(checked[q.n]){
+        $("feedbackZone").innerHTML = `<div class="banner ${isCorrect(q) ? "good" : "bad"}">Self-assessment recorded: ${esc(optText(q, answers[q.n] || ""))}.</div>`;
+        $("btnSubmit").classList.add("hidden");
+        $("btnNext").classList.remove("hidden");
+        $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("See my results →", "Results") : "Next";
+      }else{
+        $("btnSubmit").classList.remove("hidden");
+        $("btnSubmit").textContent = primaryActionText("Record self-assessment", "Record");
+        $("btnSubmit").disabled = !answers[q.n];
+        $("btnNext").classList.add("hidden");
+      }
+      $("btnFinishRun").textContent = "Finish Run";
+      $("kbdHint").innerHTML = "";
     }
-    $("btnFinishRun").textContent = "Finish Run";
-    $("kbdHint").innerHTML = "";
     $("autosaveStatus").textContent = "Autosave every 5 seconds";
     $("autosaveStatus").classList.remove("save-error");
     updateNavigation();
@@ -5205,7 +5265,7 @@ function next(){
 function questionAnswered(q){
   if(!q) return false;
   if(mode === "mock" && part && part.mock){
-    return q.written ? !!String(drafts[q.n] || "").trim() : !!answers[q.n];
+    return q.written ? writtenDraftComplete(q) : !!answers[q.n];
   }
   return !!checked[q.n];
 }
@@ -5386,7 +5446,7 @@ function finishRun(force=false){
 
 function mockMissingQids(){
   return queue.map(i => QS()[i])
-    .filter(q => q.written ? !String(drafts[q.n] || "").trim() : !answers[q.n])
+    .filter(q => q.written ? !writtenDraftComplete(q) : !answers[q.n])
     .map(q => q.n);
 }
 function finishMock(force=false){
@@ -5420,11 +5480,12 @@ function finishMock(force=false){
   const complete = {};
   queue.forEach(i => {
     const q = QS()[i];
-    if(q.written ? String(drafts[q.n] || "").trim() : answers[q.n]) complete[q.n] = true;
+    if(q.written ? writtenDraftComplete(q) : answers[q.n]) complete[q.n] = true;
   });
   const record = {
     nv: 2, d: now, s: total ? pct : null, t: total, w: wrong,
     a: Object.assign({}, answers), c: complete, x: Object.assign({}, drafts),
+    sd: Object.assign({}, saqDrafts),
     q: queue.map(i => QS()[i].n), u: missing,
     mock: true, my: part.my, ms: part.ms, mk: part.mk,
     mq: mockPairs(part), mt: elapsed
@@ -5439,8 +5500,10 @@ function finishMock(force=false){
   $("completionNote").textContent = (missing.length
     ? `Mock submitted with ${missing.length} unanswered question${missing.length === 1 ? "" : "s"}. ` +
       (scorableMissing ? `${scorableMissing} scored question${scorableMissing === 1 ? "" : "s"} counted as incorrect.` : "This paper has no scored MCQ / EMQ questions.")
-    : `Mock submitted. ${saqCount ? "All MCQ / EMQ questions were answered." : "All questions were answered."}`)
-    + (saqCount ? " SAQ cases are included but not scored." : "");
+    : (scorable.length
+        ? "Mock submitted. All MCQ / EMQ questions were answered."
+        : (saqCount ? "Mock submitted. SAQ cases are included but not scored." : "Mock submitted. All questions were answered.")))
+    + (saqCount && scorable.length ? " SAQ cases are included but not scored." : "");
   $("completionNote").classList.toggle("banner", !!missing.length);
   $("btnReviewUnanswered").classList.add("hidden");
 }
@@ -5463,16 +5526,18 @@ function showResults(correct, total, pct, wrong, remaining){
           : pct>=50 ? ["Fair — the core ideas are there, but there are real gaps.","Focus on the topics flagged below — they are where marks are lost."]
           : ["This topic needs significant review.","Go through the explanations again (they are shown with each question) and target the weakest topics below."];
   const writtenCount = queue.filter(i => QS()[i].written).length;
+  $("btnReviewMockSaqs").classList.toggle("hidden", !(isMock && writtenCount));
+  $("btnReviewMockSaqs").innerHTML = `📝 &nbsp;Review SAQ answers (${writtenCount})`;
   $("verdict").textContent = isMock
     ? (total
         ? (pct >= 85 ? "Excellent — strong mock performance." : pct >= 70 ? "Good — solid mock performance." : pct >= 50 ? "Fair — the core ideas are there, but there are real gaps." : "This paper needs significant review.")
-        : "No scorable MCQ / EMQ questions in this paper.")
+        : (writtenCount ? "SAQ cases only — not scored." : "No scorable MCQ / EMQ questions in this paper."))
     : (total ? v[0] : "No scorable questions in this run.");
   $("verdictSub").textContent = total
     ? (isMock
         ? "Mock exam score. Answers were hidden until submission." + (writtenCount ? " SAQ cases are not scored." : "")
         : (part.kind === "written" ? "Self-assessed result, not an automatically graded exam score." : v[1]))
-    : (isMock ? "This paper contains no scorable MCQ / EMQ questions." : "The source does not provide a usable answer key; this run is recorded for reference only.");
+    : (isMock ? (writtenCount ? "SAQ cases are not scored. Review your answers below." : "This paper contains no scorable MCQ / EMQ questions.") : "The source does not provide a usable answer key; this run is recorded for reference only.");
   const btnRW = $("btnReviewWrongRes");
   btnRW.disabled = !remaining;
   btnRW.innerHTML = isMock
@@ -5501,6 +5566,10 @@ function showResults(correct, total, pct, wrong, remaining){
       <div><b><span class="rank">${i+1}.</span>${t.name} — ${t.ok}/${t.tot} correct (${Math.round(t.ok/t.tot*100)}%)</b>
       <p>${inlineMD(TOPICS()[k].advice)}</p></div></div>`;
   }).join("") : `<div class="empty">No topics need revision — you mastered this part. 🎉</div>`;
+  if(isMock && !total && writtenCount){
+    $("topicBars").innerHTML = `<div class="empty">SAQ cases are not scored, so there is no MCQ topic breakdown.</div>`;
+    $("adviceList").innerHTML = `<div class="empty">Open Review SAQ answers to compare your responses with the source and AI answers.</div>`;
+  }
   resultWrongRemaining = wrong.slice();
   $("wrongList").innerHTML = "";
   $("wrongMoreWrap").classList.add("hidden");
@@ -5508,6 +5577,9 @@ function showResults(correct, total, pct, wrong, remaining){
     appendWrongChunk(5);
   }else{
     $("wrongList").innerHTML = `<div class="empty">No wrong questions this time — nothing recorded. 🎉</div>`;
+  }
+  if(isMock && !total && writtenCount){
+    $("wrongList").innerHTML = `<div class="empty">SAQ cases are not scored; compare them in the SAQ answer review.</div>`;
   }
   $("btnRestart").innerHTML = isMock ? "↻ &nbsp;Restart mock exam" : "↻ &nbsp;Restart (this part)";
   $("btnViewLogs").innerHTML = isMock ? "📋 &nbsp;Mock history" : "📋 &nbsp;Session log &amp; history";
@@ -5522,6 +5594,65 @@ function showResults(correct, total, pct, wrong, remaining){
   $("resultLogBox").classList.add("hidden");
   $("btnShowLog").textContent = "Show session log";
   $("btnShowLog").disabled = !currentRecord;
+}
+function mockReviewUserAnswer(rec, mockN, index){
+  const values = rec && rec.sd && rec.sd[mockN];
+  if(Array.isArray(values) && typeof values[index - 1] === "string") return values[index - 1].trim();
+  return "";
+}
+function openMockSaqReview(rec){
+  if(!rec || !rec.mock) return;
+  const cases = [];
+  (rec.mq || []).forEach((pair, pairIndex) => {
+    const p = pair && findPart(pair[0]);
+    const q = p && p.questions.find(x => x.n === pair[1]);
+    const mockN = rec.q && rec.q[pairIndex] ? rec.q[pairIndex] : pairIndex + 1;
+    if(q && q.written && Array.isArray(q.saq) && q.saq.length) cases.push({p, q, mockN});
+  });
+  if(!cases.length) return;
+  const totalQuestions = cases.reduce((sum, item) => sum + item.q.saq.length, 0);
+  $("mockReviewPartName").textContent = `${rec.my || ""} ${mockSpecialtyName(rec.ms)}`.trim();
+  $("mockReviewIntro").textContent = `${cases.length} SAQ case${cases.length === 1 ? "" : "s"} · ${totalQuestions} question${totalQuestions === 1 ? "" : "s"}. Answers were hidden during the exam; compare your answers with the source and AI answers.`;
+  $("mockReviewList").innerHTML = cases.map((item, caseIndex) => {
+    const {p, q, mockN} = item;
+    const scenario = saqScenario(q);
+    const legacy = (!rec.sd || !rec.sd[mockN]) && rec.x && typeof rec.x[mockN] === "string" ? rec.x[mockN].trim() : "";
+    const legacyBlock = legacy ? `<div class="mock-compare-block user mock-review-legacy"><div class="saq-label user">Your recorded response</div><div class="saq-text">${inlineMD(legacy)}</div></div>` : "";
+    const questions = q.saq.map((step, index) => {
+      const user = mockReviewUserAnswer(rec, mockN, index + 1);
+      const source = String(step.source || "").trim();
+      const ai = String(step.ai || "").trim();
+      const why = String(step.why || "").trim();
+      return `<div class="mock-review-q">
+        <div class="saq-qtitle"><span class="saq-qnum">Q${index + 1}</span><span>${esc(cleanSaqQuestion(step.q))}</span></div>
+        <div class="mock-compare">
+          <div class="mock-compare-block user"><div class="saq-label user">Your answer</div>${user ? `<div class="saq-text">${inlineMD(user)}</div>` : '<div class="saq-text mock-compare-missing">No answer recorded.</div>'}</div>
+          <div class="mock-compare-block"><div class="saq-label source">Source Answer</div>${source ? `<div class="saq-text">${inlineMD(source)}</div>` : '<div class="saq-text saq-missing">Not recorded in the source.</div>'}</div>
+          <div class="mock-compare-block"><div class="saq-label ai">AI Suggested Answer</div>${ai ? `<div class="saq-text">${inlineMD(ai)}</div>${why ? `<div class="saq-ai-reason"><b>AI Reasoning</b>${inlineMD(why)}</div>` : ""}` : '<div class="saq-text mock-compare-missing">No AI answer recorded.</div>'}</div>
+        </div>
+      </div>`;
+    }).join("");
+    return `<section class="mock-review-case">
+      <div class="mock-review-case-head">
+        <div class="mock-review-case-title">Case ${caseIndex + 1} · ${esc(p.fullTitle || p.title)}</div>
+        <div class="mock-review-case-meta">${esc(q.sourceId || q.year || "SAQ")}</div>
+      </div>
+      ${scenario ? `<div class="saq-scenario"><div class="saq-kicker">Scenario</div><div class="saq-scenario-text">${inlineMD(scenario)}</div></div>` : ""}
+      ${legacyBlock}
+      <div class="saq-questions-head"><div class="saq-questions-title">Questions</div></div>
+      ${questions}
+    </section>`;
+  }).join("");
+  $("screen-result").classList.add("hidden");
+  $("screen-mock-review").classList.remove("hidden");
+  window.scrollTo(0,0);
+  $("btnBackToMockResults").focus({preventScroll:true});
+}
+function closeMockSaqReview(){
+  $("screen-mock-review").classList.add("hidden");
+  $("screen-result").classList.remove("hidden");
+  window.scrollTo(0,0);
+  $("btnReviewMockSaqs").focus({preventScroll:true});
 }
 function wrongItemHtml(n){
   const q = QS().find(x => x.n === n);
@@ -5733,6 +5864,12 @@ $("btnReviewWrongRes").addEventListener("click", ()=>{
   const qids = wrongSetQids(part.key);
   if(qids.length) startReviewFrom(part.key, qids, "review");
 });
+$("btnReviewMockSaqs").addEventListener("click", ()=>{
+  const rec = currentRecord || loadRecords(MOCK_KEY).slice(-1)[0];
+  if(rec) openMockSaqReview(rec);
+});
+$("btnBackToMockResults").addEventListener("click", closeMockSaqReview);
+$("btnBackToMockResults2").addEventListener("click", closeMockSaqReview);
 $("btnShowAllWrong").addEventListener("click", showAllWrong);
 $("btnShowLog").addEventListener("click", toggleResultLog);
 $("btnViewLogs").addEventListener("click", ()=>{ if(part) openLogs(part.key); });
