@@ -2710,8 +2710,8 @@ button,.opt{touch-action:manipulation;}
   <section id="screen-mock-review" class="hidden">
     <div class="card">
       <div class="back-bar"><button class="btn ghost small" id="btnBackToMockResults">← &nbsp;Back to results</button><span class="muted" id="mockReviewPartName"></span></div>
-      <h2>Mock exam SAQ review <span class="sub">— your answers beside the source and AI answers</span></h2>
-      <p class="muted" id="mockReviewIntro" style="margin-bottom:16px;">Answers were hidden during the exam. Compare each of your answers with the source answer and the AI suggested answer below.</p>
+      <h2>Mock exam SAQ review</h2>
+      <p class="muted" id="mockReviewIntro" style="margin-bottom:16px;"></p>
       <div id="mockReviewList"></div>
       <div class="btn-row" style="margin-top:18px;"><button class="btn ghost" id="btnBackToMockResults2">← &nbsp;Back to results</button></div>
     </div>
@@ -2859,11 +2859,10 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>1 Dec 2026</h4>
       <ul>
-        <li>All SAQs rebuilt with a scenario, numbered questions, one answer box per question, and collapsed Show answer dropdowns with Expand / Collapse all.</li>
-        <li>Answers now show the source answer, an AI suggested answer and reasoning; missing source answers are labelled.</li>
-        <li>Self-assessment uses Correct / Needs revision, with per-question drafts saved in the session. Removed Reveal answer and marks badges.</li>
-        <li>Mock exams now use the same per-question SAQ layout; answers stay hidden until submission, then Review SAQ answers compares your response with the source and AI answers.</li>
-        <li>Cleaned source-answer parsing across the bank.</li>
+        <li>All SAQs rebuilt with cleaned source parsing, a scenario, numbered questions, one answer box per question, and collapsed Show answer dropdowns with Expand / Collapse all.</li>
+        <li>Answers show the source answer, an AI suggested answer and reasoning; missing source answers are labelled.</li>
+        <li>Self-assessment uses Correct / Needs revision, with per-question drafts saved in the session; removed Reveal answer and marks badges.</li>
+        <li>Mock exams use the same SAQ layout; after submission, Review SAQ answers compares your response with the source and AI answers.</li>
       </ul>
 
       <h4>30 Nov 2026</h4>
@@ -5000,7 +4999,7 @@ function renderSaqWorkspace(q, opts={}){
     const answerHtml = showAnswers ? `<details class="saq-reveal"><summary><span class="saq-show-closed">Show answer</span><span class="saq-show-open">Hide answer</span>${chevron}</summary><div class="saq-answers">${sourceBlock}${aiBlock}</div></details>` : "";
     return `<div class="saq-question">
       <div class="saq-qtitle"><span class="saq-qnum">Q${index + 1}</span><span>${esc(cleanSaqQuestion(step.q))}</span></div>
-      <textarea class="saq-entry" data-saq-i="${index}" aria-label="${esc(cleanSaqQuestion(step.q))}" placeholder="Write or think through your answer (saved with this session)."></textarea>
+      <textarea class="saq-entry" data-saq-i="${index}" aria-label="${esc(cleanSaqQuestion(step.q))}"${index === 0 ? ' placeholder="Write or think through your answer (saved with this session)."' : ""}></textarea>
       ${answerHtml}
     </div>`;
   }).join("");
@@ -5612,7 +5611,7 @@ function openMockSaqReview(rec){
   if(!cases.length) return;
   const totalQuestions = cases.reduce((sum, item) => sum + item.q.saq.length, 0);
   $("mockReviewPartName").textContent = `${rec.my || ""} ${mockSpecialtyName(rec.ms)}`.trim();
-  $("mockReviewIntro").textContent = `${cases.length} SAQ case${cases.length === 1 ? "" : "s"} · ${totalQuestions} question${totalQuestions === 1 ? "" : "s"}. Answers were hidden during the exam; compare your answers with the source and AI answers.`;
+  $("mockReviewIntro").textContent = `${cases.length} SAQ case${cases.length === 1 ? "" : "s"} · ${totalQuestions} question${totalQuestions === 1 ? "" : "s"}.`;
   $("mockReviewList").innerHTML = cases.map((item, caseIndex) => {
     const {p, q, mockN} = item;
     const scenario = saqScenario(q);
