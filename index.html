@@ -2143,6 +2143,10 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .quiz-primary-actions .btn{font-size:11.5px;padding:0 14px;}
 }
 /* ---------- mobile home cards and topic rows ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+@media (max-width:700px){
+  input,select,textarea{font-size:16px !important;}
+}
 button,.opt{touch-action:manipulation;}
 .hub-topic-meta{display:contents;}
 .hub-mobile-label{display:none;}
@@ -7449,7 +7453,7 @@ function refreshAnnotations(){
   $("flagPreviewNote").classList.toggle("hidden", !preview);
   $("jumpForm").classList.toggle("hidden", preview);
   $("btnFinishRun").classList.toggle("hidden", preview);
-  $("btnSkip").classList.toggle("hidden", preview || !!checked[QS()[queue[idx]].n]);
+  $("btnSkip").classList.toggle("hidden", !window.matchMedia("(max-width:700px)").matches && (preview || !!checked[QS()[queue[idx]].n]));
   $("btnQuit").classList.toggle("hidden", preview);
   if(preview){
     const isSearch = searchPreview;
@@ -9001,7 +9005,7 @@ $("passwordInput").focus();
     event.returnValue = "";
   });
 
-  emailInput.focus();
+  if(window.matchMedia("(min-width: 701px)").matches) emailInput.focus();
 })();
 </script>
 
