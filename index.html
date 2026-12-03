@@ -261,9 +261,22 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .expl .li.sub{margin-left:16px; color:#374151;}
   .expl .li.sub .mk{color:#94a3b8;}
   .expl b{color:#46142A;}
-  .expl-fig{margin:10px 0 4px; text-align:center;}
+  .expl-fig{position:relative; margin:10px 0 4px; text-align:center;}
   .expl-fig img{max-width:100%; height:auto; cursor:zoom-in; border:1px solid #d7e0ea; border-radius:10px; box-shadow:0 2px 10px -4px rgba(15,23,42,.25); background:#fff;}
   .expl-fig .fig-cap{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.03em; margin-top:6px;}
+  .fig-toggle{position:absolute; top:10px; right:10px; z-index:3; display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 11px 6px 9px; border-radius:999px; border:1px solid rgba(255,255,255,.3); background:rgba(22,30,40,.78); color:#fff; font:inherit; font-size:12px; font-weight:800; letter-spacing:.01em; cursor:pointer; backdrop-filter:blur(6px); box-shadow:0 6px 18px -8px rgba(0,0,0,.65); transition:background .15s ease, transform .15s ease;}
+  .fig-toggle:hover{background:rgba(15,23,42,.95); transform:translateY(-1px);}
+  .fig-toggle:focus-visible{outline:3px solid rgba(255,255,255,.65); outline-offset:2px;}
+  .fig-toggle svg{width:14px; height:14px; flex:0 0 auto; transition:transform .18s ease;}
+  .fig-hidden-label{display:none; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.02em;}
+  .expl-fig.is-collapsed{min-height:48px; border:1px dashed #D8C3CD; border-radius:12px; background:#FFF9FC; padding:0 12px;}
+  .expl-fig.is-collapsed .fig-body{display:none;}
+  .expl-fig.is-collapsed .fig-hidden-label{display:block;}
+  .expl-fig.is-collapsed .fig-toggle{top:7px; right:8px; background:#fff; color:var(--accent); border-color:#EBC9D8; box-shadow:0 2px 8px -4px rgba(70,20,42,.25);}
+  .expl-fig.is-collapsed .fig-toggle:hover{background:var(--accent-soft);}
+  .expl-fig.is-collapsed .fig-toggle svg{transform:rotate(180deg);}
+  .expl-fig.is-collapsed .fig-toggle:focus-visible{outline-color:rgba(177,45,99,.35);}
+  .expl-fig.is-collapsed .fig-cap{margin:0; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:calc(100% - 250px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .figure-lightbox{position:fixed; inset:0; z-index:95; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(9,13,20,.9); backdrop-filter:blur(6px); cursor:zoom-out;}
   .figure-lightbox img{max-width:96vw; max-height:92vh; width:auto; height:auto; border-radius:10px; background:#fff; box-shadow:0 30px 80px -24px rgba(0,0,0,.8); cursor:default;}
   .figure-lightbox-close{position:absolute; top:16px; right:18px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(15,23,42,.72); color:#fff; font-size:24px; line-height:1; cursor:pointer; display:grid; place-items:center;}
@@ -273,6 +286,8 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
     .figure-lightbox{padding:10px;}
     .figure-lightbox img{max-width:98vw; max-height:90vh;}
     .figure-lightbox-close{top:10px; right:10px;}
+    .fig-toggle{top:8px; right:8px; min-height:32px; padding:5px 9px; font-size:11.5px;}
+    .expl-fig.is-collapsed .fig-cap{display:none;}
   }
   .quiz-actions{margin-top:18px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;}
   .kbd-hint{font-size:10px; color:var(--muted); margin-top:10px; line-height:1.8; opacity:.86;}
@@ -3228,7 +3243,7 @@ function renderExpl(expl){
   for(let i = 0; i < expl.length; i++){
     const u = expl[i];
     if(u.k === "img"){
-      out.push(`<div class="expl-fig"><img src="${u.t}"${imageAttrs(u.t, true)} alt="Question figure">${u.c ? `<div class="fig-cap">${esc(u.c)}</div>` : ""}</div>`);
+      out.push(figureHtml(u.t, "Question figure", u.c || "", true));
       continue;
     }
     if(u.k === "s"){
@@ -3279,6 +3294,19 @@ function imageAttrs(src, lazy){
   const dims = meta.w && meta.h ? ` width="${meta.w}" height="${meta.h}"` : "";
   const set = meta.s ? ` srcset="${meta.s}" sizes="(max-width: 820px) 92vw, 960px"` : "";
   return `${dims}${set}${lazy ? ' loading="lazy"' : ''} decoding="async"`;
+}
+let figureToggleSeq = 0;
+function figureHtml(src, alt, caption, lazy=true){
+  const id = `figure-body-${++figureToggleSeq}`;
+  return `<div class="expl-fig fig-collapsible" data-figure>
+    <button class="fig-toggle" type="button" data-fig-toggle aria-expanded="true" aria-controls="${id}" aria-label="Hide image">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+      <span class="fig-toggle-text">Hide</span>
+    </button>
+    <span class="fig-hidden-label" aria-hidden="true">Image hidden</span>
+    <div class="fig-body" id="${id}"><img src="${src}"${imageAttrs(src, lazy)} alt="${esc(alt || "Question figure")}"></div>
+    ${caption ? `<div class="fig-cap">${esc(caption)}</div>` : ""}
+  </div>`;
 }
 function topicName(k){ const t = TOPICS()[k]; return t ? t.name : k; }
 function questionYearLabel(q){
@@ -5120,7 +5148,7 @@ function renderQ(){
     : `<span class="topic-full">Year examined</span><span class="topic-compact">Year</span>`;
   $("qTopic").setAttribute("aria-label", yearLabel ? `Year examined: ${yearLabel}` : "Year examined");
   $("qStem").textContent = q.stem;
-  $("qImages").innerHTML = (q.images || []).map(src => `<div class="expl-fig"><img src="${src}"${imageAttrs(src, true)} alt="Figure from question ${q.n}"></div>`).join("");
+  $("qImages").innerHTML = (q.images || []).map(src => figureHtml(src, `Figure from question ${q.n}`, "", true)).join("");
   $("qOpts").innerHTML = q.opts.map(o => {
     const unavailable = isUnavailableChoice(q, o);
     const label = unavailable ? "Option not available in source" : isUnavailableChoiceText(o.t) ? "No source option available (unscored; select to view notes)" : o.t;
@@ -8123,6 +8151,19 @@ function closeFigureLightbox(){
   if(figureReturnFocus && document.contains(figureReturnFocus)) figureReturnFocus.focus({preventScroll:true});
   figureReturnFocus = null;
 }
+document.addEventListener("click", event => {
+  const toggle = event.target.closest("[data-fig-toggle]");
+  if(!toggle) return;
+  const figure = toggle.closest(".fig-collapsible");
+  if(!figure) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const collapsed = figure.classList.toggle("is-collapsed");
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+  toggle.setAttribute("aria-label", collapsed ? "Show image" : "Hide image");
+  const label = toggle.querySelector(".fig-toggle-text");
+  if(label) label.textContent = collapsed ? "Show" : "Hide";
+});
 document.addEventListener("click", event => {
   const img = event.target.closest(".expl-fig img");
   if(!img || !unlocked || !$("figureLightbox").classList.contains("hidden")) return;
