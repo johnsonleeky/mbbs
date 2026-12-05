@@ -1846,7 +1846,7 @@ html[data-theme] .hub-c .hub-ledger-clear{background:transparent;border:0}
 .hub-c .hub-topic-progress{display:flex;align-items:center;gap:7px}
 .hub-c .hub-topic-progress .bar{display:block;width:64px;height:4px;border-radius:99px;background:color-mix(in srgb,var(--accent) 14%,var(--card));overflow:hidden}
 .hub-c .hub-topic-progress .bar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
-.hub-c .hub-topic-progress .bar.empty{background:color-mix(in srgb,var(--line) 70%,var(--card))}
+.hub-c .hub-topic-progress .bar.is-empty{background:color-mix(in srgb,var(--line) 70%,var(--card))}
 .hub-c .hub-topic-progress .pct{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:23px}
 .hub-c .hub-topic-best{font-size:10.5px;font-weight:800;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
 .hub-c .hub-topic-best.muted{color:var(--muted);font-weight:600}
@@ -3832,7 +3832,7 @@ function partRow(p){
       <div class="hub-topic-main"><span class="hub-mobile-label">Topic</span><b title="${esc(p.title)}">${esc(p.title)}</b><span>${statusText}</span></div>
       <div class="hub-topic-meta">
         <span class="hub-topic-count"><span class="hub-mobile-label">Questions</span><b>${countLabel}</b><span class="hub-count-kind"> ${p.kind === "written" ? "cases" : "questions"}</span></span>
-        <div class="hub-topic-progress"><span class="hub-mobile-label">Progress</span>${runTotal ? `<span class="bar"><i style="width:${runPct}%"></i></span><span class="pct">${runPct}%</span>` : '<span class="bar empty"></span><span class="pct">—</span>'}</div>
+        <div class="hub-topic-progress"><span class="hub-mobile-label">Progress</span>${runTotal ? `<span class="bar"><i style="width:${runPct}%"></i></span><span class="pct">${runPct}%</span>` : '<span class="bar is-empty"></span><span class="pct">—</span>'}</div>
         <span class="hub-topic-best${s.best === null ? " muted" : ""}"><span class="hub-mobile-label">Best</span><span class="hub-best-value">${best}</span></span>
       </div>
       <div class="hub-topic-actions">
