@@ -2336,6 +2336,39 @@ button,.opt{touch-action:manipulation;}
 .saq-reason{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:12px;line-height:1.5;color:var(--muted);white-space:pre-line;}
 .saq-reason b{color:var(--accent);}
 .saq-self-head{margin:18px 0 8px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);}
+/* One 0–10 self-assessment score per SAQ case: band, then exact mark. */
+.saq-self-control{margin:0 0 14px;}
+.saq-self-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.saq-self-range{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.saq-self-live{display:flex;align-items:baseline;gap:4px;}
+.saq-self-live b{font-size:28px;line-height:1;font-weight:800;color:var(--navy);letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
+.saq-self-live b.saq-self-none{color:var(--muted);}
+.saq-self-live small{font-size:10px;font-weight:700;color:var(--muted);}
+.saq-tier{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;margin-left:5px;background:var(--warn-soft);color:var(--warn);}
+.saq-tier.good{background:var(--good-soft);color:var(--good);}
+.saq-tier.mid{background:var(--warn-soft);color:var(--warn);}
+.saq-tier.bad{background:var(--bad-soft);color:var(--bad);}
+.saq-self-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+.saq-band{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 10px;font:inherit;cursor:pointer;text-align:left;transition:background .12s,border-color .12s;color:var(--ink);}
+.saq-band b{font-size:10.5px;font-weight:800;color:var(--navy);}
+.saq-band span{font-size:8.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;}
+.saq-band:hover:not(:disabled){border-color:var(--accent);}
+.saq-band.on{background:var(--accent-soft);border-color:var(--accent);}
+.saq-band.on b,.saq-band.on span{color:var(--accent);}
+.saq-band:disabled{cursor:default;opacity:.75;}
+.saq-self-fine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 10px;border:1px dashed var(--line);border-radius:9px;background:var(--bg);}
+.saq-fine-label{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.saq-stepper{display:flex;align-items:center;gap:6px;}
+.saq-step{appearance:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--accent);font:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer;}
+.saq-step:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent);}
+.saq-step:disabled{opacity:.5;cursor:default;}
+.saq-fine-value{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;}
+.saq-fine-value b{font-size:15px;font-weight:800;color:var(--navy);}
+.saq-fine-value small{font-size:9px;color:var(--muted);margin-left:2px;}
+@media(max-width:560px){
+  .saq-self-bands{grid-template-columns:1fr;}
+  .saq-self-live b{font-size:24px;}
+}
 #qOpts.saq-self-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 #qOpts.saq-self-opts .opt{width:100%;}
 @media(max-width:560px){
@@ -2765,6 +2798,7 @@ button,.opt{touch-action:manipulation;}
 <textarea id="writtenResponse" class="written-response hidden" aria-label="Your written response" placeholder="Write or think through your answer (saved with this session)."></textarea>
     <div class="opts" id="qOpts"></div>
     <div id="saqSelfHead" class="saq-self-head hidden" role="heading" aria-level="3">Self-assessment</div>
+    <div id="saqSelfControl" class="saq-self-control hidden"></div>
     <div id="feedbackZone"></div>
     <div class="quiz-actions">
       <div class="quiz-nav-actions">
@@ -3012,6 +3046,7 @@ button,.opt{touch-action:manipulation;}
       <h4>5 Dec 2026</h4>
       <ul>
         <li>Added Exam Schedule to the menu, with written, OSCE and important dates in a theme-aware table.</li>
+        <li>SAQ self-assessment now records one 0–10 score per case: pick a band, then fine-tune the exact mark. Scores are saved with the session and shown in review.</li>
         <li>Mobile: pinch-to-zoom figures with pan, double-tap and figure switching; keyboard-aware dock; auto-growing SAQ answers; swipe between questions; compact-on-scroll header; next-question image prefetch.</li>
         <li>Map and Notes now sit beside Flag in the sticky dock. Review filters switch between incorrect, flagged and all questions.</li>
       </ul>
@@ -3405,6 +3440,7 @@ let lastOptionTap = { question:null, letter:null, at:0 };
 let answers = {};                  // selected letter, not necessarily checked
 let checked = {};
 let revealed = {};
+let saqScores = {};                // written case number -> self-assessed score 0..10
 let runFinished = false;
 let annotationTimer = null;
 
@@ -3610,6 +3646,7 @@ function mockLogText(rec, withHeader){
     lines.push(`   Your answer : ${complete ? optText(q, chosen) : chosen ? optText(q, chosen) + " (selected)" : "(not answered)"}`);
     lines.push(`   Correct     : ${q.noAns ? "No usable key in source; not scored" : answerText(q)}`);
     if(q.written) lines.push(`   Written response : ${(rec.x || {})[n] || "(not entered)"}`);
+    if(q.written && rec.sg && typeof rec.sg[n] === "number") lines.push(`   Self-score     : ${rec.sg[n]} / 10`);
     lines.push(`   Answer key  : ${q.sourceAnswer}${q.sourceUncertain ? " (tentative)" : ""}`);
     if(q.aiSug && q.aiSug.t) lines.push(`   AI suggested: ${q.aiSug.a ? q.aiSug.a + ". " : ""}${q.aiSug.t}`);
     lines.push(`   Topic       : ${topicNameFor(src, q.topic)}`);
@@ -3658,6 +3695,7 @@ function buildLogText(partObj, rec, withHeader){
     lines.push(`   Your answer : ${complete ? optText(q, chosen) : chosen ? optText(q, chosen) + " (selected, not checked)" : "(not answered)"}`);
     lines.push(`   Correct     : ${q.noAns ? "No usable key in source; not scored" : answerText(q)}`);
     if(q.written) lines.push(`   Written response : ${(rec.x || {})[n] || "(not entered)"}`);
+    if(q.written && rec.sg && typeof rec.sg[n] === "number") lines.push(`   Self-score     : ${rec.sg[n]} / 10`);
     lines.push(`   Answer key  : ${q.sourceAnswer}${q.sourceUncertain ? " (tentative)" : ""}`);
     if(q.aiSug && q.aiSug.t) lines.push(`   AI suggested: ${q.aiSug.a ? q.aiSug.a + ". " : ""}${q.aiSug.t}`);
     lines.push(`   Topic       : ${topicNameFor(partObj, q.topic)}`);
@@ -4022,6 +4060,7 @@ function startFlaggedItems(items, specialty){
   answers = {};
   drafts = {};
   saqDrafts = {};
+  saqScores = {};
   checked = {};
   revealed = {};
   runFinished = false;
@@ -4091,7 +4130,7 @@ function attemptedSet(){
     if(sess.nv === 2){
       Object.keys(sess.c || {}).forEach(n => {
         const q = p.questions.find(x => x.n === Number(n));
-        if(q && sess.c[n] && q.opts.some(o => o.l === (sess.a || {})[n])) seen.add(p.key + "#" + Number(n));
+        if(q && sess.c[n] && (typeof (sess.sg || {})[n] === "number" || q.opts.some(o => o.l === (sess.a || {})[n]))) seen.add(p.key + "#" + Number(n));
       });
     }else{
       // older sessions only knew that everything before the saved position had been checked
@@ -4215,6 +4254,7 @@ function startMixedItems(items, m, specialty, kinds){
   answers = {};
   drafts = {};
   saqDrafts = {};
+  saqScores = {};
   checked = {};
   revealed = {};
   runFinished = false;
@@ -4332,6 +4372,7 @@ function mixedLogText(rec, withHeader){
     lines.push(`   Your answer : ${complete ? optText(q, chosen) : chosen ? optText(q, chosen) + " (selected, not checked)" : "(not answered)"}`);
     lines.push(`   Correct     : ${q.noAns ? "No usable key in source; not scored" : answerText(q)}`);
     if(q.written) lines.push(`   Written response : ${(rec.x || {})[n] || "(not entered)"}`);
+    if(q.written && rec.sg && typeof rec.sg[n] === "number") lines.push(`   Self-score     : ${rec.sg[n]} / 10`);
     lines.push(`   Answer key  : ${q.sourceAnswer}${q.sourceUncertain ? " (tentative)" : ""}`);
     if(q.aiSug && q.aiSug.t) lines.push(`   AI suggested: ${q.aiSug.a ? q.aiSug.a + ". " : ""}${q.aiSug.t}`);
     lines.push(`   Topic       : ${topicNameFor(src, q.topic)}`);
@@ -4672,6 +4713,7 @@ function startMockItems(items, year, specialty, kinds, review){
   answers = {};
   drafts = {};
   saqDrafts = {};
+  saqScores = {};
   checked = {};
   revealed = {};
   runFinished = false;
@@ -5078,6 +5120,7 @@ function beginSession(key, sess, startIdx){
   answers = {};
   drafts = sess.x || {};
   saqDrafts = sess.sd || {};
+  saqScores = sess.sg || {};
   checked = {};
   revealed = sess.r || {};
   runFinished = false;
@@ -5092,7 +5135,7 @@ function beginSession(key, sess, startIdx){
   if(sess.nv === 2){
     queue.forEach(i => {
       const q = QS()[i];
-      if(sess.c && sess.c[q.n] && q.opts.some(o => o.l === answers[q.n])) checked[q.n] = true;
+      if(sess.c && sess.c[q.n] && (typeof saqScores[q.n] === "number" || q.opts.some(o => o.l === answers[q.n]))) checked[q.n] = true;
     });
   }else{
     // Older sessions only guaranteed that questions before the saved position were checked.
@@ -5115,6 +5158,7 @@ function startReviewFrom(key, qids, m){
   answers = {};
   drafts = {};
   saqDrafts = {};
+  saqScores = {};
   checked = {};
   revealed = {};
   runFinished = false;
@@ -5194,6 +5238,7 @@ function uncheckedQids(){
 }
 
 function isCorrect(q){
+  if(q.written && typeof saqScores[q.n] === "number") return !!checked[q.n] && saqScores[q.n] >= 5;
   return !!checked[q.n] && (answers[q.n] === q.answer || (q.alt || []).includes(answers[q.n]));
 }
 
@@ -5369,6 +5414,69 @@ function prefetchNextQuestion(){
     image.src = src;
   });
 }
+function saqScoreWord(n){
+  if(n >= 8) return "Excellent";
+  if(n >= 5) return "Solid";
+  return "Needs work";
+}
+function saqScoreTier(n){
+  if(n >= 8) return ["Excellent", "good"];
+  if(n >= 5) return ["Solid", "mid"];
+  return ["Needs work", "bad"];
+}
+function setSaqScore(q, value){
+  const n = Math.max(0, Math.min(10, Math.round(Number(value))));
+  saqScores[q.n] = n;
+  renderSaqSelfControl(q, !!checked[q.n]);
+  if(!checked[q.n]){
+    const submit = $("btnSubmit");
+    if(submit){
+      submit.disabled = false;
+      submit.textContent = primaryActionText("Record self-assessment", "Record");
+    }
+  }
+}
+function renderSaqSelfControl(q, locked){
+  const el = $("saqSelfControl");
+  if(!el) return;
+  const score = saqScores[q.n];
+  const has = typeof score === "number";
+  const tier = has ? saqScoreTier(score) : null;
+  el.innerHTML = `
+    <div class="saq-self-top">
+      <span class="saq-self-range">0–10</span>
+      <span class="saq-self-live">${has
+        ? `<b>${score}</b><small>/ 10</small><em class="saq-tier ${tier[1]}">${tier[0]}</em>`
+        : `<b class="saq-self-none">–</b><small>/ 10</small>`}</span>
+    </div>
+    <div class="saq-self-bands" role="group" aria-label="Self-assessment band">
+      <button type="button" class="saq-band${has && score <= 4 ? " on" : ""}" data-band="0" data-min="0" data-max="4" ${locked ? "disabled" : ""}><b>Needs work</b><span>0–4</span></button>
+      <button type="button" class="saq-band${has && score >= 5 && score <= 7 ? " on" : ""}" data-band="1" data-min="5" data-max="7" ${locked ? "disabled" : ""}><b>Solid</b><span>5–7</span></button>
+      <button type="button" class="saq-band${has && score >= 8 ? " on" : ""}" data-band="2" data-min="8" data-max="10" ${locked ? "disabled" : ""}><b>Excellent</b><span>8–10</span></button>
+    </div>
+    <div class="saq-self-fine">
+      <span class="saq-fine-label">Exact score</span>
+      <div class="saq-stepper">
+        <button type="button" class="saq-step" data-step="-1" aria-label="Lower self-assessment score" ${locked ? "disabled" : ""}>−</button>
+        <span class="saq-fine-value"><b>${has ? score : "–"}</b><small>/ 10</small></span>
+        <button type="button" class="saq-step" data-step="1" aria-label="Raise self-assessment score" ${locked ? "disabled" : ""}>+</button>
+      </div>
+    </div>`;
+  if(locked) return;
+  el.querySelectorAll("[data-band]").forEach(button => {
+    button.addEventListener("click", () => {
+      const lo = Number(button.dataset.min), hi = Number(button.dataset.max);
+      const current = saqScores[q.n];
+      setSaqScore(q, typeof current === "number" && current >= lo && current <= hi ? current : Math.round((lo + hi) / 2));
+    });
+  });
+  el.querySelectorAll("[data-step]").forEach(button => {
+    button.addEventListener("click", () => {
+      const current = typeof saqScores[q.n] === "number" ? saqScores[q.n] : 5;
+      setSaqScore(q, current + Number(button.dataset.step));
+    });
+  });
+}
 function renderQ(){
   closeScratchpad(false);
   closeQuizMore(false);
@@ -5377,6 +5485,8 @@ function renderQ(){
   document.documentElement.style.setProperty("--kb-offset", "0px");
   $("qOpts").classList.remove("saq-self-opts");
   $("saqSelfHead").classList.add("hidden");
+  $("saqSelfControl").classList.add("hidden");
+  $("saqSelfControl").innerHTML = "";
   const q = QS()[queue[idx]];
   if(lastOptionTap.question !== q.n) lastOptionTap = { question:q.n, letter:null, at:0 };
   const isMock = mode === "mock" && !!part.mock;
@@ -5435,23 +5545,22 @@ function renderQ(){
       revealed[q.n] = true;
       renderSaqWorkspace(q);
       $("saqWorkspace").after($("saqSelfHead"));
-      $("saqSelfHead").after($("qOpts"));
+      $("saqSelfHead").after($("saqSelfControl"));
       $("saqSelfHead").classList.remove("hidden");
-      $("qOpts").classList.add("saq-self-opts");
-      $("qOpts").classList.remove("hidden");
-      $("qOpts").querySelectorAll(".opt").forEach(button => {
-        if(checked[q.n]) button.disabled = true;
-        if(answers[q.n] === button.dataset.l) button.classList.add("selected");
-      });
+      $("saqSelfHead").textContent = "Self-assessment";
+      $("saqSelfControl").classList.remove("hidden");
+      $("qOpts").classList.add("hidden");
+      renderSaqSelfControl(q, !!checked[q.n]);
       if(checked[q.n]){
-        $("feedbackZone").innerHTML = `<div class="banner ${isCorrect(q) ? "good" : "bad"}">Self-assessment recorded: ${esc(optText(q, answers[q.n] || ""))}.</div>`;
+        const score = saqScores[q.n];
+        $("feedbackZone").innerHTML = `<div class="banner ${score >= 5 ? "good" : "bad"}">Self-assessment recorded: ${score} / 10 · ${saqScoreWord(score)}.</div>`;
         $("btnSubmit").classList.add("hidden");
         $("btnNext").classList.remove("hidden");
         $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("See my results →", "Results") : "Next";
       }else{
         $("btnSubmit").classList.remove("hidden");
         $("btnSubmit").textContent = primaryActionText("Record self-assessment", "Record");
-        $("btnSubmit").disabled = !answers[q.n];
+        $("btnSubmit").disabled = typeof saqScores[q.n] !== "number";
         $("btnNext").classList.add("hidden");
       }
       $("btnFinishRun").textContent = "Finish Run";
@@ -5587,6 +5696,12 @@ function submit(){
     revealWritten(q);
     return;
   }
+  if(isStructuredSaq(q)){
+    if(typeof saqScores[q.n] !== "number") return;
+    checked[q.n] = true;
+    renderQ();
+    return;
+  }
   if(!q.opts.some(o => o.l === answers[q.n] && !isUnavailableChoice(q, o))) return;
   checked[q.n] = true;
   renderQ();
@@ -5671,6 +5786,7 @@ function saveQuizProgress(){
     r: revealed,
     x: drafts,
     sd: saqDrafts,
+    sg: saqScores,
     u: new Date().toISOString()
   };
   if(part.mixed){ sess.mk = part.kinds; sess.ms = part.specialty || "all"; sess.mq = mixedPairs(part); }
@@ -5767,6 +5883,8 @@ function finishRun(force=false){
     a: Object.assign({}, answers),
     c: Object.assign({}, checked),
     x: Object.assign({}, drafts),
+    sd: Object.assign({}, saqDrafts),
+    sg: Object.assign({}, saqScores),
     q: queue.map(i => QS()[i].n),
     u: missing
   };
@@ -6020,6 +6138,15 @@ $("mockReviewList").addEventListener("click", event => {
 });
 function wrongItemHtml(n){
   const q = QS().find(x => x.n === n);
+  if(q.written){
+    const score = saqScores[n];
+    const shown = typeof score === "number" ? `${score} / 10` : "Not scored";
+    return `<div class="wrong-item"><div class="qn">Q${q.n}</div><div class="qa">
+    <div class="topic">${topicName(q.topic)}</div>
+    <div class="stem2">${esc(q.stem)}</div>
+    <div class="ansline">Self-assessment: <span class="${typeof score === "number" && score >= 5 ? "ok" : "no"}">${shown}</span></div>
+  </div></div>`;
+  }
   return `<div class="wrong-item"><div class="qn">Q${q.n}</div><div class="qa">
     <div class="topic">${topicName(q.topic)}</div>
     <div class="stem2">${esc(q.stem)}</div>
@@ -8187,7 +8314,7 @@ function jumpToFlagged(key, number){
     if(!suspendedFlagRun){
       if(!saveQuizProgress()) return;
       suspendedFlagRun = {
-        part, activeArea, mode, queue, idx, answers, checked, revealed, drafts, saqDrafts, runFinished
+        part, activeArea, mode, queue, idx, answers, checked, revealed, drafts, saqDrafts, saqScores, runFinished
       };
     }
     startReviewFrom(key, [number], "preview");
@@ -8215,6 +8342,7 @@ function restoreRunState(saved){
   revealed = saved.revealed;
   drafts = saved.drafts;
   saqDrafts = saved.saqDrafts || {};
+  saqScores = saved.saqScores || {};
   runFinished = saved.runFinished;
   hideAll();
   setFullTitleText($("quizPartName"), part.title);
