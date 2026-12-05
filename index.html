@@ -36,7 +36,7 @@ try{
   .masthead{
     position:sticky; top:0; z-index:40; pointer-events:none;
     padding:16px 0; margin:0;
-    background:transparent; transition:background .18s ease;
+    background:transparent; transition:background .18s ease, transform .18s ease, opacity .18s ease;
   }
   .masthead.scrolled{
     background:linear-gradient(180deg, rgba(255,246,250,.99) 0%, rgba(255,246,250,.95) 55%, rgba(255,246,250,0) 100%);
@@ -277,15 +277,29 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .expl-fig.is-collapsed .fig-toggle svg{transform:rotate(180deg);}
   .expl-fig.is-collapsed .fig-toggle:focus-visible{outline-color:rgba(177,45,99,.35);}
   .expl-fig.is-collapsed .fig-cap{margin:0; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:calc(100% - 250px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .figure-lightbox{position:fixed; inset:0; z-index:95; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(9,13,20,.9); backdrop-filter:blur(6px); cursor:zoom-out;}
-  .figure-lightbox img{max-width:96vw; max-height:92vh; width:auto; height:auto; border-radius:10px; background:#fff; box-shadow:0 30px 80px -24px rgba(0,0,0,.8); cursor:default;}
-  .figure-lightbox-close{position:absolute; top:16px; right:18px; width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(15,23,42,.72); color:#fff; font-size:24px; line-height:1; cursor:pointer; display:grid; place-items:center;}
+  .figure-lightbox{position:fixed; inset:0; z-index:95; display:flex; flex-direction:column; background:rgba(7,11,16,.96); overflow:hidden;}
+  .figure-lightbox-top{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px 6px; flex:0 0 auto;}
+  .figure-lightbox-count{font-size:11px; font-weight:800; color:rgba(255,255,255,.7); letter-spacing:.04em;}
+  .figure-lightbox-stage{flex:1 1 auto; min-height:0; display:grid; place-items:center; overflow:hidden; touch-action:none; cursor:grab; position:relative;}
+  .figure-lightbox-stage:active{cursor:grabbing;}
+  .figure-lightbox img{max-width:96vw; max-height:74vh; width:auto; height:auto; border-radius:10px; background:#fff; box-shadow:0 30px 80px -24px rgba(0,0,0,.8); cursor:default; user-select:none; -webkit-user-drag:none; transform-origin:center center; will-change:transform;}
+  .figure-lightbox-close{width:42px; height:42px; flex:0 0 auto; border-radius:50%; border:1px solid rgba(255,255,255,.28); background:rgba(15,23,42,.72); color:#fff; font-size:24px; line-height:1; cursor:pointer; display:grid; place-items:center;}
   .figure-lightbox-close:hover,.figure-lightbox-close:focus-visible{background:rgba(15,23,42,.95); outline:2px solid #fff; outline-offset:2px;}
+  .figure-lightbox-bottom{display:flex; align-items:center; gap:10px; padding:4px 16px 6px; flex:0 0 auto;}
+  .figure-lightbox-nav{width:44px; height:40px; flex:0 0 auto; border-radius:10px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#fff; font-size:20px; line-height:1; cursor:pointer;}
+  .figure-lightbox-nav:hover,.figure-lightbox-nav:focus-visible{background:rgba(255,255,255,.18); outline:2px solid #fff; outline-offset:2px;}
+  .figure-lightbox-caption{flex:1; min-width:0; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; font-weight:700; color:rgba(255,255,255,.72);}
+  .figure-lightbox-zoom{display:flex; align-items:center; justify-content:center; gap:8px; padding:0 16px 14px; flex:0 0 auto;}
+  .figure-lightbox-zoom button{min-width:38px; height:32px; border-radius:9px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#fff; font-size:12px; font-weight:800; cursor:pointer;}
+  .figure-lightbox-zoom button:hover,.figure-lightbox-zoom button:focus-visible{background:rgba(255,255,255,.18); outline:2px solid #fff; outline-offset:2px;}
+  .figure-lightbox-zoom .figure-zoom-level{min-width:54px; border-color:transparent; background:transparent; color:rgba(255,255,255,.72); font-size:10px;}
   body.figure-open{overflow:hidden;}
   @media (max-width:560px){
-    .figure-lightbox{padding:10px;}
-    .figure-lightbox img{max-width:98vw; max-height:90vh;}
-    .figure-lightbox-close{top:10px; right:10px;}
+    .figure-lightbox-top{padding:8px 10px 2px;}
+    .figure-lightbox img{max-width:98vw; max-height:68vh;}
+    .figure-lightbox-bottom{padding:2px 10px 4px; gap:7px;}
+    .figure-lightbox-zoom{padding:0 10px 10px;}
+    .figure-lightbox-close{width:38px; height:38px; font-size:22px;}
     .fig-toggle{top:8px; right:8px; min-height:32px; padding:5px 9px; font-size:11.5px;}
     .expl-fig.is-collapsed .fig-cap{display:none;}
   }
@@ -330,6 +344,12 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .wrong-item .ansline .no{color:var(--bad); font-weight:700;}
   .wrong-more{display:flex; justify-content:center; margin-top:14px;}
   .wrong-more.hidden{display:none;}
+  .review-filter-bar{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; padding:3px 0; position:sticky; top:8px; z-index:3; background:var(--card);}
+  .review-filter{border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--muted); padding:5px 9px; font:inherit; font-size:10px; font-weight:900; letter-spacing:.02em; cursor:pointer; display:inline-flex; align-items:center; gap:5px;}
+  .review-filter span{font-size:8.5px; padding:1px 5px; border-radius:999px; background:var(--accent-soft); color:var(--accent);}
+  .review-filter.active{background:var(--accent); border-color:var(--accent); color:var(--card);}
+  .review-filter.active span{background:color-mix(in srgb,var(--card) 20%,transparent); color:var(--card);}
+  @media(max-width:700px){.review-filter-bar{top:58px;}}
   .saved-note{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--good); font-weight:600; margin:14px 0 0;}
 
   /* ---------- session log ---------- */
@@ -1636,7 +1656,7 @@ html[data-theme] .question-map-panel{background:var(--card);border-color:var(--l
 }
 
 /* ---------- sticky quiz dock ---------- */
-.dock-flag,.dock-progress{display:none}
+.dock-flag,.dock-tool,.dock-progress{display:none}
 @media(max-width:700px){
   #btnFlagQuestion{display:none}
   #screen-quiz{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
@@ -2155,6 +2175,8 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .opt .letter{width:26px;height:26px;flex-basis:26px;font-size:12px;}
 }
 @media (max-width:700px){
+  #screen-quiz .quiz-toolbar-actions #btnQuestionMap,
+  #screen-quiz .quiz-toolbar-actions #btnScratchpad{display:none;}
   #screen-quiz .quiz-actions{
     left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:55;
     display:flex;align-items:center;flex-wrap:nowrap;gap:6px;
@@ -2165,7 +2187,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   html[data-theme] #screen-quiz .quiz-actions{background:var(--card);border-color:var(--line);}
   #screen-quiz .quiz-nav-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
   #screen-quiz #btnBack,#screen-quiz #btnSkip{
-    position:relative;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:14px;
+    position:relative;width:40px;height:44px;min-height:44px;padding:0;border:0;border-radius:14px;
     background:transparent;box-shadow:none;color:var(--muted);font-size:0 !important;display:block;line-height:1;
   }
   #screen-quiz #btnBack::before,#screen-quiz #btnSkip::before{
@@ -2188,22 +2210,37 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .dock-flag:focus-visible,#screen-quiz .quiz-primary-actions .btn:focus-visible{
     outline:2px solid var(--accent);outline-offset:2px;
   }
-  #screen-quiz .dock-flag{
-    width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;
+  #screen-quiz .dock-flag,#screen-quiz .dock-tool{
+    width:40px;height:44px;flex:0 0 auto;display:grid;place-items:center;
     border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--muted);padding:0;
   }
-  #screen-quiz .dock-flag .flag-icon{width:17px;height:17px;}
+  #screen-quiz .dock-flag .flag-icon,#screen-quiz .dock-tool svg{width:17px;height:17px;}
   #screen-quiz .dock-flag[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);}
   #screen-quiz .quiz-primary-actions{display:flex;flex:0 0 auto;width:auto;min-width:0;margin:0 0 0 auto;}
   #screen-quiz .quiz-primary-actions .btn{
-    width:auto;min-width:120px;min-height:44px;padding:0 18px;border-radius:14px;
+    width:auto;min-width:104px;min-height:44px;padding:0 12px;border-radius:14px;
     display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:12px;line-height:1.1;white-space:nowrap;
   }
   #screen-quiz .dock-progress{display:none;}
+
+  /* Keep the dock above the software keyboard and drop secondary actions while typing. */
+  #screen-quiz .quiz-actions{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--kb-offset,0px));}
+  body.keyboard-open #screen-quiz .quiz-nav-actions,
+  body.keyboard-open #screen-quiz .dock-flag,
+  body.keyboard-open #screen-quiz .dock-tool{display:none;}
+  body.keyboard-open #screen-quiz .quiz-primary-actions{flex:1;margin-left:0;width:auto;}
+  body.keyboard-open #screen-quiz .quiz-primary-actions .btn{width:100%;min-width:0;}
+
+  /* Compact chrome: the quiz toolbar stays available while the masthead scrolls away. */
+  #screen-quiz .quiz-toolbar{position:sticky;top:0;z-index:35;background:var(--card);padding:6px 0;margin-bottom:6px;box-shadow:0 8px 16px -18px rgba(70,20,42,.55);}
+  body.chrome-compact .masthead{transform:translateY(-110%);opacity:0;pointer-events:none;}
+  body.chrome-compact #screen-quiz .progress-track{height:0;opacity:0;margin-bottom:0;}
+  body.chrome-compact #screen-quiz .quiz-status{display:none;}
 }
 @media (max-width:380px){
-  #screen-quiz .quiz-primary-actions .btn{font-size:11.5px;padding:0 14px;}
+  #screen-quiz #btnBack,#screen-quiz #btnSkip,#screen-quiz .dock-flag,#screen-quiz .dock-tool{width:36px;}
+  #screen-quiz .quiz-primary-actions .btn{font-size:11px;padding:0 10px;min-width:96px;}
 }
 /* ---------- mobile home cards and topic rows ---------- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
@@ -2367,6 +2404,15 @@ button,.opt{touch-action:manipulation;}
   .saq-entry{font-size:16px;min-height:64px;}
   .saq-reveal summary{font-size:9.5px;}
   .saq-ai-reason{font-size:11px;}
+}
+@media(max-width:700px){
+  #screen-quiz .saq-entry,#screen-quiz .written-response{resize:none;overflow:auto;}
+  #screen-quiz .saq-reveal summary{
+    display:flex;width:100%;min-height:44px;padding:0 10px;
+    border:1px solid var(--line);border-radius:9px;background:var(--card);
+    font-size:11px;justify-content:flex-start;
+  }
+  #screen-quiz .saq-reveal summary .saq-chevron{margin-left:auto;}
 }
 
 /* ---------- mock SAQ answer comparison ---------- */
@@ -2733,6 +2779,12 @@ button,.opt{touch-action:manipulation;}
       <button class="dock-flag" id="btnDockFlag" type="button" aria-pressed="false" aria-label="Flag question" title="Flag question">
         <svg class="flag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h2v2h12l-3 5 3 5H7v8H5V2zm2 4v6h8.5l-1.8-3 1.8-3H7z"/></svg>
       </button>
+      <button class="dock-tool" id="btnDockMap" type="button" aria-label="Open question map" title="Question map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
+      </button>
+      <button class="dock-tool" id="btnDockNotes" type="button" aria-label="Open notes" title="Notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>
+      </button>
       <span class="dock-progress" id="dockProgress">1 / 1</span>
       <div class="quiz-primary-actions">
         <button class="btn quiz-primary" id="btnSubmit" disabled>Check answer</button>
@@ -2790,6 +2842,11 @@ button,.opt{touch-action:manipulation;}
 
     <div class="card">
       <h2>Questions to revisit <span class="sub">— recorded for further revision</span></h2>
+      <div class="review-filter-bar" id="resultReviewFilters" role="group" aria-label="Filter questions to revisit">
+        <button class="review-filter active" type="button" data-review-filter="wrong" aria-pressed="true">Incorrect <span id="resFilterWrong">0</span></button>
+        <button class="review-filter" type="button" data-review-filter="flagged" aria-pressed="false">Flagged <span id="resFilterFlagged">0</span></button>
+        <button class="review-filter" type="button" data-review-filter="all" aria-pressed="false">All <span id="resFilterAll">0</span></button>
+      </div>
       <div id="wrongList"></div>
       <div class="wrong-more hidden" id="wrongMoreWrap"><button class="btn ghost small" id="btnShowAllWrong" type="button">Show all remaining incorrect questions</button></div>
     </div>
@@ -2960,6 +3017,8 @@ button,.opt{touch-action:manipulation;}
       <h4>5 Dec 2026</h4>
       <ul>
         <li>Added Exam Schedule to the menu, with written, OSCE and important dates in a theme-aware table.</li>
+        <li>Mobile: pinch-to-zoom figures with pan, double-tap and figure switching; keyboard-aware dock; auto-growing SAQ answers; swipe between questions; compact-on-scroll header; next-question image prefetch.</li>
+        <li>Map and Notes now sit beside Flag in the sticky dock. Review filters switch between incorrect, flagged and all questions.</li>
       </ul>
 
       <h4>1 Dec 2026</h4>
@@ -3270,8 +3329,23 @@ button,.opt{touch-action:manipulation;}
 </div>
 
 <div id="figureLightbox" class="figure-lightbox hidden" role="dialog" aria-modal="true" aria-label="Question figure">
-  <button id="btnCloseFigure" class="figure-lightbox-close" type="button" aria-label="Close figure">×</button>
-  <img id="figureLightboxImg" alt="">
+  <div class="figure-lightbox-top">
+    <span class="figure-lightbox-count" id="figureLightboxCount">1 / 1</span>
+    <button id="btnCloseFigure" class="figure-lightbox-close" type="button" aria-label="Close figure">×</button>
+  </div>
+  <div class="figure-lightbox-stage" id="figureLightboxStage">
+    <img id="figureLightboxImg" alt="" draggable="false">
+  </div>
+  <div class="figure-lightbox-bottom">
+    <button id="btnFigurePrev" class="figure-lightbox-nav" type="button" aria-label="Previous figure">‹</button>
+    <span class="figure-lightbox-caption" id="figureLightboxCaption"></span>
+    <button id="btnFigureNext" class="figure-lightbox-nav" type="button" aria-label="Next figure">›</button>
+  </div>
+  <div class="figure-lightbox-zoom">
+    <button id="btnFigureZoomOut" type="button" aria-label="Zoom out">−</button>
+    <button id="btnFigureZoomReset" class="figure-zoom-level" type="button" aria-label="Reset zoom">100%</button>
+    <button id="btnFigureZoomIn" type="button" aria-label="Zoom in">+</button>
+  </div>
 </div>
 
 <section id="scratchpadPanel" class="scratchpad-panel hidden" role="dialog" aria-labelledby="scratchpadTitle">
@@ -3320,12 +3394,17 @@ let part = null;                              // active part object
 let currentRecord = null;                      // record of the just-finished run (for log copy)
 let viewingLogRecord = null;
 let resultWrongRemaining = [];
+let resultWrongQids = [];
+let resultFlaggedQids = [];
+let resultAllQids = [];
+let resultReviewFilter = "wrong";
 let resultLogOpen = false;
 let wrongPaging = false;
 
 /* ================= state ================= */
 let mode = "full";
 let queue = [];                    // question indices
+const questionScroll = new Map();  // per-question scroll positions
 let idx = 0;
 let lastOptionTap = { question:null, letter:null, at:0 };
 let answers = {};                  // selected letter, not necessarily checked
@@ -5083,6 +5162,9 @@ function hideAll(){
   $("incompleteModal").classList.add("hidden");
   clearResultHeavyDom();
   stopMockTimer();
+  questionScroll.clear();
+  document.body.classList.remove("chrome-compact", "keyboard-open");
+  document.documentElement.style.setProperty("--kb-offset", "0px");
   window.scrollTo(0,0);
   updateSearchAvailability();
 }
@@ -5096,6 +5178,10 @@ function clearResultHeavyDom(){
   const showLog = $("btnShowLog");
   if(showLog) showLog.textContent = "Show session log";
   resultWrongRemaining = [];
+  resultWrongQids = [];
+  resultFlaggedQids = [];
+  resultAllQids = [];
+  resultReviewFilter = "wrong";
   wrongPaging = false;
   const more = $("wrongMoreWrap");
   if(more) more.classList.add("hidden");
@@ -5191,6 +5277,13 @@ function updateSaqProgress(q){
     dot.setAttribute("aria-label", `Question ${index + 1}${done ? " answered" : ""}`);
   });
 }
+function autoGrowTextarea(textarea){
+  if(!textarea) return;
+  textarea.style.height = "auto";
+  const max = textarea.id === "writtenResponse" ? 360 : 220;
+  textarea.style.height = Math.min(max, textarea.scrollHeight) + "px";
+  textarea.style.overflowY = textarea.scrollHeight > max ? "auto" : "hidden";
+}
 function renderSaqWorkspace(q, opts={}){
   const showAnswers = opts.showAnswers !== false;
   const chevron = '<svg class="saq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -5218,11 +5311,13 @@ function renderSaqWorkspace(q, opts={}){
   workspace.querySelectorAll("[data-saq-i]").forEach(textarea => {
     const index = Number(textarea.dataset.saqI);
     textarea.value = saqDraftValue(q, index);
+    autoGrowTextarea(textarea);
     if(checked[q.n]){
       textarea.disabled = true;
     }else{
       textarea.addEventListener("input", () => {
         setSaqDraft(q, index, textarea.value);
+        autoGrowTextarea(textarea);
         updateSaqProgress(q);
         if(mode === "mock" && part && part.mock) updateNavigation();
       });
@@ -5247,6 +5342,17 @@ function renderSaqWorkspace(q, opts={}){
       scenarioToggle.setAttribute("aria-expanded", String(!collapsed));
     });
   }
+  workspace.querySelectorAll(".saq-reveal summary").forEach(summary => {
+    summary.addEventListener("click", () => {
+      const details = summary.closest(".saq-reveal");
+      if(!details || details.open) return;
+      setTimeout(() => {
+        if(!details.open || !window.matchMedia("(max-width:700px)").matches) return;
+        const answers = details.querySelector(".saq-answers");
+        if(answers) answers.scrollIntoView({block:"nearest", behavior:"smooth"});
+      }, 80);
+    });
+  });
   if(showAnswers){
     const expand = workspace.querySelector("[data-saq-expand]");
     const collapse = workspace.querySelector("[data-saq-collapse]");
@@ -5254,10 +5360,26 @@ function renderSaqWorkspace(q, opts={}){
     if(collapse) collapse.addEventListener("click", () => workspace.querySelectorAll("details").forEach(detail => { detail.open = false; }));
   }
 }
+function prefetchNextQuestion(){
+  if(idx >= queue.length - 1) return;
+  const next = QS()[queue[idx + 1]];
+  if(!next) return;
+  const connection = navigator.connection;
+  if(connection && (connection.saveData || /(^|-)2g/.test(connection.effectiveType || ""))) return;
+  const sources = [...(next.images || [])];
+  (next.expl || []).forEach(item => { if(item.k === "img" && item.t) sources.push(item.t); });
+  [...new Set(sources)].slice(0, 4).forEach(src => {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = src;
+  });
+}
 function renderQ(){
   closeScratchpad(false);
   closeQuizMore(false);
   clearAnnotationMessage();
+  document.body.classList.remove("keyboard-open");
+  document.documentElement.style.setProperty("--kb-offset", "0px");
   $("qOpts").classList.remove("saq-self-opts");
   $("saqSelfHead").classList.add("hidden");
   const q = QS()[queue[idx]];
@@ -5381,6 +5503,9 @@ function renderQ(){
   updateNavigation();
   updateMockTimer();
   refreshAnnotations();
+  updateChromeCompact();
+  if(window.requestIdleCallback) window.requestIdleCallback(prefetchNextQuestion, {timeout:1200});
+  else setTimeout(prefetchNextQuestion, 250);
 }
 
 function select(letter){
@@ -5474,11 +5599,11 @@ function submit(){
 
 function moveTo(position){
   if(runFinished || position < 0 || position >= queue.length) return;
-  const scrollLeft = window.scrollX;
-  const scrollTop = window.scrollY;
+  questionScroll.set(idx, window.scrollY);
   idx = position;
   renderQ();
-  window.scrollTo({left:scrollLeft, top:scrollTop, behavior:"instant"});
+  const top = questionScroll.has(position) ? questionScroll.get(position) : 0;
+  window.scrollTo({left:0, top, behavior:"instant"});
 }
 
 function next(){
@@ -5798,17 +5923,13 @@ function showResults(correct, total, pct, wrong, remaining){
     $("topicBars").innerHTML = `<div class="empty">No MCQ topic breakdown for this mock.</div>`;
     $("adviceList").innerHTML = `<div class="empty">No MCQ topics to analyse.</div>`;
   }
-  resultWrongRemaining = wrong.slice();
-  $("wrongList").innerHTML = "";
-  $("wrongMoreWrap").classList.add("hidden");
-  if(wrong.length){
-    appendWrongChunk(5);
-  }else{
-    $("wrongList").innerHTML = `<div class="empty">No wrong questions this time — nothing recorded. 🎉</div>`;
-  }
-  if(isMock && !total && writtenCount){
-    $("wrongList").innerHTML = `<div class="empty">No scored MCQ questions in this mock.</div>`;
-  }
+  resultWrongQids = wrong.slice();
+  resultAllQids = queue.map(i => QS()[i]).filter(q => !q.written && !q.noAns).map(q => q.n);
+  const resultFlagMap = readAnnotations(part.key, "flags") || {};
+  resultFlaggedQids = resultAllQids.filter(n => !!resultFlagMap[n]);
+  resultReviewFilter = "wrong";
+  updateResultReviewCounts();
+  renderResultReviewList();
   $("btnRestart").innerHTML = isMock ? "↻ &nbsp;Restart mock exam" : "↻ &nbsp;Restart (this part)";
   $("btnViewLogs").innerHTML = isMock ? "📋 &nbsp;Mock history" : "📋 &nbsp;Session log &amp; history";
   $("savedNote").textContent = isMock
@@ -5909,6 +6030,43 @@ function wrongItemHtml(n){
     <div class="stem2">${esc(q.stem)}</div>
     <div class="ansline">Your answer: <span class="no">${answers[n] ? optText(q, answers[n]) : "Unanswered"}</span> &nbsp;·&nbsp; Correct: <span class="ok">${answerText(q)}</span></div>
   </div></div>`;
+}
+function updateResultReviewCounts(){
+  $("resFilterWrong").textContent = resultWrongQids.length;
+  $("resFilterFlagged").textContent = resultFlaggedQids.length;
+  $("resFilterAll").textContent = resultAllQids.length;
+  document.querySelectorAll("#resultReviewFilters [data-review-filter]").forEach(button => {
+    const active = button.dataset.reviewFilter === resultReviewFilter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+function renderResultReviewList(){
+  const ids = resultReviewFilter === "wrong" ? resultWrongQids
+    : resultReviewFilter === "flagged" ? resultFlaggedQids
+    : resultAllQids;
+  $("wrongList").innerHTML = "";
+  $("wrongMoreWrap").classList.add("hidden");
+  if(!ids.length){
+    const empty = resultReviewFilter === "wrong" ? "No wrong questions this time — nothing recorded. 🎉"
+      : resultReviewFilter === "flagged" ? "No flagged questions in this run."
+      : "No scored MCQ / EMQ questions in this run.";
+    $("wrongList").innerHTML = `<div class="empty">${empty}</div>`;
+    return;
+  }
+  if(resultReviewFilter === "wrong"){
+    resultWrongRemaining = ids.slice();
+    appendWrongChunk(5);
+  }else{
+    $("wrongList").innerHTML = ids.map(wrongItemHtml).join("");
+  }
+}
+function setResultReviewFilter(filter){
+  if(!["wrong","flagged","all"].includes(filter)) return;
+  resultReviewFilter = filter;
+  wrongPaging = false;
+  updateResultReviewCounts();
+  renderResultReviewList();
 }
 function appendWrongChunk(count){
   if(!resultWrongRemaining.length) return;
@@ -6119,6 +6277,11 @@ $("btnReviewMockSaqs").addEventListener("click", ()=>{
 $("btnBackToMockResults").addEventListener("click", closeMockSaqReview);
 $("btnBackToMockResults2").addEventListener("click", closeMockSaqReview);
 $("btnShowAllWrong").addEventListener("click", showAllWrong);
+$("resultReviewFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-review-filter]");
+  if(!button) return;
+  setResultReviewFilter(button.dataset.reviewFilter);
+});
 $("btnShowLog").addEventListener("click", toggleResultLog);
 $("btnViewLogs").addEventListener("click", ()=>{ if(part) openLogs(part.key); });
 $("btnCopyLog").addEventListener("click", ()=>{ if(currentRecord) copyText(buildLogText(part, currentRecord, true)); });
@@ -6167,7 +6330,33 @@ document.addEventListener("keydown", event => {
   if(event.key === "Escape" && headerMenuOpen()) closeHeaderMenu(true);
 });
 $("btnBrandHome").addEventListener("click", () => { closeHeaderMenu(false); showCategories(); });
-function updateMastheadScroll(){ const on = window.scrollY > 8; const el = $("masthead"); if(el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on); }
+function updateKeyboardOffset(){
+  const mobile = window.matchMedia("(max-width:700px)").matches;
+  const viewport = window.visualViewport;
+  const offset = mobile && viewport ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0;
+  document.documentElement.style.setProperty("--kb-offset", offset + "px");
+}
+function setKeyboardDock(open){
+  document.body.classList.toggle("keyboard-open", !!open && window.matchMedia("(max-width:700px)").matches);
+  updateKeyboardOffset();
+}
+document.addEventListener("focusin", event => {
+  if(event.target.closest("#screen-quiz") && event.target.matches("textarea, input")) setKeyboardDock(true);
+});
+document.addEventListener("focusout", () => setTimeout(() => {
+  const active = document.activeElement;
+  setKeyboardDock(!!(active && active.closest("#screen-quiz") && active.matches("textarea, input")));
+}, 80));
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", updateKeyboardOffset);
+  window.visualViewport.addEventListener("scroll", updateKeyboardOffset);
+}
+window.addEventListener("resize", updateKeyboardOffset);
+function updateChromeCompact(){
+  const on = window.matchMedia("(max-width:700px)").matches && !$("screen-quiz").classList.contains("hidden") && window.scrollY > 80;
+  document.body.classList.toggle("chrome-compact", on);
+}
+function updateMastheadScroll(){ const on = window.scrollY > 8; const el = $("masthead"); if(el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on); updateChromeCompact(); }
 window.addEventListener("scroll", updateMastheadScroll, { passive: true });
 updateMastheadScroll();
 
@@ -7576,6 +7765,7 @@ function primaryActionText(full, compact){
 function prepareWritten(q){
   $("writtenResponse").classList.toggle("hidden", !q.written);
   $("writtenResponse").value = q.written ? (drafts[q.n] || "") : "";
+  autoGrowTextarea($("writtenResponse"));
   $("qOpts").classList.toggle("hidden", q.written);
   $("btnSubmit").textContent = q.written ? primaryActionText("Reveal answer", "Reveal") : primaryActionText("Check answer", "Check");
   $("btnSubmit").disabled = q.written ? false : true;
@@ -7706,10 +7896,32 @@ $("btnLock").addEventListener("click", lockQuiz);
 $("btnCategories").addEventListener("click", () => { closeHeaderMenu(false); showCategories(); });
 $("writtenResponse").addEventListener("input", () => {
   if(part && QS()[queue[idx]]) drafts[QS()[queue[idx]].n] = $("writtenResponse").value;
+  autoGrowTextarea($("writtenResponse"));
   if(mode === "mock" && part && part.mock) updateNavigation();
 });
 $("btnBack").addEventListener("click", () => moveTo(idx - 1));
 $("btnSkip").addEventListener("click", next);
+let questionSwipe = null;
+document.addEventListener("touchstart", event => {
+  questionSwipe = null;
+  if(!window.matchMedia("(max-width:700px)").matches || event.touches.length !== 1) return;
+  if($("screen-quiz").classList.contains("hidden")) return;
+  if(!$("figureLightbox").classList.contains("hidden") || !$("questionMapPanel").classList.contains("hidden") || !$("flagPanel").classList.contains("hidden") || !$("scratchpadPanel").classList.contains("hidden")) return;
+  const target = event.target;
+  if(target.closest("textarea,input,select,button,a,summary,.expl-fig,.saq-reveal,.saq-scenario-toggle,.quiz-toolbar-actions,.question-map-panel,.scratchpad-panel,.flag-panel,.modal-back")) return;
+  const touch = event.touches[0];
+  questionSwipe = {x:touch.clientX, y:touch.clientY};
+}, {passive:true});
+document.addEventListener("touchend", event => {
+  if(!questionSwipe) return;
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - questionSwipe.x;
+  const dy = touch.clientY - questionSwipe.y;
+  questionSwipe = null;
+  if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  if(dx < 0) moveTo(idx + 1);
+  else moveTo(idx - 1);
+}, {passive:true});
 $("btnFinishRun").addEventListener("click", () => finishRun());
 $("jumpForm").addEventListener("submit", jumpToQuestion);
 $("btnIncompleteCancel").addEventListener("click", () => {
@@ -8213,6 +8425,8 @@ $("btnOpenFlags").addEventListener("click", () => {
 $("btnCloseFlags").addEventListener("click", () => closeFlags());
 $("flagBackdrop").addEventListener("click", () => closeFlags());
 $("btnQuestionMap").addEventListener("click", () => openQuestionMap($("btnQuestionMap")));
+$("btnDockMap").addEventListener("click", () => openQuestionMap($("btnDockMap")));
+$("btnDockNotes").addEventListener("click", () => openScratchpad());
 $("btnCloseQuestionMap").addEventListener("click", () => closeQuestionMap());
 $("questionMapBackdrop").addEventListener("click", () => closeQuestionMap());
 document.addEventListener("keydown", event => {
@@ -8271,10 +8485,59 @@ document.addEventListener("keydown", event => {
 });
 
 let figureReturnFocus = null;
+let figureItems = [];
+let figureIndex = 0;
+let figureScale = 1;
+let figureX = 0;
+let figureY = 0;
+let figurePointers = new Map();
+let figurePinchStart = 0;
+let figurePinchScale = 1;
+let figureDrag = null;
+let figureSwipeStart = null;
+function figureClamp(value, min, max){ return Math.max(min, Math.min(max, value)); }
+function figureApply(){
+  $("figureLightboxImg").style.transform = `translate(${figureX}px, ${figureY}px) scale(${figureScale})`;
+  $("btnFigureZoomReset").textContent = Math.round(figureScale * 100) + "%";
+}
+function figureReset(){
+  figureScale = 1;
+  figureX = 0;
+  figureY = 0;
+  figureApply();
+}
+function figureShow(index){
+  if(!figureItems.length) return;
+  figureIndex = (index + figureItems.length) % figureItems.length;
+  const item = figureItems[figureIndex];
+  $("figureLightboxImg").src = item.src;
+  $("figureLightboxImg").alt = item.alt || "Question figure";
+  $("figureLightboxCount").textContent = `${figureIndex + 1} / ${figureItems.length}`;
+  $("figureLightboxCaption").textContent = item.caption || "";
+  figureReset();
+}
+function figureCollect(img){
+  const all = Array.from(document.querySelectorAll(".expl-fig img"));
+  figureItems = all.map(el => {
+    const figure = el.closest(".expl-fig");
+    return {
+      src: el.currentSrc || el.src,
+      alt: el.alt || "Question figure",
+      caption: figure && figure.querySelector(".fig-cap") ? figure.querySelector(".fig-cap").textContent.trim() : ""
+    };
+  });
+  const index = all.indexOf(img);
+  if(index < 0){
+    figureItems = [{src: img.currentSrc || img.src, alt: img.alt || "Question figure", caption: ""}];
+    figureIndex = 0;
+  }else{
+    figureIndex = index;
+  }
+}
 function openFigureLightbox(img){
   figureReturnFocus = img;
-  $("figureLightboxImg").src = img.getAttribute("src");
-  $("figureLightboxImg").alt = img.alt || "Question figure";
+  figureCollect(img);
+  figureShow(figureIndex);
   $("figureLightbox").classList.remove("hidden");
   document.body.classList.add("figure-open");
   $("btnCloseFigure").focus();
@@ -8284,10 +8547,82 @@ function closeFigureLightbox(){
   if(box.classList.contains("hidden")) return;
   box.classList.add("hidden");
   $("figureLightboxImg").removeAttribute("src");
+  $("figureLightboxImg").style.transform = "";
   document.body.classList.remove("figure-open");
+  figurePointers.clear();
+  figureDrag = null;
+  figurePinchStart = 0;
+  figureSwipeStart = null;
   if(figureReturnFocus && document.contains(figureReturnFocus)) figureReturnFocus.focus({preventScroll:true});
   figureReturnFocus = null;
 }
+$("btnFigurePrev").addEventListener("click", () => figureShow(figureIndex - 1));
+$("btnFigureNext").addEventListener("click", () => figureShow(figureIndex + 1));
+$("btnFigureZoomIn").addEventListener("click", () => { figureScale = figureClamp(figureScale * 1.25, 1, 5); figureApply(); });
+$("btnFigureZoomOut").addEventListener("click", () => { figureScale = figureClamp(figureScale / 1.25, 1, 5); if(figureScale === 1){ figureX = 0; figureY = 0; } figureApply(); });
+$("btnFigureZoomReset").addEventListener("click", figureReset);
+const figureStage = $("figureLightboxStage");
+figureStage.addEventListener("dblclick", () => {
+  figureScale = figureScale > 1 ? 1 : 2.5;
+  figureX = 0;
+  figureY = 0;
+  figureApply();
+});
+figureStage.addEventListener("wheel", event => {
+  event.preventDefault();
+  figureScale = figureClamp(figureScale * (event.deltaY < 0 ? 1.12 : 0.89), 1, 5);
+  if(figureScale === 1){ figureX = 0; figureY = 0; }
+  figureApply();
+}, {passive:false});
+figureStage.addEventListener("pointerdown", event => {
+  figureStage.setPointerCapture(event.pointerId);
+  figurePointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+  if(figurePointers.size === 1){
+    figureDrag = {x:event.clientX, y:event.clientY, ox:figureX, oy:figureY};
+    figureSwipeStart = {x:event.clientX, y:event.clientY};
+  }
+  if(figurePointers.size === 2){
+    const [a,b] = [...figurePointers.values()];
+    figurePinchStart = Math.hypot(a.x-b.x, a.y-b.y);
+    figurePinchScale = figureScale;
+    figureDrag = null;
+    figureSwipeStart = null;
+  }
+});
+figureStage.addEventListener("pointermove", event => {
+  if(!figurePointers.has(event.pointerId)) return;
+  figurePointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+  if(figurePointers.size === 2){
+    const [a,b] = [...figurePointers.values()];
+    const distance = Math.hypot(a.x-b.x, a.y-b.y);
+    if(figurePinchStart) figureScale = figureClamp(figurePinchScale * (distance / figurePinchStart), 1, 5);
+    if(figureScale === 1){ figureX = 0; figureY = 0; }
+    figureApply();
+    return;
+  }
+  if(figureDrag && figureScale > 1){
+    figureX = figureDrag.ox + (event.clientX - figureDrag.x);
+    figureY = figureDrag.oy + (event.clientY - figureDrag.y);
+    figureApply();
+  }
+});
+function figurePointerEnd(event){
+  figurePointers.delete(event.pointerId);
+  if(figurePointers.size < 2) figurePinchStart = 0;
+  if(figurePointers.size === 0){
+    if(figureScale === 1 && figureSwipeStart){
+      const dx = event.clientX - figureSwipeStart.x;
+      const dy = event.clientY - figureSwipeStart.y;
+      if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3){
+        figureShow(figureIndex + (dx < 0 ? 1 : -1));
+      }
+    }
+    figureDrag = null;
+    figureSwipeStart = null;
+  }
+}
+figureStage.addEventListener("pointerup", figurePointerEnd);
+figureStage.addEventListener("pointercancel", figurePointerEnd);
 document.addEventListener("click", event => {
   const toggle = event.target.closest("[data-fig-toggle]");
   if(!toggle) return;
@@ -8310,9 +8645,25 @@ document.addEventListener("click", event => {
 $("btnCloseFigure").addEventListener("click", closeFigureLightbox);
 $("figureLightbox").addEventListener("click", event => { if(event.target === $("figureLightbox")) closeFigureLightbox(); });
 document.addEventListener("keydown", event => {
-  if(event.key === "Escape" && !$("figureLightbox").classList.contains("hidden")){
+  if($("figureLightbox").classList.contains("hidden")) return;
+  if(event.key === "Escape"){
     event.preventDefault();
     closeFigureLightbox();
+  }else if(event.key === "ArrowLeft"){
+    event.preventDefault();
+    figureShow(figureIndex - 1);
+  }else if(event.key === "ArrowRight"){
+    event.preventDefault();
+    figureShow(figureIndex + 1);
+  }else if(event.key === "+" || event.key === "="){
+    event.preventDefault();
+    figureScale = figureClamp(figureScale * 1.25, 1, 5);
+    figureApply();
+  }else if(event.key === "-"){
+    event.preventDefault();
+    figureScale = figureClamp(figureScale / 1.25, 1, 5);
+    if(figureScale === 1){ figureX = 0; figureY = 0; }
+    figureApply();
   }
 });
 
