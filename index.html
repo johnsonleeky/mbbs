@@ -1073,7 +1073,6 @@ header.top{
 #screen-quiz.card{
   background:#fffdfd; border:1px solid #efdbe5; border-radius:18px;
   box-shadow:0 1px 2px rgba(70,20,42,.045); padding:28px 30px;
-  --quiz-pad-x:30px;
 }
 #screen-quiz .progress-track{height:4px; background:#f3e3eb;}
 #screen-quiz .progress-fill{background:linear-gradient(90deg,var(--accent),#e6a1bd);}
@@ -2143,7 +2142,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   .brand-words strong{font-size:13px;}
   .masthead-home{padding:7px 10px;font-size:11.5px;}
 
-  #screen-quiz.card{padding:16px 14px;border-radius:14px;--quiz-pad-x:14px;}
+  #screen-quiz.card{padding:16px 14px;border-radius:14px;}
   #screen-quiz .back-bar{margin-bottom:10px;gap:8px;flex-wrap:nowrap;}
   #screen-quiz #btnHubFromQuiz{padding:5px 8px;font-size:10.5px;min-height:32px;}
   #screen-quiz #quizPartName{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -2231,12 +2230,6 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   body.keyboard-open #screen-quiz .quiz-actions{display:none;}
 
   /* Compact chrome: only the masthead slides away; quiz content keeps its layout. */
-  #screen-quiz .quiz-head{
-    position:sticky;top:0;z-index:35;background:inherit;
-    margin-left:calc(-1 * var(--quiz-pad-x,30px));margin-right:calc(-1 * var(--quiz-pad-x,30px));
-    padding:6px var(--quiz-pad-x,30px) 0;
-    box-shadow:0 8px 16px -18px rgba(70,20,42,.55);
-  }
   body.chrome-compact .masthead{transform:translateY(-110%);opacity:0;pointer-events:none;}
 }
 @media (max-width:380px){
@@ -2721,7 +2714,6 @@ button,.opt{touch-action:manipulation;}
   <!-- ============ QUIZ ============ -->
   <section id="screen-quiz" class="card hidden">
     <div class="back-bar"><button class="btn ghost small" id="btnHubFromQuiz">← &nbsp;All topics</button><span class="muted" id="quizPartName"></span></div>
-    <div class="quiz-head">
     <div class="quiz-toolbar">
       <div class="quiz-toolbar-main">
         <span class="qnum" id="qNum" tabindex="-1"></span>
@@ -2764,7 +2756,6 @@ button,.opt{touch-action:manipulation;}
         <span id="annotationStatus" role="status"></span>
         <span id="autosaveStatus" class="autosave-status">Autosave every 5 seconds</span>
       </span>
-    </div>
     </div>
     <div id="flagPreviewNote" class="flag-preview-note hidden"><span id="flagPreviewText">This flagged question is outside your saved run. Previewing it does not change that run or its score.</span> <button id="btnReturnFlagRun" class="btn ghost small">Return to saved run</button></div>
 <div class="stem" id="qStem"></div>
