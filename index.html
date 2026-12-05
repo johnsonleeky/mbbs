@@ -1148,9 +1148,7 @@ header.top{
 .exam-modal{max-width:920px;padding:0;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;}
 .exam-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 26px 18px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 62%,var(--card)),var(--card) 72%);}
 .exam-head-copy{min-width:0;}
-.exam-kicker{font-size:9.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--theme-gold,#A57B32);margin-bottom:6px;}
 .exam-title{font-family:Georgia,"Times New Roman",serif;font-size:32px;line-height:1.06;letter-spacing:-.02em;color:var(--navy);margin:0 0 7px;}
-.exam-sub{font-size:12.5px;line-height:1.5;color:var(--muted);max-width:610px;}
 .exam-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
 .exam-meta-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.03em;}
 .exam-meta-chip b{color:var(--accent);font-weight:900;}
@@ -1180,15 +1178,12 @@ header.top{
 .exam-time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);}
 .exam-ext{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);}
 .exam-chip{display:inline-block;padding:3px 7px;border-radius:999px;font-size:8.5px;line-height:1.25;font-weight:900;letter-spacing:.04em;white-space:nowrap;color:var(--accent);background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));}
-.exam-chip-mcq{color:var(--theme-gold,#A57B32);border-color:color-mix(in srgb,var(--theme-gold,#A57B32) 28%,var(--line));}
-.exam-chip-mcqemq{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 22%,var(--line));}
 .exam-note{display:flex;gap:9px;margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent-soft) 34%,var(--card));border:1px solid var(--line);color:var(--muted);font-size:10.5px;line-height:1.5;}
 .exam-note b{color:var(--accent);flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding-top:1px;}
 @media (max-width:600px){
   .exam-modal{max-height:92vh;border-radius:16px;}
   .exam-head{padding:19px 16px 15px;gap:10px;}
   .exam-title{font-size:27px;}
-  .exam-sub{font-size:11.5px;}
   .exam-body{padding:16px 14px 20px;}
   .exam-section-title{font-size:18px;}
   .exam-table{font-size:11px;}
@@ -3142,7 +3137,6 @@ button,.opt{touch-action:manipulation;}
   <div class="modal exam-modal">
     <div class="exam-head">
       <div class="exam-head-copy">
-        <div class="exam-kicker">Final Summative · 2027</div>
         <h2 class="exam-title" id="examScheduleTitle">Exam Schedule</h2>
         <div class="exam-meta">
           <span class="exam-meta-chip"><b>Written</b> 16–26 Feb</span>
@@ -3161,17 +3155,17 @@ button,.opt{touch-action:manipulation;}
             <thead><tr><th>Date <span>(2027)</span></th><th>Specialty Subject</th><th>Format</th><th>Exam Time</th><th>Lengthened time <span>for e-Assessment</span></th></tr></thead>
             <tbody>
               <tr><td><div class="exam-date"><span class="exam-day">16</span><span class="exam-date-meta"><b>Feb</b><span>Tue</span></span></div></td><td class="exam-subject">Medicine – Paper I</td><td><span class="exam-chip">SAQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
-              <tr class="alt"><td><div class="exam-date"><span class="exam-day">17</span><span class="exam-date-meta"><b>Feb</b><span>Wed</span></span></div></td><td class="exam-subject">Medicine – Paper II</td><td><span class="exam-chip exam-chip-mcq">MCQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
-              <tr><td><div class="exam-date"><span class="exam-day">18</span><span class="exam-date-meta"><b>Feb</b><span>Thu</span></span></div></td><td class="exam-subject">Obstetrics and Gynaecology – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
-              <tr class="alt"><td rowspan="2"><div class="exam-date"><span class="exam-day">19</span><span class="exam-date-meta"><b>Feb</b><span>Fri</span></span></div></td><td rowspan="2" class="exam-subject">Family Medicine and Community Care – Paper</td><td><span class="exam-chip exam-chip-mcq">MCQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr class="alt"><td><div class="exam-date"><span class="exam-day">17</span><span class="exam-date-meta"><b>Feb</b><span>Wed</span></span></div></td><td class="exam-subject">Medicine – Paper II</td><td><span class="exam-chip">MCQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr><td><div class="exam-date"><span class="exam-day">18</span><span class="exam-date-meta"><b>Feb</b><span>Thu</span></span></div></td><td class="exam-subject">Obstetrics and Gynaecology – Paper</td><td><span class="exam-chip">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr class="alt"><td rowspan="2"><div class="exam-date"><span class="exam-day">19</span><span class="exam-date-meta"><b>Feb</b><span>Fri</span></span></div></td><td rowspan="2" class="exam-subject">Family Medicine and Community Care – Paper</td><td><span class="exam-chip">MCQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
               <tr class="alt subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
               <tr><td><div class="exam-date"><span class="exam-day">22</span><span class="exam-date-meta"><b>Feb</b><span>Mon</span></span></div></td><td class="exam-subject">Surgery – Paper I</td><td><span class="exam-chip">SAQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
-              <tr class="alt"><td><div class="exam-date"><span class="exam-day">23</span><span class="exam-date-meta"><b>Feb</b><span>Tue</span></span></div></td><td class="exam-subject">Surgery – Paper II</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
-              <tr><td rowspan="2"><div class="exam-date"><span class="exam-day">24</span><span class="exam-date-meta"><b>Feb</b><span>Wed</span></span></div></td><td rowspan="2" class="exam-subject">Psychiatry – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr class="alt"><td><div class="exam-date"><span class="exam-day">23</span><span class="exam-date-meta"><b>Feb</b><span>Tue</span></span></div></td><td class="exam-subject">Surgery – Paper II</td><td><span class="exam-chip">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr><td rowspan="2"><div class="exam-date"><span class="exam-day">24</span><span class="exam-date-meta"><b>Feb</b><span>Wed</span></span></div></td><td rowspan="2" class="exam-subject">Psychiatry – Paper</td><td><span class="exam-chip">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
               <tr class="subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
-              <tr class="alt"><td rowspan="2"><div class="exam-date"><span class="exam-day">25</span><span class="exam-date-meta"><b>Feb</b><span>Thu</span></span></div></td><td rowspan="2" class="exam-subject">Paediatrics and Adolescent Medicine – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr class="alt"><td rowspan="2"><div class="exam-date"><span class="exam-day">25</span><span class="exam-date-meta"><b>Feb</b><span>Thu</span></span></div></td><td rowspan="2" class="exam-subject">Paediatrics and Adolescent Medicine – Paper</td><td><span class="exam-chip">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
               <tr class="alt subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
-              <tr><td rowspan="2"><div class="exam-date"><span class="exam-day">26</span><span class="exam-date-meta"><b>Feb</b><span>Fri</span></span></div></td><td rowspan="2" class="exam-subject">Orthopaedics and Traumatology – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr><td rowspan="2"><div class="exam-date"><span class="exam-day">26</span><span class="exam-date-meta"><b>Feb</b><span>Fri</span></span></div></td><td rowspan="2" class="exam-subject">Orthopaedics and Traumatology – Paper</td><td><span class="exam-chip">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
               <tr class="subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
             </tbody>
           </table>
