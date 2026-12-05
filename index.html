@@ -1904,7 +1904,8 @@ html[data-theme]:not([data-theme="cosmic"]) #screen-quiz .opt:not(.selected):not
 html[data-theme]:not([data-theme="cosmic"]) #screen-quiz .expl-box{background:#fff}
 
 /* Quiz utility and ghost buttons follow the active theme in every palette. */
-#screen-quiz .tool-btn{background:var(--card);border-color:var(--line);color:var(--accent)}
+#screen-quiz .tool-btn{background:#fff;border-color:var(--line);color:var(--accent)}
+html[data-theme="cosmic"] #screen-quiz .tool-btn{background:var(--card)}
 #screen-quiz .quiz-toolbar-actions #btnQuestionMap,
 #screen-quiz .quiz-toolbar-actions #btnFlagQuestion,
 #screen-quiz .quiz-toolbar-actions #btnScratchpad{width:80px;min-width:80px;padding-left:0;padding-right:0;justify-content:center;}
@@ -1923,7 +1924,7 @@ html:not([data-theme="cosmic"]) #screen-quiz .opt.wrong .letter{background:#DC26
 html:not([data-theme="cosmic"]) #screen-quiz .banner.good{background:#DCFCE7;border-color:#86EFAC;color:#14532D}
 html:not([data-theme="cosmic"]) #screen-quiz .banner.bad{background:#FEE2E2;border-color:#FCA5A5;color:#7F1D1D}
 
-html:not([data-theme="cosmic"]) #screen-quiz .dock-flag{color:var(--accent)}
+html:not([data-theme="cosmic"]) #screen-quiz .dock-flag{color:var(--muted)}
 html:not([data-theme="cosmic"]) #screen-quiz .dock-flag[aria-pressed="true"]{background:#F0E8EC;border-color:color-mix(in srgb,var(--ink) 32%,var(--line));color:var(--accent)}
 
 /* The progress card fades to white; the topic card stays white. */
@@ -2215,6 +2216,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
     border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--muted);padding:0;
   }
   #screen-quiz .dock-flag .flag-icon,#screen-quiz .dock-tool svg{width:17px;height:17px;}
+  #screen-quiz .dock-flag .flag-icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   #screen-quiz .dock-flag[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);}
   #screen-quiz .quiz-primary-actions{display:flex;flex:0 0 auto;width:auto;min-width:0;margin:0 0 0 auto;}
   #screen-quiz .quiz-primary-actions .btn{
@@ -2224,19 +2226,14 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   }
   #screen-quiz .dock-progress{display:none;}
 
-  /* Keep the dock above the software keyboard and drop secondary actions while typing. */
+  /* Drop the whole dock while typing so nothing sits on the software keyboard. */
   #screen-quiz .quiz-actions{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--kb-offset,0px));}
-  body.keyboard-open #screen-quiz .quiz-nav-actions,
-  body.keyboard-open #screen-quiz .dock-flag,
-  body.keyboard-open #screen-quiz .dock-tool{display:none;}
-  body.keyboard-open #screen-quiz .quiz-primary-actions{flex:1;margin-left:0;width:auto;}
-  body.keyboard-open #screen-quiz .quiz-primary-actions .btn{width:100%;min-width:0;}
+  body.keyboard-open #screen-quiz .quiz-actions{display:none;}
 
-  /* Compact chrome: the quiz toolbar stays available while the masthead scrolls away. */
-  #screen-quiz .quiz-toolbar{position:sticky;top:0;z-index:35;background:var(--card);padding:6px 0;margin-bottom:6px;box-shadow:0 8px 16px -18px rgba(70,20,42,.55);}
+  /* Compact chrome: only the masthead slides away; quiz content keeps its layout. */
+  #screen-quiz .quiz-toolbar{position:sticky;top:0;z-index:35;background:#fff;padding:6px 0;margin-bottom:6px;box-shadow:0 8px 16px -18px rgba(70,20,42,.55);}
+  html[data-theme="cosmic"] #screen-quiz .quiz-toolbar{background:var(--card);}
   body.chrome-compact .masthead{transform:translateY(-110%);opacity:0;pointer-events:none;}
-  body.chrome-compact #screen-quiz .progress-track{height:0;opacity:0;margin-bottom:0;}
-  body.chrome-compact #screen-quiz .quiz-status{display:none;}
 }
 @media (max-width:380px){
   #screen-quiz #btnBack,#screen-quiz #btnSkip,#screen-quiz .dock-flag,#screen-quiz .dock-tool{width:36px;}
@@ -2777,7 +2774,7 @@ button,.opt{touch-action:manipulation;}
         <button class="btn ghost small" id="btnSkip" type="button">Next →</button>
       </div>
       <button class="dock-flag" id="btnDockFlag" type="button" aria-pressed="false" aria-label="Flag question" title="Flag question">
-        <svg class="flag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h2v2h12l-3 5 3 5H7v8H5V2zm2 4v6h8.5l-1.8-3 1.8-3H7z"/></svg>
+        <svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>
       </button>
       <button class="dock-tool" id="btnDockMap" type="button" aria-label="Open question map" title="Question map">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
@@ -6353,8 +6350,10 @@ if(window.visualViewport){
 }
 window.addEventListener("resize", updateKeyboardOffset);
 function updateChromeCompact(){
-  const on = window.matchMedia("(max-width:700px)").matches && !$("screen-quiz").classList.contains("hidden") && window.scrollY > 80;
-  document.body.classList.toggle("chrome-compact", on);
+  const active = window.matchMedia("(max-width:700px)").matches && !$("screen-quiz").classList.contains("hidden");
+  const current = document.body.classList.contains("chrome-compact");
+  const on = active && (current ? window.scrollY > 48 : window.scrollY > 120);
+  if(on !== current) document.body.classList.toggle("chrome-compact", on);
 }
 function updateMastheadScroll(){ const on = window.scrollY > 8; const el = $("masthead"); if(el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on); updateChromeCompact(); }
 window.addEventListener("scroll", updateMastheadScroll, { passive: true });
