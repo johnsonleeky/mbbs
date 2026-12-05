@@ -1144,6 +1144,59 @@ header.top{
 .theme-choice.active .theme-check{display:grid;}
 @media (max-width:480px){.theme-options{grid-template-columns:repeat(2,1fr);}}
 
+/* ---------- exam schedule modal ---------- */
+.exam-modal{max-width:920px;padding:0;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;}
+.exam-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 26px 18px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 62%,var(--card)),var(--card) 72%);}
+.exam-head-copy{min-width:0;}
+.exam-kicker{font-size:9.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--theme-gold,#A57B32);margin-bottom:6px;}
+.exam-title{font-family:Georgia,"Times New Roman",serif;font-size:32px;line-height:1.06;letter-spacing:-.02em;color:var(--navy);margin:0 0 7px;}
+.exam-sub{font-size:12.5px;line-height:1.5;color:var(--muted);max-width:610px;}
+.exam-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.exam-meta-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.03em;}
+.exam-meta-chip b{color:var(--accent);font-weight:900;}
+.exam-close{flex:0 0 auto;}
+.exam-body{overflow-y:auto;overscroll-behavior:contain;padding:20px 26px 24px;}
+.exam-section + .exam-section{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);}
+.exam-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:7px;}
+.exam-section-title{font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.2;letter-spacing:-.01em;color:var(--navy);margin:0;}
+.exam-venue{font-size:11.5px;line-height:1.5;color:var(--muted);margin:0 0 10px;}
+.exam-venue b{color:var(--ink);}
+.exam-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;}
+.exam-table{width:100%;border-collapse:collapse;min-width:620px;font-size:11.5px;}
+.exam-table.osc{min-width:620px;}
+.exam-table.dates{min-width:480px;}
+.exam-table thead th{background:var(--accent-soft);color:var(--accent);text-align:left;vertical-align:bottom;padding:9px;font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;line-height:1.25;border-bottom:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));}
+.exam-table thead th span{display:block;font-size:8px;letter-spacing:.04em;color:color-mix(in srgb,var(--accent) 72%,var(--muted));text-transform:none;font-weight:700;margin-top:2px;}
+.exam-table tbody td{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink);}
+.exam-table tbody tr:last-child td{border-bottom:0;}
+.exam-table tbody tr.alt td{background:color-mix(in srgb,var(--accent-soft) 32%,transparent);}
+.exam-table tbody tr.subrow td{border-top:1px dashed color-mix(in srgb,var(--accent) 15%,var(--line));}
+.exam-date{display:flex;align-items:baseline;gap:7px;white-space:nowrap;}
+.exam-day{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:.9;color:var(--accent);letter-spacing:-.02em;}
+.exam-date-meta{display:flex;flex-direction:column;line-height:1.12;}
+.exam-date-meta b{font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);}
+.exam-date-meta span{font-size:9px;color:var(--muted);font-weight:700;}
+.exam-subject{font-weight:800;color:var(--navy);line-height:1.28;}
+.exam-time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);}
+.exam-ext{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);}
+.exam-chip{display:inline-block;padding:3px 7px;border-radius:999px;font-size:8.5px;line-height:1.25;font-weight:900;letter-spacing:.04em;white-space:nowrap;color:var(--accent);background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));}
+.exam-chip-mcq{color:var(--theme-gold,#A57B32);border-color:color-mix(in srgb,var(--theme-gold,#A57B32) 28%,var(--line));}
+.exam-chip-mcqemq{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 22%,var(--line));}
+.exam-note{display:flex;gap:9px;margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent-soft) 34%,var(--card));border:1px solid var(--line);color:var(--muted);font-size:10.5px;line-height:1.5;}
+.exam-note b{color:var(--accent);flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding-top:1px;}
+@media (max-width:600px){
+  .exam-modal{max-height:92vh;border-radius:16px;}
+  .exam-head{padding:19px 16px 15px;gap:10px;}
+  .exam-title{font-size:27px;}
+  .exam-sub{font-size:11.5px;}
+  .exam-body{padding:16px 14px 20px;}
+  .exam-section-title{font-size:18px;}
+  .exam-table{font-size:11px;}
+  .exam-table thead th{font-size:8px;padding:8px 7px;}
+  .exam-table tbody td{padding:8px 7px;}
+  .exam-day{font-size:19px;}
+}
+
 /* ---- shared tokens for every alternate theme ---- */
 html[data-theme="teal"]{
   --bg:#F4F5EE; --card:#FFFDF8; --ink:#19332B; --muted:#5D736C; --line:#CBDFD8;
@@ -2425,6 +2478,10 @@ button,.opt{touch-action:manipulation;}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.2" cy="8.2" r="2.6"/><circle cx="15.8" cy="8.2" r="2.6"/><circle cx="8.2" cy="15.8" r="2.6"/><circle cx="15.8" cy="15.8" r="2.6"/></svg>
         <span>Select Theme</span>
       </button>
+      <button class="menu-item" id="btnExamSchedule" role="menuitem" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/><path d="M8 13h3M8 16.5h7"/></svg>
+        <span>Exam Schedule</span>
+      </button>
       <button class="menu-item" id="btnLock" role="menuitem" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.4"/><path d="M8.2 10V7.4a3.8 3.8 0 0 1 7.6 0V10"/><circle cx="12" cy="15" r="1.3"/></svg>
         <span>Lock</span>
@@ -2836,7 +2893,7 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>Getting around</h4>
       <ul>
-        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Change Log</b>, <b>Select Theme</b> and <b>Lock</b>.</li>
+        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Change Log</b>, <b>Select Theme</b>, <b>Exam Schedule</b> and <b>Lock</b>.</li>
         <li>On the Specialties home, open a specialty or <b>Review</b>.</li>
         <li>Runs save automatically. <b>← All topics</b> leaves a run; <b>Resume last run</b> reopens the newest one.</li>
         <li>On a specialty page, use <b>Find a topic</b> and the status chips to narrow the topic list.</li>
@@ -3072,6 +3129,81 @@ button,.opt{touch-action:manipulation;}
     <div class="themes-body">
       <p class="themes-intro">Select a color theme below.</p>
       <div class="theme-options" id="themeOptions"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back hidden" id="examScheduleModal" role="dialog" aria-modal="true" aria-labelledby="examScheduleTitle">
+  <div class="modal exam-modal">
+    <div class="exam-head">
+      <div class="exam-head-copy">
+        <div class="exam-kicker">Final Summative · 2027</div>
+        <h2 class="exam-title" id="examScheduleTitle">Exam Schedule</h2>
+        <p class="exam-sub">MBBS Final Summative Assessment in February/March 2027 · School of Clinical Medicine, LKS Faculty of Medicine, The University of Hong Kong.</p>
+        <div class="exam-meta">
+          <span class="exam-meta-chip"><b>Written</b> 16–26 Feb</span>
+          <span class="exam-meta-chip"><b>OSCE</b> 12–24 Mar</span>
+          <span class="exam-meta-chip"><b>Results</b> 12 Apr</span>
+        </div>
+      </div>
+      <button class="btn ghost small exam-close" id="btnCloseExamSchedule" type="button">Close</button>
+    </div>
+    <div class="exam-body">
+      <section class="exam-section">
+        <div class="exam-section-head"><h3 class="exam-section-title">Written Examination</h3></div>
+        <p class="exam-venue"><b>Exam venues:</b> Loke Yew Hall &amp; Room 105, Chong Yuet Ming Amenities Centre, HKU Main Campus.</p>
+        <div class="exam-table-wrap">
+          <table class="exam-table">
+            <thead><tr><th>Date <span>(2027)</span></th><th>Specialty Subject</th><th>Format</th><th>Exam Time</th><th>Lengthened time <span>for e-Assessment</span></th></tr></thead>
+            <tbody>
+              <tr><td><div class="exam-date"><span class="exam-day">16</span><span class="exam-date-meta"><b>Feb</b><span>Tue</span></span></div></td><td class="exam-subject">Medicine – Paper I</td><td><span class="exam-chip">SAQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr class="alt"><td><div class="exam-date"><span class="exam-day">17</span><span class="exam-date-meta"><b>Feb</b><span>Wed</span></span></div></td><td class="exam-subject">Medicine – Paper II</td><td><span class="exam-chip exam-chip-mcq">MCQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr><td><div class="exam-date"><span class="exam-day">18</span><span class="exam-date-meta"><b>Feb</b><span>Thu</span></span></div></td><td class="exam-subject">Obstetrics and Gynaecology – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr class="alt"><td rowspan="2"><div class="exam-date"><span class="exam-day">19</span><span class="exam-date-meta"><b>Feb</b><span>Fri</span></span></div></td><td rowspan="2" class="exam-subject">Family Medicine and Community Care – Paper</td><td><span class="exam-chip exam-chip-mcq">MCQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr class="alt subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
+              <tr><td><div class="exam-date"><span class="exam-day">22</span><span class="exam-date-meta"><b>Feb</b><span>Mon</span></span></div></td><td class="exam-subject">Surgery – Paper I</td><td><span class="exam-chip">SAQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr class="alt"><td><div class="exam-date"><span class="exam-day">23</span><span class="exam-date-meta"><b>Feb</b><span>Tue</span></span></div></td><td class="exam-subject">Surgery – Paper II</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 5:30 pm</td><td class="exam-time exam-ext">2:30 pm – 5:45 pm</td></tr>
+              <tr><td rowspan="2"><div class="exam-date"><span class="exam-day">24</span><span class="exam-date-meta"><b>Feb</b><span>Wed</span></span></div></td><td rowspan="2" class="exam-subject">Psychiatry – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr class="subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
+              <tr class="alt"><td rowspan="2"><div class="exam-date"><span class="exam-day">25</span><span class="exam-date-meta"><b>Feb</b><span>Thu</span></span></div></td><td rowspan="2" class="exam-subject">Paediatrics and Adolescent Medicine – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr class="alt subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
+              <tr><td rowspan="2"><div class="exam-date"><span class="exam-day">26</span><span class="exam-date-meta"><b>Feb</b><span>Fri</span></span></div></td><td rowspan="2" class="exam-subject">Orthopaedics and Traumatology – Paper</td><td><span class="exam-chip exam-chip-mcqemq">MCQ &amp; EMQ</span></td><td class="exam-time">2:30 pm – 4:00 pm</td><td class="exam-time exam-ext">2:30 pm – 4:15 pm</td></tr>
+              <tr class="subrow"><td><span class="exam-chip">SAQ</span></td><td class="exam-time">4:00 pm – 5:30 pm</td><td class="exam-time exam-ext">4:15 pm – 6:00 pm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="exam-note"><b>Note</b><span>All candidates should arrive at the designated examination venue at least 30 minutes before the scheduled start time of the written examination.</span></div>
+      </section>
+
+      <section class="exam-section">
+        <div class="exam-section-head"><h3 class="exam-section-title">OSCE</h3></div>
+        <div class="exam-table-wrap">
+          <table class="exam-table osc">
+            <thead><tr><th>Date <span>(2027)</span></th><th>Exam Time</th><th>Specialty Subject</th><th>Exam Venue</th></tr></thead>
+            <tbody>
+              <tr><td><div class="exam-date"><span class="exam-day">12</span><span class="exam-date-meta"><b>Mar</b><span>Fri</span></span></div></td><td class="exam-time">8:00 am – 2:00 pm</td><td rowspan="3" class="exam-subject">Medicine</td><td>Cheung Kung Hai Lecture Theatres, G/F, William MW Mong Block</td></tr>
+              <tr><td><div class="exam-date"><span class="exam-day">13</span><span class="exam-date-meta"><b>Mar</b><span>Sat</span></span></div></td><td rowspan="2" class="exam-time">8:00 am – 6:00 pm</td><td rowspan="2">Specialist Outpatient Clinics, Block S, Queen Mary Hospital</td></tr>
+              <tr><td><div class="exam-date"><span class="exam-day">14</span><span class="exam-date-meta"><b>Mar</b><span>Sun</span></span></div></td></tr>
+              <tr class="alt"><td><div class="exam-date"><span class="exam-day">23</span><span class="exam-date-meta"><b>Mar</b><span>Tue</span></span></div></td><td rowspan="2" class="exam-time">8:00 am – 2:00 pm</td><td rowspan="2" class="exam-subject">Surgery</td><td rowspan="2">Tung Wah Hospital</td></tr>
+              <tr class="alt"><td><div class="exam-date"><span class="exam-day">24</span><span class="exam-date-meta"><b>Mar</b><span>Wed</span></span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="exam-note"><b>Note</b><span>The respective clinical departments will inform candidates of the details of the OSCE arrangements, in particular, the date, time and venue for reporting of individual candidates.</span></div>
+      </section>
+
+      <section class="exam-section">
+        <div class="exam-section-head"><h3 class="exam-section-title">Important Dates</h3></div>
+        <div class="exam-table-wrap">
+          <table class="exam-table dates">
+            <thead><tr><th>Date <span>(2027)</span></th><th>Details</th></tr></thead>
+            <tbody>
+              <tr><td><div class="exam-date"><span class="exam-day">12</span><span class="exam-date-meta"><b>Apr</b><span>Mon</span></span></div></td><td>Announcement of Results</td></tr>
+              <tr class="alt"><td><div class="exam-date"><span class="exam-day">23</span><span class="exam-date-meta"><b>Apr</b><span>Fri</span></span></div></td><td>Meeting of Faculty Review Committee on Student Performance and Discontinuation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -6182,6 +6314,12 @@ $("btnThemes").addEventListener("click", openThemes);
 $("btnCloseThemes").addEventListener("click", closeThemes);
 $("themesModal").addEventListener("click", event => { if(event.target === $("themesModal")) closeThemes(); });
 document.addEventListener("keydown", event => { if(event.key === "Escape" && !$("themesModal").classList.contains("hidden")) closeThemes(); });
+function openExamSchedule(){ closeHeaderMenu(false); $("examScheduleModal").classList.remove("hidden"); $("btnCloseExamSchedule").focus(); }
+function closeExamSchedule(){ $("examScheduleModal").classList.add("hidden"); $("btnMenuToggle").focus(); }
+$("btnExamSchedule").addEventListener("click", openExamSchedule);
+$("btnCloseExamSchedule").addEventListener("click", closeExamSchedule);
+$("examScheduleModal").addEventListener("click", event => { if(event.target === $("examScheduleModal")) closeExamSchedule(); });
+document.addEventListener("keydown", event => { if(event.key === "Escape" && !$("examScheduleModal").classList.contains("hidden")) closeExamSchedule(); });
 renderThemeOptions();
 
 /* ---------- global search ---------- */
@@ -6830,6 +6968,7 @@ function openSearch(){
   if(!$("guideModal").classList.contains("hidden")) closeGuide();
   if(!$("changeLogModal").classList.contains("hidden")) closeChangeLog();
   if(!$("themesModal").classList.contains("hidden")) closeThemes();
+  if(!$("examScheduleModal").classList.contains("hidden")) closeExamSchedule();
   if(!$("reportModal").classList.contains("hidden")) closeReportIssue(false);
   searchOpen = true;
   searchReturnFocus = fallback;
@@ -7031,7 +7170,7 @@ document.addEventListener("keydown", e=>{
   if(!unlocked || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if(!$("flagPanel").classList.contains("hidden") || !$("highlightPopup").classList.contains("hidden")) return;
   if(window.getSelection() && !window.getSelection().isCollapsed) return;
-  if(!$("incompleteModal").classList.contains("hidden") || !$("resumeModal").classList.contains("hidden") || !$("aboutModal").classList.contains("hidden") || !$("guideModal").classList.contains("hidden") || !$("changeLogModal").classList.contains("hidden") || !$("readingModal").classList.contains("hidden") || !$("quizMoreMenu").classList.contains("hidden") || !$("questionMapPanel").classList.contains("hidden") || !$("figureLightbox").classList.contains("hidden") || !$("reportModal").classList.contains("hidden")) return;
+  if(!$("incompleteModal").classList.contains("hidden") || !$("resumeModal").classList.contains("hidden") || !$("aboutModal").classList.contains("hidden") || !$("guideModal").classList.contains("hidden") || !$("changeLogModal").classList.contains("hidden") || !$("examScheduleModal").classList.contains("hidden") || !$("readingModal").classList.contains("hidden") || !$("quizMoreMenu").classList.contains("hidden") || !$("questionMapPanel").classList.contains("hidden") || !$("figureLightbox").classList.contains("hidden") || !$("reportModal").classList.contains("hidden")) return;
   if(!$("screen-quiz").classList.contains("hidden")){
     if(e.key === "ArrowLeft" || e.key === "ArrowRight"){
       if(e.key === "ArrowRight" ? moveRight() : moveToAnswered(-1)) e.preventDefault();
