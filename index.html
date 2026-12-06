@@ -75,11 +75,11 @@ try{
   }
   .brand-words span{font-size:11.5px; color:var(--muted); letter-spacing:.03em; white-space:nowrap;}
   .masthead-home{
-    margin-left:auto; border-radius:999px; padding:9px 14px;
+    border-radius:999px; padding:9px 14px;
     font-size:13px; font-weight:800; white-space:nowrap;
   }
   .masthead-search{
-    margin-left:auto; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
     border-radius:999px; font-size:13px; font-weight:800; white-space:nowrap;
     min-width:104px;
   }
@@ -90,10 +90,16 @@ try{
     min-width:104px;
   }
   .masthead-sync svg{width:16px; height:16px; flex:0 0 auto;}
+  .masthead-schedule{
+    margin-left:auto; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border-radius:999px; font-size:13px; font-weight:800; white-space:nowrap;
+    width:104px; min-width:104px;
+  }
+  .masthead-schedule svg{width:16px; height:16px; flex:0 0 auto;}
   @media (max-width:560px){
-    .masthead-search, .masthead-sync{padding:8px 10px; min-width:40px; width:40px;}
-    .masthead-search span, .masthead-sync span{display:none;}
-    .masthead-search svg, .masthead-sync svg{width:17px; height:17px;}
+    .masthead-search, .masthead-sync, .masthead-schedule{padding:8px 10px; min-width:40px; width:40px;}
+    .masthead-search span, .masthead-sync span, .masthead-schedule span{display:none;}
+    .masthead-search svg, .masthead-sync svg, .masthead-schedule svg{width:17px; height:17px;}
   }
   .header-menu{
     position:absolute; top:calc(100% + 9px); left:20px; z-index:60;
@@ -2521,6 +2527,10 @@ button,.opt{touch-action:manipulation;}
     <button class="masthead-brand" id="btnBrandHome" type="button" title="Back to Specialties">
       <span class="brand-words"><strong>HKU MBBS</strong><span>Question Bank</span></span>
     </button>
+    <button class="btn ghost small masthead-schedule" id="btnExamSchedule" type="button" aria-haspopup="dialog" aria-controls="examScheduleModal" title="Open the exam schedule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/><path d="M8 13h3M8 16.5h7"/></svg>
+      <span>Schedule</span>
+    </button>
     <button class="btn ghost small masthead-search" id="btnSearch" type="button" aria-haspopup="dialog" aria-controls="searchBackdrop" title="Search the question bank">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m16 16 4.2 4.2"/></svg>
       <span>Search</span>
@@ -2546,10 +2556,6 @@ button,.opt{touch-action:manipulation;}
       <button class="menu-item" id="btnThemes" role="menuitem" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.2" cy="8.2" r="2.6"/><circle cx="15.8" cy="8.2" r="2.6"/><circle cx="8.2" cy="15.8" r="2.6"/><circle cx="15.8" cy="15.8" r="2.6"/></svg>
         <span>Select Theme</span>
-      </button>
-      <button class="menu-item" id="btnExamSchedule" role="menuitem" type="button" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/><path d="M8 13h3M8 16.5h7"/></svg>
-        <span>Exam Schedule</span>
       </button>
       <button class="menu-item" id="btnLock" role="menuitem" type="button" aria-label="Sign out of this account">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5"/><path d="m10 8 4 4-4 4"/><path d="M14 12H4"/></svg>
@@ -2974,7 +2980,8 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>Getting around</h4>
       <ul>
-        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Change Log</b>, <b>Select Theme</b>, <b>Exam Schedule</b> and <b>Sign Out</b>.</li>
+        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Change Log</b>, <b>Select Theme</b> and <b>Sign Out</b>.</li>
+        <li><b>Schedule</b> in the top bar opens the exam timetable, with written, OSCE and important dates.</li>
         <li>On the Specialties home, open a specialty or <b>Review</b>.</li>
         <li>Runs save automatically. <b>← All topics</b> leaves a run; <b>Resume last run</b> reopens the newest one.</li>
         <li>On a specialty page, use <b>Find a topic</b> and the status chips to narrow the topic list.</li>
@@ -3045,7 +3052,7 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>5 Dec 2026</h4>
       <ul>
-        <li>Added Exam Schedule to the menu, with written, OSCE and important dates in a theme-aware table.</li>
+        <li>Added <b>Schedule</b> to the top bar beside Search and Sync, with written, OSCE and important dates in a theme-aware table.</li>
         <li>SAQ self-assessment now records one 0–10 score per case: pick a band, then fine-tune the exact mark. Scores are saved with the session and shown in review.</li>
         <li>Mobile: pinch-to-zoom figures with pan, double-tap and figure switching; keyboard-aware dock; auto-growing SAQ answers; swipe between questions; compact-on-scroll header; next-question image prefetch.</li>
         <li>Map and Notes now sit beside Flag in the sticky dock. Review filters switch between incorrect, flagged and all questions.</li>
@@ -5186,6 +5193,7 @@ function updateSearchAvailability(){
   const home = !$("screen-categories").classList.contains("hidden");
   $("btnSearch").classList.toggle("hidden", !home);
   $("btnSync").classList.toggle("hidden", !home);
+  $("btnExamSchedule").classList.toggle("hidden", !home);
   if(!home && searchOpen) closeSearch(false);
 }
 function hideAll(){
@@ -6626,7 +6634,7 @@ $("btnCloseThemes").addEventListener("click", closeThemes);
 $("themesModal").addEventListener("click", event => { if(event.target === $("themesModal")) closeThemes(); });
 document.addEventListener("keydown", event => { if(event.key === "Escape" && !$("themesModal").classList.contains("hidden")) closeThemes(); });
 function openExamSchedule(){ closeHeaderMenu(false); $("examScheduleModal").classList.remove("hidden"); $("btnCloseExamSchedule").focus(); }
-function closeExamSchedule(){ $("examScheduleModal").classList.add("hidden"); $("btnMenuToggle").focus(); }
+function closeExamSchedule(){ $("examScheduleModal").classList.add("hidden"); $("btnExamSchedule").focus(); }
 $("btnExamSchedule").addEventListener("click", openExamSchedule);
 $("btnCloseExamSchedule").addEventListener("click", closeExamSchedule);
 $("examScheduleModal").addEventListener("click", event => { if(event.target === $("examScheduleModal")) closeExamSchedule(); });
