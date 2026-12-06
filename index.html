@@ -832,7 +832,7 @@ header.top{
 .modal-back{background:rgba(15,23,42,.55); backdrop-filter:none; -webkit-backdrop-filter:none;}
 .modal{background:rgba(255,255,255,.97); backdrop-filter:none; -webkit-backdrop-filter:none;}
 
-/* --- User Guide dialog (header button beside "Lock") --- */
+/* --- User Guide dialog (header button beside "Sign Out") --- */
 .guide-modal{max-width:620px; padding:0; max-height:88vh; display:flex; flex-direction:column; background:#fff;}
 .guide-head{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:20px 24px 14px; border-bottom:1px solid var(--line);}
 .guide-head h3{font-size:18px; margin:0; color:var(--navy);}
@@ -2551,9 +2551,9 @@ button,.opt{touch-action:manipulation;}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/><path d="M8 13h3M8 16.5h7"/></svg>
         <span>Exam Schedule</span>
       </button>
-      <button class="menu-item" id="btnLock" role="menuitem" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.4"/><path d="M8.2 10V7.4a3.8 3.8 0 0 1 7.6 0V10"/><circle cx="12" cy="15" r="1.3"/></svg>
-        <span>Lock</span>
+      <button class="menu-item" id="btnLock" role="menuitem" type="button" aria-label="Sign out of this account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5"/><path d="m10 8 4 4-4 4"/><path d="M14 12H4"/></svg>
+        <span>Sign Out</span>
       </button>
     </div>
   </div>
@@ -2974,7 +2974,7 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>Getting around</h4>
       <ul>
-        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Change Log</b>, <b>Select Theme</b>, <b>Exam Schedule</b> and <b>Lock</b>.</li>
+        <li>The menu holds <b>About</b>, <b>User Guide</b>, <b>Change Log</b>, <b>Select Theme</b>, <b>Exam Schedule</b> and <b>Sign Out</b>.</li>
         <li>On the Specialties home, open a specialty or <b>Review</b>.</li>
         <li>Runs save automatically. <b>← All topics</b> leaves a run; <b>Resume last run</b> reopens the newest one.</li>
         <li>On a specialty page, use <b>Find a topic</b> and the status chips to narrow the topic list.</li>
@@ -3022,7 +3022,7 @@ button,.opt{touch-action:manipulation;}
         <li>Autosync runs at most once every <b>60 seconds</b>. <b>⌘J</b> on a Mac or <b>Ctrl J</b> on Windows, or <b>Sync</b> on the Specialties home, syncs immediately. The app also syncs when the page is hidden or closed, and retries later.</li>
         <li>If you close or reload with unsynced changes, the browser may ask you to confirm.</li>
         <li>New accounts need developer approval; until approved, the app shows <b>Pending approval</b>.</li>
-        <li><b>Lock</b> signs you out without deleting anything.</li>
+        <li><b>Sign Out</b> returns you to the sign-in screen without deleting any saved progress.</li>
       </ul>
 
       <h4>Storage and conflicts</h4>
