@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#FEF3F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 try{
   var t = localStorage.getItem("hku_mbbs_theme_v1");
@@ -15,6 +16,13 @@ try{
     document.documentElement.dataset.theme = t;
     var meta = document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute("content", themeMeta[t]);
+  }
+}catch(e){}
+try{
+  /* Home Screen web app: iOS draws its status bar over the page, so reserve a
+     real clearance for the header even when env() reports 0. */
+  if(window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)){
+    document.documentElement.classList.add("is-standalone");
   }
 }catch(e){}
 </script>
@@ -35,6 +43,12 @@ try{
     color:var(--ink); min-height:100vh; line-height:1.55;
   }
   .wrap{max-width:1060px; margin:0 auto; padding:0 20px 80px;}
+  /* The status bar sits over the page and its own band covers the top of the
+     content, so keep the header fully below it — even when env() reports 0. */
+  html.is-standalone{ --status-inset:max(env(safe-area-inset-top, 0px), 60px); }
+  @media (display-mode: standalone){
+    html{ --status-inset:max(env(safe-area-inset-top, 0px), 60px); }
+  }
   /* ================= banner-free masthead ================= */
   .masthead{
     position:sticky; top:0; z-index:40; pointer-events:none;
@@ -3051,7 +3065,7 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>13 Dec 2026</h4>
       <ul>
-        <li>On iPhone Home Screen, the status bar takes the page colour and readable light or dark icons instead of a white strip.</li>
+        <li>On iPhone Home Screen, the status bar is clear instead of a white strip, and the top bar sits fully below it.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
