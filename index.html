@@ -63,47 +63,43 @@ document.addEventListener("keydown", function(event){
     color:var(--ink); min-height:100vh; line-height:1.55;
   }
   .wrap{max-width:1060px; margin:0 auto; padding:0 20px 80px;}
-  /* ================= banner-free masthead ================= */
+  /* The masthead row floats over the page: the controls keep their own glass and
+     stay put, while the wordmark belongs to the page and scrolls away with it. */
   .masthead{
-    position:sticky; top:0; z-index:40; pointer-events:none;
-    padding:calc(16px + var(--status-inset) + var(--status-clear,0px)) 0 16px; margin:0;
-    background:transparent; transition:transform .18s ease, opacity .18s ease;
+    position:relative; z-index:40; pointer-events:none;
+    height:calc(60px + var(--status-inset) + var(--status-clear,0px)); margin:0;
   }
-  /* On a normal browser tab the header needs a backing of its own. In the
-     installed app the bar stays fully transparent: the page runs under the
-     status bar and iOS does the fading there. */
-  .masthead::before{
-    content:""; position:absolute; left:0; right:0; top:0; bottom:0;
-    z-index:-1; pointer-events:none;
-    opacity:0; transition:opacity .2s ease;
-    background:linear-gradient(180deg,
-      rgba(var(--theme-mast-fade, 255, 223, 236),.99) 0%,
-      rgba(var(--theme-mast-fade, 255, 223, 236),.95) 55%,
-      rgba(var(--theme-mast-fade, 255, 223, 236),0) 100%);
-  }
-  .masthead.scrolled::before{opacity:1;}
-  html.app-installed .masthead::before{display:none;}
   .masthead-inner{
-    position:relative; pointer-events:auto;
-    max-width:1060px; margin:0 auto; padding:0 20px;
+    position:fixed; top:0; left:0; right:0; z-index:40;
+    max-width:1060px; margin:0 auto;
+    padding:calc(8px + var(--status-inset) + var(--status-clear,0px)) 20px 8px;
     display:flex; align-items:center; gap:14px;
-    transition:opacity .18s ease;
+    pointer-events:none; transition:opacity .18s ease;
+  }
+  .masthead-inner > *{pointer-events:auto;}
+  /* Liquid glass for every control in the row: the page blurs through them, so
+     they read as floating tools rather than a bar. */
+  .menu-toggle,
+  .masthead .btn.ghost{
+    background:color-mix(in srgb, var(--card) 55%, transparent);
+    border:1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    -webkit-backdrop-filter:blur(18px) saturate(170%);
+    backdrop-filter:blur(18px) saturate(170%);
+    box-shadow:0 10px 26px -20px rgba(20,14,18,.6), inset 0 1px 0 rgba(255,255,255,.5);
   }
   .menu-toggle{
     width:44px; height:44px; border-radius:50%; flex:0 0 auto;
     display:grid; place-items:center; cursor:pointer;
-    border:1px solid rgba(255,255,255,.55); color:#fff;
-    background:linear-gradient(135deg,#B12D63,#FF7FB6);
-    box-shadow:0 12px 24px -14px rgba(177,45,99,.9);
+    color:var(--accent);
     transition:transform .12s ease, filter .12s ease;
   }
-  .menu-toggle:hover{filter:brightness(1.05); transform:translateY(-1px);}
+  .menu-toggle:hover{filter:brightness(1.04); transform:translateY(-1px);}
   .menu-toggle:focus-visible{outline:3px solid rgba(177,45,99,.3); outline-offset:3px;}
   /* Programmatic focus (e.g. moving out of the sign-in screen) must not paint a
      focus ring; the first real key press removes this and restores it. */
   .focus-soft:focus-visible{outline:none !important;}
   .menu-bars{display:flex; flex-direction:column; gap:4px;}
-  .menu-bars i{display:block; width:18px; height:2.2px; border-radius:2px; background:#fff;
+  .menu-bars i{display:block; width:18px; height:2.2px; border-radius:2px; background:currentColor;
     transition:transform .16s ease, opacity .16s ease;}
   .menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(1){transform:translateY(6.2px) rotate(45deg);}
   .menu-toggle[aria-expanded="true"] .menu-bars i:nth-child(2){opacity:0;}
@@ -111,7 +107,11 @@ document.addEventListener("keydown", function(event){
   .masthead-brand{
     min-width:0; display:flex; align-items:center; border:0; background:none; padding:2px 0;
     font:inherit; color:var(--ink); text-align:left; cursor:pointer;
+    transition:opacity .18s ease, transform .18s ease;
   }
+  /* The wordmark belongs to the page top: once content scrolls under it, it gets
+     out of the way and leaves only the glass controls. */
+  .masthead.scrolled .masthead-brand{opacity:0; transform:translateY(-8px); pointer-events:none;}
   .masthead-brand:hover .brand-words strong{color:var(--accent-2);}
   .masthead-brand:focus-visible{outline:3px solid rgba(177,45,99,.25); outline-offset:3px; border-radius:6px;}
   .brand-words{display:flex; flex-direction:column; min-width:0; line-height:1.1;}
@@ -165,8 +165,8 @@ document.addEventListener("keydown", function(event){
   .menu-item:hover,.menu-item:focus-visible{background:var(--accent-soft); color:var(--accent-2); outline:none;}
   .menu-item svg{width:19px; height:19px; color:var(--accent); flex:0 0 auto;}
   @media (max-width:560px){
-    .masthead{padding:12px 0;}
-    .masthead-inner{padding:0 14px; gap:9px;}
+    .masthead{height:calc(56px + var(--status-inset) + var(--status-clear,0px));}
+    .masthead-inner{padding:calc(8px + var(--status-inset) + var(--status-clear,0px)) 14px 8px; gap:9px;}
     .menu-toggle{width:40px; height:40px;}
     .brand-words strong{font-size:13.5px; letter-spacing:.06em;}
     .brand-words span{display:none;}
@@ -1394,9 +1394,17 @@ html[data-theme] .masthead.scrolled{background:transparent;}
 html[data-theme] .brand-words strong{color:var(--navy);}
 html[data-theme] .brand-words span{color:var(--muted);}
 html[data-theme] .masthead-brand:hover .brand-words strong{color:var(--accent-2);}
-html[data-theme] .menu-toggle{background:var(--theme-menu-bg);border-color:rgba(255,255,255,.22);color:var(--theme-menu-ink);box-shadow:0 10px 18px -15px rgba(0,0,0,.6);}
-html[data-theme] .menu-bars i{background:var(--theme-menu-ink);}
-html[data-theme] .masthead .btn.ghost{background:transparent;color:var(--navy);border-color:var(--line);}
+html[data-theme] .menu-toggle{
+  background:color-mix(in srgb, var(--card) 55%, transparent);
+  border-color:color-mix(in srgb, var(--line) 65%, transparent);
+  color:var(--navy);
+  box-shadow:0 10px 26px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14);
+}
+html[data-theme] .menu-bars i{background:currentColor;}
+html[data-theme] .masthead .btn.ghost{
+  background:color-mix(in srgb, var(--card) 55%, transparent);
+  color:var(--navy); border-color:color-mix(in srgb, var(--line) 65%, transparent);
+}
 html[data-theme] .masthead .btn.ghost:hover{background:var(--accent-soft);color:var(--accent-2);}
 html[data-theme] .header-menu{background:var(--card);border-color:var(--line);box-shadow:0 24px 50px -22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5);}
 html[data-theme] .menu-item{color:var(--ink);}
@@ -2194,8 +2202,8 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 .qnum-compact,.topic-compact{display:none;}
 @media (max-width:560px){
   .wrap{padding-left:12px;padding-right:12px;}
-  .masthead{padding:calc(8px + var(--status-inset) + var(--status-clear,0px)) 0 8px;}
-  .masthead-inner{padding:0 12px;gap:8px;}
+  .masthead{height:calc(56px + var(--status-inset) + var(--status-clear,0px));}
+  .masthead-inner{padding:calc(8px + var(--status-inset) + var(--status-clear,0px)) 12px 8px;gap:8px;}
   .menu-toggle{width:40px;height:40px;}
   .brand-words strong{font-size:13px;}
   .masthead-home{padding:7px 10px;font-size:11.5px;}
@@ -2290,7 +2298,8 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   /* Compact chrome: the masthead row melts away but its frost stays, so question
      text dissolves under the top edge instead of being cut off in one step. */
   body.chrome-compact .masthead{pointer-events:none;}
-  body.chrome-compact .masthead-inner{opacity:0; pointer-events:none;}
+  body.chrome-compact .masthead-inner,
+  body.chrome-compact .masthead-inner > *{opacity:0; pointer-events:none;}
 }
 @media (max-width:380px){
   #screen-quiz #btnBack,#screen-quiz #btnSkip,#screen-quiz .dock-flag,#screen-quiz .dock-tool{width:36px;}
@@ -3102,7 +3111,7 @@ button,.opt{touch-action:manipulation;}
       <h4>13 Dec 2026</h4>
       <ul>
         <li>On iPhone Home Screen the page now runs under the status bar, so the top of the app shows through the bar instead of a painted strip, and scrolling content is frosted as it passes under it.</li>
-        <li>The sign-in screen keeps its full background on desktop, where the top bar still fades content under it.</li>
+        <li>The header controls are frosted glass that floats over the page; the HKU MBBS wordmark sits on the page and scrolls away with it.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
