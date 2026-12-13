@@ -4,15 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HKU MBBS Question Bank</title>
-<meta name="theme-color" content="#FFE2EF">
+<meta name="theme-color" content="#FFDFEC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 try{
   var t = localStorage.getItem("hku_mbbs_theme_v1");
-  var themeMeta = {teal:"#EEF3EA",forest:"#F2EADA",ocean:"#EDF3F2",vintage:"#F2E8DC",cosmic:"#0A0E16"};
+  var themeMeta = {rose:"#FFDFEC",teal:"#EEF3EA",forest:"#F2EADA",ocean:"#EDF3F2",vintage:"#F2E8DC",cosmic:"#0A0E16"};
   if(themeMeta[t]){
-    document.documentElement.dataset.theme = t;
+    /* Rose is the default theme and has no html[data-theme="rose"] block, so it
+       must get its status-bar colour without the attribute. */
+    if(t !== "rose") document.documentElement.dataset.theme = t;
     var meta = document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute("content", themeMeta[t]);
   }
@@ -36,7 +38,8 @@ document.addEventListener("keydown", function(event){
     --status-inset:env(safe-area-inset-top, 0px);
     /* Flat colour at the very top of the page; the status bar is painted with
        exactly this, so the two meet with no seam and no gap. */
-    --page-top:#FFE2EF;
+    --page-top:#FFDFEC;
+    --theme-mast-fade:255,223,236;
     --pink:#FFB7D5; --pink-hover:#FFA3CA; --accent:#B12D63; --accent-2:#92204E; --accent-soft:#FFE4EF;
     --navy:#46142A; --good:#16a34a; --good-soft:#dcfce7; --bad:#dc2626; --bad-soft:#fee2e2;
     --warn:#d97706; --warn-soft:#fef3c7; --chip:#e0f2fe;
@@ -56,7 +59,7 @@ document.addEventListener("keydown", function(event){
     background:transparent; transition:background .18s ease, transform .18s ease, opacity .18s ease;
   }
   .masthead.scrolled{
-    background:linear-gradient(180deg, rgba(255,246,250,.99) 0%, rgba(255,246,250,.95) 55%, rgba(255,246,250,0) 100%);
+    background:linear-gradient(180deg, rgba(var(--theme-mast-fade, 255, 223, 236),.99) 0%, rgba(var(--theme-mast-fade, 255, 223, 236),.95) 55%, rgba(var(--theme-mast-fade, 255, 223, 236),0) 100%);
   }
   .masthead-inner{
     position:relative; pointer-events:auto;
@@ -694,11 +697,11 @@ body::before{
    Flatten the first slice of the scene to that same colour and let it melt into
    the glow below, so the bar and the page read as one surface. */
 body::after{
-  content:""; position:fixed; top:0; left:0; right:0; height:180px;
+  content:""; position:fixed; top:0; left:0; right:0; height:300px;
   z-index:-1; pointer-events:none;
-  background:var(--page-top, #FFE2EF);
-  -webkit-mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
-  mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
+  background:var(--page-top, #FFDFEC);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 64px, transparent 300px);
+  mask-image:linear-gradient(180deg,#000 0 64px, transparent 300px);
 }
 header.top{
   background:rgba(255,248,251,.9);
@@ -838,12 +841,12 @@ header.top{
     radial-gradient(66vw 74vh at 98% 0%, #FFDCEB 0%, rgba(255,220,235,0) 58%),
     radial-gradient(70vw 80vh at 2% 100%, #F6D9F0 0%, rgba(246,217,240,0) 60%),
     radial-gradient(72vw 80vh at 100% 100%, #FFD0E4 0%, rgba(255,208,228,0) 60%),
-    linear-gradient(180deg, #FEF3F8 0%, #FBEAF3 45%, #FEF3F8 100%); background-color:#FBEAF3;}
+    linear-gradient(180deg, #FEF3F8 0%, #FBEAF3 45%, #FEF3F8 100%); background-color:var(--page-top,#FFDFEC);}
 .password-gate::before{
-  content:""; position:fixed; top:0; left:0; right:0; height:180px; z-index:1; pointer-events:none;
-  background:var(--page-top,#FFE2EF);
-  -webkit-mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
-  mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
+  content:""; position:fixed; top:0; left:0; right:0; height:300px; z-index:1; pointer-events:none;
+  background:var(--page-top,#FFDFEC);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 64px, transparent 300px);
+  mask-image:linear-gradient(180deg,#000 0 64px, transparent 300px);
 }
 .password-card{
   background:rgba(255,255,255,.62); border:1px solid var(--glass-brd); border-radius:24px;
@@ -6678,7 +6681,7 @@ $("reportForm").addEventListener("submit", async event => {
 
 const THEME_KEY = "hku_mbbs_theme_v1";
 const THEMES = [
-  { id: "rose", name: "Rose", tag: "current", meta: "#FFE2EF", colors: ["#B12D63", "#FFB7D5", "#FFE4EF", "#FFF6FA"] },
+  { id: "rose", name: "Rose", tag: "current", meta: "#FFDFEC", colors: ["#B12D63", "#FFB7D5", "#FFE4EF", "#FFF6FA"] },
   { id: "teal", name: "3308 C + Gold", tag: "balanced", meta: "#EEF3EA", colors: ["#034638", "#C49B4F", "#8DCAB7", "#F4F5EE"] },
   { id: "forest", name: "Forest & Parchment", tag: "warm", meta: "#F2EADA", colors: ["#2D4A36", "#C49B4F", "#E9EDDD", "#F5F0E4"] },
   { id: "ocean", name: "Ocean & Sand", tag: "cool", meta: "#EDF3F2", colors: ["#1E4E6B", "#E7D7B8", "#E2EFF1", "#F3F5F2"] },
@@ -6687,6 +6690,77 @@ const THEMES = [
 ];
 function themeById(id){ return THEMES.find(item => item.id === id) || THEMES[0]; }
 function currentTheme(){ return document.documentElement.dataset.theme || "rose"; }
+
+/* The iOS status bar is painted with theme-color, so it has to follow whatever
+   actually sits at the top of the page: the page top normally, and whatever
+   covers it while a panel, palette or sheet is open. */
+function parseCssColor(value){
+  if(!value) return null;
+  const text = String(value).trim();
+  let match = /^#([0-9a-f]{3,8})$/i.exec(text);
+  if(match){
+    let hex = match[1];
+    if(hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+    if(hex.length === 6) return { r: parseInt(hex.slice(0,2),16), g: parseInt(hex.slice(2,4),16), b: parseInt(hex.slice(4,6),16), a: 1 };
+    if(hex.length === 8) return { r: parseInt(hex.slice(0,2),16), g: parseInt(hex.slice(2,4),16), b: parseInt(hex.slice(4,6),16), a: parseInt(hex.slice(6,8),16) / 255 };
+    return null;
+  }
+  match = /^color\(\s*srgb\s+([^)]+)\)$/i.exec(text);
+  if(match){
+    /* Modern Chrome serialises color-mix() results as color(srgb r g b / a). */
+    const parts = match[1].split(/[\s\/]+/).filter(Boolean).map(part => part.endsWith("%") ? parseFloat(part) / 100 : parseFloat(part));
+    if(parts.length < 3 || parts.some(Number.isNaN)) return null;
+    return { r: Math.round(parts[0] * 255), g: Math.round(parts[1] * 255), b: Math.round(parts[2] * 255), a: parts.length > 3 ? parts[3] : 1 };
+  }
+  match = /^rgba?\(([^)]+)\)$/i.exec(text);
+  if(!match) return null;
+  const parts = match[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+  if(parts.length < 3 || parts.some(Number.isNaN)) return null;
+  return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+}
+function statusBarTopColour(){
+  const base = parseCssColor(getComputedStyle(document.documentElement).getPropertyValue("--page-top")) || { r:255, g:223, b:236 };
+  let out = { r: base.r, g: base.g, b: base.b };
+  const x = Math.round((window.innerWidth || 0) / 2);
+  /* Sample just inside the top edge of the page, which is what the status bar
+     needs to continue. Panels, sheets, palettes and dim layers that reach the
+     top edge are composited in paint order, so the bar follows them too. */
+  const stack = document.elementsFromPoint ? document.elementsFromPoint(x, 6) : [];
+  for(let i = stack.length - 1; i >= 0; i--){
+    const node = stack[i];
+    if(!node || node === document.documentElement || node === document.body) continue;
+    const style = getComputedStyle(node);
+    if(style.visibility === "hidden" || Number(style.opacity) === 0) continue;
+    const tint = parseCssColor(style.backgroundColor);
+    if(!tint || !tint.a) continue;
+    out = {
+      r: tint.r * tint.a + out.r * (1 - tint.a),
+      g: tint.g * tint.a + out.g * (1 - tint.a),
+      b: tint.b * tint.a + out.b * (1 - tint.a)
+    };
+    if(tint.a >= 1) break;
+  }
+  return `rgb(${Math.round(out.r)},${Math.round(out.g)},${Math.round(out.b)})`;
+}
+let statusBarColour = "";
+function syncStatusBar(){
+  const colour = statusBarTopColour();
+  if(colour === statusBarColour) return;
+  statusBarColour = colour;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", colour);
+}
+let statusBarFrame = 0;
+function scheduleStatusBar(){
+  if(statusBarFrame) return;
+  statusBarFrame = requestAnimationFrame(() => { statusBarFrame = 0; syncStatusBar(); });
+}
+new MutationObserver(scheduleStatusBar).observe(document.documentElement, {
+  attributes: true, attributeFilter: ["class", "hidden"], subtree: true
+});
+window.addEventListener("resize", scheduleStatusBar);
+window.addEventListener("orientationchange", scheduleStatusBar);
+syncStatusBar();
 function renderThemeOptions(){
   const wrap = $("themeOptions");
   if(!wrap) return;
@@ -6715,10 +6789,7 @@ function applyTheme(id, persist){
     try{ localStorage.setItem(THEME_KEY, theme.id); }catch(e){ storageError(e); }
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta){
-    const top = getComputedStyle(document.documentElement).getPropertyValue("--page-top").trim();
-    meta.setAttribute("content", top || theme.meta);
-  }
+  if(meta) meta.setAttribute("content", statusBarTopColour() || theme.meta);
   updateThemeChoices();
 }
 function openThemes(){ closeHeaderMenu(false); updateThemeChoices(); $("themesModal").classList.remove("hidden"); $("btnCloseThemes").focus(); }
