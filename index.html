@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#FEF3F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 try{
   var t = localStorage.getItem("hku_mbbs_theme_v1");
@@ -23,6 +22,7 @@ try{
 
   :root{
     --bg:#FFF6FA; --card:#ffffff; --ink:#38212B; --muted:#71545F; --line:#F3D9E4;
+    --status-inset:env(safe-area-inset-top, 0px);
     --pink:#FFB7D5; --pink-hover:#FFA3CA; --accent:#B12D63; --accent-2:#92204E; --accent-soft:#FFE4EF;
     --navy:#46142A; --good:#16a34a; --good-soft:#dcfce7; --bad:#dc2626; --bad-soft:#fee2e2;
     --warn:#d97706; --warn-soft:#fef3c7; --chip:#e0f2fe;
@@ -38,7 +38,7 @@ try{
   /* ================= banner-free masthead ================= */
   .masthead{
     position:sticky; top:0; z-index:40; pointer-events:none;
-    padding:calc(16px + env(safe-area-inset-top, 0px)) 0 16px; margin:0;
+    padding:calc(16px + var(--status-inset)) 0 16px; margin:0;
     background:transparent; transition:background .18s ease, transform .18s ease, opacity .18s ease;
   }
   .masthead.scrolled{
@@ -2146,7 +2146,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 .qnum-compact,.topic-compact{display:none;}
 @media (max-width:560px){
   .wrap{padding-left:12px;padding-right:12px;}
-  .masthead{padding:calc(8px + env(safe-area-inset-top, 0px)) 0 8px;}
+  .masthead{padding:calc(8px + var(--status-inset)) 0 8px;}
   .masthead-inner{padding:0 12px;gap:8px;}
   .menu-toggle{width:40px;height:40px;}
   .brand-words strong{font-size:13px;}
@@ -3051,7 +3051,7 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>13 Dec 2026</h4>
       <ul>
-        <li>On iPhone Home Screen, the page now fills the screen edge to edge — the background runs behind the status bar and the top bar clears the notch.</li>
+        <li>On iPhone Home Screen, the status bar takes the page colour and readable light or dark icons instead of a white strip.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
