@@ -676,7 +676,13 @@ html[data-theme="cosmic"] .saved-highlight{
 .scratchpad-header h2{margin:0;flex:1;}
 .scratchpad-grip{display:grid;place-items:center;flex:0 0 auto;color:var(--muted);}
 .scratchpad-panel.dragging .scratchpad-header{cursor:grabbing;}
-.scratchpad-panel.dragging{box-shadow:0 18px 50px rgba(111,31,67,.32);}
+.scratchpad-panel.dragging{
+  box-shadow:0 18px 50px rgba(111,31,67,.32);
+  /* The panel is 88 % opaque, so the blur is barely visible; dropping it while
+     dragging keeps the move on the compositor instead of re-blurring the page. */
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  will-change:transform;
+}
 #scratchpadQuestion{font-size:12px;}
 #scratchpadText{flex:1;min-height:80px;resize:none;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px;color:var(--ink);background:#fffafb;}
 #scratchpadText:focus{outline:2px solid var(--accent);}
@@ -3125,6 +3131,7 @@ button,.opt{touch-action:manipulation;}
       <ul>
         <li>iPhone Home Screen: the page runs full-screen under the status bar, with glass header controls.</li>
         <li>Question dock sits lower on the phone.</li>
+        <li>Scrolling, panel drags and figure panning do less work per frame, so they run smoother.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
@@ -3547,6 +3554,9 @@ let searchRenderFrame = null;
 let searchDetailKey = null;
 
 const $ = id => document.getElementById(id);
+/* One MediaQueryList for the whole app: building a new one in a scroll, touch
+   or resize handler is measurable work for no benefit. */
+const narrowScreen = window.matchMedia("(max-width:700px)");
 const QS = () => part.questions;
 const TOPICS = () => part.topics;
 
@@ -5343,7 +5353,7 @@ function updateNavigation(){
   $("jumpRange").textContent = `of ${queue.length}`;
   $("jumpInput").setAttribute("aria-label", `Jump to question, from 1 to ${queue.length}`);
   $("jumpError").textContent = "";
-  const keepSkipOnMobile = window.matchMedia("(max-width:700px)").matches;
+  const keepSkipOnMobile = narrowScreen.matches;
   $("btnSkip").classList.toggle("hidden", !keepSkipOnMobile && (mock || !!checked[QS()[queue[idx]].n]));
   if(!mock) $("btnSkip").textContent = idx === queue.length - 1 ? "Next & finish…" : "Next →";
   const dockProgress = $("dockProgress");
@@ -5473,7 +5483,7 @@ function renderSaqWorkspace(q, opts={}){
       const details = summary.closest(".saq-reveal");
       if(!details || details.open) return;
       setTimeout(() => {
-        if(!details.open || !window.matchMedia("(max-width:700px)").matches) return;
+        if(!details.open || !narrowScreen.matches) return;
         const answers = details.querySelector(".saq-answers");
         if(answers) answers.scrollIntoView({block:"nearest", behavior:"smooth"});
       }, 80);
@@ -5653,7 +5663,7 @@ function renderQ(){
   $("qOpts").querySelectorAll(".opt").forEach(b => b.addEventListener("click", ()=>{
     const letter = b.dataset.l;
     select(letter);
-    if(!window.matchMedia("(max-width:700px)").matches) return;
+    if(!narrowScreen.matches) return;
     if(mode === "mock" || mode === "preview") return;
     const now = Date.now();
     if(lastOptionTap.question === q.n && lastOptionTap.letter === letter && now - lastOptionTap.at <= 350){
@@ -5677,7 +5687,7 @@ function renderQ(){
       $("btnSubmit").classList.add("hidden");
       $("btnNext").classList.remove("hidden");
       $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("Submit mock exam →", "Submit") : "Next";
-      $("btnSkip").classList.toggle("hidden", !window.matchMedia("(max-width:700px)").matches);
+      $("btnSkip").classList.toggle("hidden", !narrowScreen.matches);
       $("btnFinishRun").textContent = "Submit mock exam";
       $("kbdHint").innerHTML = "";
     }else{
@@ -5721,7 +5731,7 @@ function renderQ(){
     $("btnSubmit").classList.add("hidden");
     $("btnNext").classList.remove("hidden");
     $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("Submit mock exam →", "Submit") : "Next";
-    $("btnSkip").classList.toggle("hidden", !window.matchMedia("(max-width:700px)").matches);
+    $("btnSkip").classList.toggle("hidden", !narrowScreen.matches);
     $("btnFinishRun").textContent = "Submit mock exam";
     $("kbdHint").innerHTML = (q.written
       ? `Press <kbd>Space</kbd> for next question`
@@ -6591,14 +6601,25 @@ document.addEventListener("keydown", event => {
   if(event.key === "Escape" && headerMenuOpen()) closeHeaderMenu(true);
 });
 $("btnBrandHome").addEventListener("click", () => { closeHeaderMenu(false); showCategories(); });
+/* Per-frame work is limited to one layout read and one class toggle. */
+let kbOffsetFrame = 0, kbOffsetLast = -1;
 function updateKeyboardOffset(){
-  const mobile = window.matchMedia("(max-width:700px)").matches;
-  const viewport = window.visualViewport;
-  const offset = mobile && viewport ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop)) : 0;
-  document.documentElement.style.setProperty("--kb-offset", offset + "px");
+  if(kbOffsetFrame) return;
+  kbOffsetFrame = requestAnimationFrame(() => {
+    kbOffsetFrame = 0;
+    const viewport = window.visualViewport;
+    const offset = narrowScreen.matches && viewport
+      ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+      : 0;
+    /* visualViewport scrolls on every frame of an iOS scroll; only write when
+       the value really moved, otherwise the whole tree restyles. */
+    if(offset === kbOffsetLast) return;
+    kbOffsetLast = offset;
+    document.documentElement.style.setProperty("--kb-offset", offset + "px");
+  });
 }
 function setKeyboardDock(open){
-  document.body.classList.toggle("keyboard-open", !!open && window.matchMedia("(max-width:700px)").matches);
+  document.body.classList.toggle("keyboard-open", !!open && narrowScreen.matches);
   updateKeyboardOffset();
 }
 document.addEventListener("focusin", event => {
@@ -6614,13 +6635,26 @@ if(window.visualViewport){
 }
 window.addEventListener("resize", updateKeyboardOffset);
 function updateChromeCompact(){
-  const active = window.matchMedia("(max-width:700px)").matches && !$("screen-quiz").classList.contains("hidden");
+  const active = narrowScreen.matches && !$("screen-quiz").classList.contains("hidden");
   const current = document.body.classList.contains("chrome-compact");
   const on = active && (current ? window.scrollY > 48 : window.scrollY > 120);
   if(on !== current) document.body.classList.toggle("chrome-compact", on);
 }
-function updateMastheadScroll(){ const on = window.scrollY > 8; const el = $("masthead"); if(el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on); updateChromeCompact(); }
-window.addEventListener("scroll", updateMastheadScroll, { passive: true });
+function updateMastheadScroll(){
+  const on = window.scrollY > 8;
+  const el = $("masthead");
+  if(el.classList.contains("scrolled") !== on) el.classList.toggle("scrolled", on);
+  updateChromeCompact();
+}
+/* One layout read per animation frame instead of one per scroll event. */
+let mastheadScrollFrame = 0;
+function handleScrollFrame(){
+  mastheadScrollFrame = 0;
+  updateMastheadScroll();
+}
+window.addEventListener("scroll", () => {
+  if(!mastheadScrollFrame) mastheadScrollFrame = requestAnimationFrame(handleScrollFrame);
+}, { passive: true });
 updateMastheadScroll();
 
 function openAbout(){ closeHeaderMenu(false); $("aboutModal").classList.remove("hidden"); $("btnCloseAbout").focus(); }
@@ -8112,7 +8146,7 @@ function subjectForPart(partObj){
 }
 
 function primaryActionText(full, compact){
-  return window.matchMedia("(max-width:700px)").matches ? compact : full;
+  return narrowScreen.matches ? compact : full;
 }
 function prepareWritten(q){
   $("writtenResponse").classList.toggle("hidden", !q.written);
@@ -8256,7 +8290,7 @@ $("btnSkip").addEventListener("click", next);
 let questionSwipe = null;
 document.addEventListener("touchstart", event => {
   questionSwipe = null;
-  if(!window.matchMedia("(max-width:700px)").matches || event.touches.length !== 1) return;
+  if(!narrowScreen.matches || event.touches.length !== 1) return;
   if($("screen-quiz").classList.contains("hidden")) return;
   if(!$("figureLightbox").classList.contains("hidden") || !$("questionMapPanel").classList.contains("hidden") || !$("flagPanel").classList.contains("hidden") || !$("scratchpadPanel").classList.contains("hidden")) return;
   const target = event.target;
@@ -8391,7 +8425,7 @@ function setQuestionFlag(key, number, flag){
   if(flag) flags[number] = true;
   else delete flags[number];
   if(!writeAnnotations(key, "flags", flags)) return;
-  if(!window.matchMedia("(max-width:700px)").matches){
+  if(!narrowScreen.matches){
     annotationMessage(flag ? "Question flagged and saved." : "Question unflagged.");
   }
   if(part && part.key === key && !$("screen-quiz").classList.contains("hidden")) refreshQuestionFlag();
@@ -8654,7 +8688,7 @@ function refreshAnnotations(){
   $("flagPreviewNote").classList.toggle("hidden", !preview);
   $("jumpForm").classList.toggle("hidden", preview);
   $("btnFinishRun").classList.toggle("hidden", preview);
-  $("btnSkip").classList.toggle("hidden", !window.matchMedia("(max-width:700px)").matches && (preview || !!checked[QS()[queue[idx]].n]));
+  $("btnSkip").classList.toggle("hidden", !narrowScreen.matches && (preview || !!checked[QS()[queue[idx]].n]));
   $("btnQuit").classList.toggle("hidden", preview);
   if(preview){
     const isSearch = searchPreview;
@@ -8851,7 +8885,16 @@ let figureSwipeStart = null;
 function figureClamp(value, min, max){ return Math.max(min, Math.min(max, value)); }
 function figureApply(){
   $("figureLightboxImg").style.transform = `translate(${figureX}px, ${figureY}px) scale(${figureScale})`;
-  $("btnFigureZoomReset").textContent = Math.round(figureScale * 100) + "%";
+  const label = Math.round(figureScale * 100) + "%";
+  const readout = $("btnFigureZoomReset");
+  if(readout.textContent !== label) readout.textContent = label;
+}
+/* Pointer moves can arrive far faster than the display refreshes; painting once
+   per frame keeps the pan smooth. */
+let figureFrame = 0;
+function scheduleFigureApply(){
+  if(figureFrame) return;
+  figureFrame = requestAnimationFrame(() => { figureFrame = 0; figureApply(); });
 }
 function figureReset(){
   figureScale = 1;
@@ -8950,18 +8993,20 @@ figureStage.addEventListener("pointermove", event => {
     const distance = Math.hypot(a.x-b.x, a.y-b.y);
     if(figurePinchStart) figureScale = figureClamp(figurePinchScale * (distance / figurePinchStart), 1, 5);
     if(figureScale === 1){ figureX = 0; figureY = 0; }
-    figureApply();
+    scheduleFigureApply();
     return;
   }
   if(figureDrag && figureScale > 1){
     figureX = figureDrag.ox + (event.clientX - figureDrag.x);
     figureY = figureDrag.oy + (event.clientY - figureDrag.y);
-    figureApply();
+    scheduleFigureApply();
   }
 });
 function figurePointerEnd(event){
   figurePointers.delete(event.pointerId);
   if(figurePointers.size < 2) figurePinchStart = 0;
+  if(figureFrame){ cancelAnimationFrame(figureFrame); figureFrame = 0; }
+  figureApply();
   if(figurePointers.size === 0){
     if(figureScale === 1 && figureSwipeStart){
       const dx = event.clientX - figureSwipeStart.x;
@@ -9129,8 +9174,18 @@ $("scratchpadResize").addEventListener("pointerdown", event => {
   const panel = $("scratchpadPanel");
   const start = { x:event.clientX, y:event.clientY, width:panel.offsetWidth, height:panel.offsetHeight };
   handle.setPointerCapture(event.pointerId);
-  const move = current => sizeScratchpad(start.width + current.clientX - start.x, start.height + current.clientY - start.y);
+  let nextWidth = start.width, nextHeight = start.height, resizeFrame = 0;
+  const paint = () => {
+    resizeFrame = 0;
+    sizeScratchpad(nextWidth, nextHeight);
+  };
+  const move = current => {
+    nextWidth = start.width + current.clientX - start.x;
+    nextHeight = start.height + current.clientY - start.y;
+    if(!resizeFrame) resizeFrame = requestAnimationFrame(paint);
+  };
   const stop = () => {
+    if(resizeFrame){ cancelAnimationFrame(resizeFrame); resizeFrame = 0; sizeScratchpad(nextWidth, nextHeight); }
     handle.removeEventListener("pointermove", move);
     handle.removeEventListener("pointerup", stop);
     handle.removeEventListener("pointercancel", stop);
@@ -9161,17 +9216,27 @@ scratchpadHeader.addEventListener("pointerdown", event => {
   };
   try{ scratchpadHeader.setPointerCapture(event.pointerId); }catch(error){}
   panel.classList.add("dragging");
+  const width = panel.offsetWidth;
+  const height = panel.offsetHeight;
+  const visibleX = Math.min(96, width);
+  const visibleY = Math.min(56, height);
+  let left = start.left, top = start.top, dragFrame = 0;
+  const paint = () => {
+    dragFrame = 0;
+    /* Move with a transform so the panel never triggers layout mid-drag; the
+       final left/top are committed on release. */
+    panel.style.transform = `translate(${left - start.left}px, ${top - start.top}px)`;
+  };
   const move = current => {
-    const width = panel.offsetWidth;
-    const height = panel.offsetHeight;
-    const visibleX = Math.min(96, width);
-    const visibleY = Math.min(56, height);
-    const left = Math.max(-(width - visibleX), Math.min(start.left + current.clientX - start.x, innerWidth - visibleX));
-    const top = Math.max(8, Math.min(start.top + current.clientY - start.y, innerHeight - visibleY));
-    panel.style.left = left + "px";
-    panel.style.top = top + "px";
+    left = Math.max(-(width - visibleX), Math.min(start.left + current.clientX - start.x, innerWidth - visibleX));
+    top = Math.max(8, Math.min(start.top + current.clientY - start.y, innerHeight - visibleY));
+    if(!dragFrame) dragFrame = requestAnimationFrame(paint);
   };
   const stop = () => {
+    if(dragFrame){ cancelAnimationFrame(dragFrame); dragFrame = 0; }
+    panel.style.transform = "";
+    panel.style.left = left + "px";
+    panel.style.top = top + "px";
     panel.classList.remove("dragging");
     scratchpadHeader.removeEventListener("pointermove", move);
     scratchpadHeader.removeEventListener("pointerup", stop);
