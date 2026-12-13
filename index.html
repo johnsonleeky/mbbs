@@ -705,9 +705,9 @@ html[data-theme="cosmic"] .saved-highlight{
   --accent-grad:linear-gradient(135deg,#B12D63,#FF7FB6);
 }
 body{background:#FBEAF3;}
-/* The status bar floats over the page there, so the header keeps a little more
-   distance than the bar's own inset. */
-html.app-installed{--status-clear:6px;}
+/* The status bar floats over the page there and its own blur reaches a little
+   past the bar, so the header keeps clear of it. */
+html.app-installed{--status-clear:16px;}
 /* glow scene on a fixed composited layer: scrolling composites it, it is not
    repainted every frame (background-attachment:fixed on body was) */
 body::before{
@@ -2244,7 +2244,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .quiz-toolbar-actions #btnQuestionMap,
   #screen-quiz .quiz-toolbar-actions #btnScratchpad{display:none;}
   #screen-quiz .quiz-actions{
-    left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:55;
+    left:12px;right:12px;bottom:calc(5px + env(safe-area-inset-bottom,0px));z-index:55;
     display:flex;align-items:center;flex-wrap:nowrap;gap:6px;
     margin:0;padding:7px;border:1px solid var(--line);border-radius:18px;
     background:var(--card);
@@ -2292,7 +2292,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .dock-progress{display:none;}
 
   /* Drop the whole dock while typing so nothing sits on the software keyboard. */
-  #screen-quiz .quiz-actions{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--kb-offset,0px));}
+  #screen-quiz .quiz-actions{bottom:calc(5px + env(safe-area-inset-bottom,0px) + var(--kb-offset,0px));}
   body.keyboard-open #screen-quiz .quiz-actions{display:none;}
 
   /* Compact chrome: the masthead row melts away but its frost stays, so question
