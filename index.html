@@ -2244,9 +2244,11 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .quiz-toolbar-actions #btnQuestionMap,
   #screen-quiz .quiz-toolbar-actions #btnScratchpad{display:none;}
   #screen-quiz .quiz-actions{
-    left:12px;right:12px;bottom:calc(5px + env(safe-area-inset-bottom,0px));z-index:55;
+    left:12px;right:12px;z-index:55;
+    /* Sits into the home-indicator area but keeps a gap above the indicator. */
+    bottom:max(calc(env(safe-area-inset-bottom,0px) - 13px),8px);
     display:flex;align-items:center;flex-wrap:nowrap;gap:6px;
-    margin:0;padding:7px;border:1px solid var(--line);border-radius:18px;
+    margin:0;padding:5px;border:1px solid var(--line);border-radius:22px;
     background:var(--card);
     box-shadow:0 18px 40px -24px rgba(0,0,0,.55),0 4px 14px -10px rgba(0,0,0,.28);
   }
@@ -2292,7 +2294,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .dock-progress{display:none;}
 
   /* Drop the whole dock while typing so nothing sits on the software keyboard. */
-  #screen-quiz .quiz-actions{bottom:calc(5px + env(safe-area-inset-bottom,0px) + var(--kb-offset,0px));}
+  #screen-quiz .quiz-actions{bottom:max(calc(env(safe-area-inset-bottom,0px) - 13px + var(--kb-offset,0px)),8px);}
   body.keyboard-open #screen-quiz .quiz-actions{display:none;}
 
   /* Compact chrome: the masthead row melts away but its frost stays, so question
