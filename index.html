@@ -69,22 +69,20 @@ document.addEventListener("keydown", function(event){
     padding:calc(16px + var(--status-inset) + var(--status-clear,0px)) 0 16px; margin:0;
     background:transparent; transition:transform .18s ease, opacity .18s ease;
   }
-  /* Scroll scrim. It starts below the status bar, so the page's own design still
-     shows under the clock, and it eases in and out instead of starting and
-     stopping on a hard line. */
+  /* On a normal browser tab the header needs a backing of its own. In the
+     installed app the bar stays fully transparent: the page runs under the
+     status bar and iOS does the fading there. */
   .masthead::before{
-    content:""; position:absolute; left:0; right:0; top:calc(var(--status-inset) - 12px); bottom:0;
+    content:""; position:absolute; left:0; right:0; top:0; bottom:0;
     z-index:-1; pointer-events:none;
     opacity:0; transition:opacity .2s ease;
     background:linear-gradient(180deg,
-      rgba(var(--theme-mast-fade, 255, 223, 236),0) 0%,
-      rgba(var(--theme-mast-fade, 255, 223, 236),.96) 14%,
-      rgba(var(--theme-mast-fade, 255, 223, 236),.99) 50%,
-      rgba(var(--theme-mast-fade, 255, 223, 236),.55) 82%,
+      rgba(var(--theme-mast-fade, 255, 223, 236),.99) 0%,
+      rgba(var(--theme-mast-fade, 255, 223, 236),.95) 55%,
       rgba(var(--theme-mast-fade, 255, 223, 236),0) 100%);
   }
   .masthead.scrolled::before{opacity:1;}
-  .masthead.scrolled{background:transparent;}
+  html.app-installed .masthead::before{display:none;}
   .masthead-inner{
     position:relative; pointer-events:auto;
     max-width:1060px; margin:0 auto; padding:0 20px;
@@ -3104,7 +3102,7 @@ button,.opt{touch-action:manipulation;}
       <h4>13 Dec 2026</h4>
       <ul>
         <li>On iPhone Home Screen the page now runs under the status bar, so the top of the app shows through the bar instead of a painted strip, and scrolling content is frosted as it passes under it.</li>
-        <li>The sign-in screen keeps its full background on desktop, and question text melts under the header instead of being cut off.</li>
+        <li>The sign-in screen keeps its full background on desktop, where the top bar still fades content under it.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
