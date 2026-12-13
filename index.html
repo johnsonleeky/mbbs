@@ -17,6 +17,17 @@ try{
     if(meta) meta.setAttribute("content", themeMeta[t]);
   }
 }catch(e){}
+/* Move focus without painting a focus ring, for focus moves the user did not
+   ask for. The next real key press restores normal keyboard focus styling. */
+function quietFocus(el){
+  if(!el) return;
+  el.classList.add("focus-soft");
+  try{ el.focus({ preventScroll: true }); }catch(error){ el.focus(); }
+}
+document.addEventListener("keydown", function(event){
+  if(event.metaKey || event.ctrlKey || event.altKey) return;
+  document.querySelectorAll(".focus-soft").forEach(function(node){ node.classList.remove("focus-soft"); });
+}, true);
 </script>
 <style>
 
@@ -62,6 +73,9 @@ try{
   }
   .menu-toggle:hover{filter:brightness(1.05); transform:translateY(-1px);}
   .menu-toggle:focus-visible{outline:3px solid rgba(177,45,99,.3); outline-offset:3px;}
+  /* Programmatic focus (e.g. moving out of the sign-in screen) must not paint a
+     focus ring; the first real key press removes this and restores it. */
+  .focus-soft:focus-visible{outline:none !important;}
   .menu-bars{display:flex; flex-direction:column; gap:4px;}
   .menu-bars i{display:block; width:18px; height:2.2px; border-radius:2px; background:#fff;
     transition:transform .16s ease, opacity .16s ease;}
@@ -8087,7 +8101,7 @@ $("passwordForm").addEventListener("submit", async event => {
     $("passwordGate").classList.add("hidden");
     $("appShell").classList.remove("hidden");
     $("appShell").inert = false;
-    $("btnMenuToggle").focus();
+    quietFocus($("btnMenuToggle"));
   }catch(error){
     console.error("HKU MBBS Question Bank password verification failed", error);
     $("passwordError").textContent = error.message + " Open this HTML in a current Chrome, Edge, Firefox or Safari browser.";
@@ -9636,7 +9650,7 @@ $("passwordInput").focus();
     shell.classList.remove("hidden");
     shell.inert = false;
     unlocked = true;
-    document.getElementById("btnMenuToggle")?.focus();
+    quietFocus(document.getElementById("btnMenuToggle"));
   }
 
   form.addEventListener("submit", async event => {
