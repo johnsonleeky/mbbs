@@ -43,11 +43,12 @@ try{
     color:var(--ink); min-height:100vh; line-height:1.55;
   }
   .wrap{max-width:1060px; margin:0 auto; padding:0 20px 80px;}
-  /* The status bar sits over the page and its own band covers the top of the
-     content, so keep the header fully below it — even when env() reports 0. */
-  html.is-standalone{ --status-inset:max(env(safe-area-inset-top, 0px), 60px); }
+  /* The status bar band sits over the page and its gradient fades out below the
+     bar itself, so the header needs more than the bare inset: reserve the bar
+     plus a clear margin, even when env() reports 0. */
+  html.is-standalone{ --status-inset:max(env(safe-area-inset-top, 0px), 88px); }
   @media (display-mode: standalone){
-    html{ --status-inset:max(env(safe-area-inset-top, 0px), 60px); }
+    html{ --status-inset:max(env(safe-area-inset-top, 0px), 88px); }
   }
   /* ================= banner-free masthead ================= */
   .masthead{
