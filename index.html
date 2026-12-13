@@ -705,9 +705,9 @@ html[data-theme="cosmic"] .saved-highlight{
   --accent-grad:linear-gradient(135deg,#B12D63,#FF7FB6);
 }
 body{background:#FBEAF3;}
-/* The status bar floats over the page there and its own blur reaches a little
-   past the bar, so the header keeps clear of it. */
-html.app-installed{--status-clear:16px;}
+/* The status bar floats over the page there and its own blur reaches well past
+   the bar, so the header keeps a clear band under it. */
+html.app-installed{--status-clear:40px;}
 /* glow scene on a fixed composited layer: scrolling composites it, it is not
    repainted every frame (background-attachment:fixed on body was) */
 body::before{
@@ -3110,8 +3110,8 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>13 Dec 2026</h4>
       <ul>
-        <li>On iPhone Home Screen the page now runs under the status bar, so the top of the app shows through the bar instead of a painted strip, and scrolling content is frosted as it passes under it.</li>
-        <li>The header controls are frosted glass that floats over the page; the HKU MBBS wordmark sits on the page and scrolls away with it.</li>
+        <li>iPhone Home Screen: the page runs full-screen under the status bar, with glass header controls.</li>
+        <li>Question dock sits lower on the phone.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
@@ -6800,7 +6800,7 @@ window.addEventListener("orientationchange", scheduleStatusBar);
   document.body.appendChild(probe);
   const inset = probe.getBoundingClientRect().height;
   probe.remove();
-  if(!inset) document.documentElement.style.setProperty("--status-inset", "47px");
+  if(!inset) document.documentElement.style.setProperty("--status-inset", "59px");
 })();
 syncStatusBar();
 function renderThemeOptions(){
