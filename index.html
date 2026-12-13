@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HKU MBBS Question Bank</title>
-<meta name="theme-color" content="#FEF3F8">
+<meta name="theme-color" content="#FFE2EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 try{
   var t = localStorage.getItem("hku_mbbs_theme_v1");
@@ -18,19 +17,15 @@ try{
     if(meta) meta.setAttribute("content", themeMeta[t]);
   }
 }catch(e){}
-try{
-  /* Home Screen web app: iOS draws its status bar over the page, so reserve a
-     real clearance for the header even when env() reports 0. */
-  if(window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)){
-    document.documentElement.classList.add("is-standalone");
-  }
-}catch(e){}
 </script>
 <style>
 
   :root{
     --bg:#FFF6FA; --card:#ffffff; --ink:#38212B; --muted:#71545F; --line:#F3D9E4;
     --status-inset:env(safe-area-inset-top, 0px);
+    /* Flat colour at the very top of the page; the status bar is painted with
+       exactly this, so the two meet with no seam and no gap. */
+    --page-top:#FFE2EF;
     --pink:#FFB7D5; --pink-hover:#FFA3CA; --accent:#B12D63; --accent-2:#92204E; --accent-soft:#FFE4EF;
     --navy:#46142A; --good:#16a34a; --good-soft:#dcfce7; --bad:#dc2626; --bad-soft:#fee2e2;
     --warn:#d97706; --warn-soft:#fef3c7; --chip:#e0f2fe;
@@ -43,13 +38,6 @@ try{
     color:var(--ink); min-height:100vh; line-height:1.55;
   }
   .wrap{max-width:1060px; margin:0 auto; padding:0 20px 80px;}
-  /* The status bar band sits over the page and its gradient fades out below the
-     bar itself, so the header needs more than the bare inset: reserve the bar
-     plus a clear margin, even when env() reports 0. */
-  html.is-standalone{ --status-inset:max(env(safe-area-inset-top, 0px), 88px); }
-  @media (display-mode: standalone){
-    html{ --status-inset:max(env(safe-area-inset-top, 0px), 88px); }
-  }
   /* ================= banner-free masthead ================= */
   .masthead{
     position:sticky; top:0; z-index:40; pointer-events:none;
@@ -688,6 +676,16 @@ body::before{
     radial-gradient(72vw 80vh at 100% 100%, #FFD0E4 0%, rgba(255,208,228,0) 60%),
     linear-gradient(180deg, #FEF3F8 0%, #FBEAF3 45%, #FEF3F8 100%);
 }
+/* The iPhone status bar sits above the page and is painted with --page-top.
+   Flatten the first slice of the scene to that same colour and let it melt into
+   the glow below, so the bar and the page read as one surface. */
+body::after{
+  content:""; position:fixed; top:0; left:0; right:0; height:180px;
+  z-index:-1; pointer-events:none;
+  background:var(--page-top, #FFE2EF);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
+  mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
+}
 header.top{
   background:rgba(255,248,251,.9);
   border-bottom:1px solid rgba(177,45,99,.12);
@@ -827,6 +825,12 @@ header.top{
     radial-gradient(70vw 80vh at 2% 100%, #F6D9F0 0%, rgba(246,217,240,0) 60%),
     radial-gradient(72vw 80vh at 100% 100%, #FFD0E4 0%, rgba(255,208,228,0) 60%),
     linear-gradient(180deg, #FEF3F8 0%, #FBEAF3 45%, #FEF3F8 100%); background-color:#FBEAF3;}
+.password-gate::before{
+  content:""; position:fixed; top:0; left:0; right:0; height:180px; z-index:1; pointer-events:none;
+  background:var(--page-top,#FFE2EF);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
+  mask-image:linear-gradient(180deg,#000 0 64px, transparent 180px);
+}
 .password-card{
   background:rgba(255,255,255,.62); border:1px solid var(--glass-brd); border-radius:24px;
   box-shadow:var(--glass-shadow); backdrop-filter:var(--glass-filter); -webkit-backdrop-filter:var(--glass-filter);
@@ -1238,7 +1242,7 @@ header.top{
 
 /* ---- shared tokens for every alternate theme ---- */
 html[data-theme="teal"]{
-  --bg:#F4F5EE; --card:#FFFDF8; --ink:#19332B; --muted:#5D736C; --line:#CBDFD8;
+  --bg:#F4F5EE; --card:#FFFDF8; --ink:#19332B; --muted:#5D736C; --line:#CBDFD8; --page-top:#EEF3EA;
   --pink:#7FC0AA; --pink-hover:#6BB49D; --accent:#034638; --accent-2:#0A5D49; --accent-soft:#E4F0EB;
   --navy:#062F26; --good:#2F7A58; --good-soft:#E7F4EE; --bad:#B24A3A; --bad-soft:#FBEAE7;
   --warn:#A86A1F; --warn-soft:#FCF3E2; --chip:#EAF4EF;
@@ -1260,7 +1264,7 @@ html[data-theme="teal"]{
   --theme-progress-1:#034638; --theme-progress-2:#7FC0AA;
 }
 html[data-theme="forest"]{
-  --bg:#F5F0E4; --card:#FFFCF4; --ink:#26362B; --muted:#6C7565; --line:#DCD5C2;
+  --bg:#F5F0E4; --card:#FFFCF4; --ink:#26362B; --muted:#6C7565; --line:#DCD5C2; --page-top:#F2EADA;
   --pink:#8FAE91; --pink-hover:#789A7A; --accent:#2D4A36; --accent-2:#3B5A3F; --accent-soft:#E9EDDD;
   --navy:#1E2A1A; --good:#3E7A4E; --good-soft:#E8F2E9; --bad:#A94C3C; --bad-soft:#F8E7E3;
   --warn:#A66A2E; --warn-soft:#FBF0DF; --chip:#EEF1E4;
@@ -1282,7 +1286,7 @@ html[data-theme="forest"]{
   --theme-progress-1:#2D4A36; --theme-progress-2:#8FAE91;
 }
 html[data-theme="ocean"]{
-  --bg:#F3F5F2; --card:#FFFEFA; --ink:#1E3540; --muted:#63757A; --line:#D3E0DC;
+  --bg:#F3F5F2; --card:#FFFEFA; --ink:#1E3540; --muted:#63757A; --line:#D3E0DC; --page-top:#EDF3F2;
   --pink:#7FB1B8; --pink-hover:#6AA2AA; --accent:#1E4E6B; --accent-2:#2F7280; --accent-soft:#E2EFF1;
   --navy:#16323D; --good:#3F7F6C; --good-soft:#E5F2EE; --bad:#B24A3A; --bad-soft:#FBEAE7;
   --warn:#B67A37; --warn-soft:#FBF0DF; --chip:#EAF3F1;
@@ -1304,7 +1308,7 @@ html[data-theme="ocean"]{
   --theme-progress-1:#1E4E6B; --theme-progress-2:#7FB1B8;
 }
 html[data-theme="vintage"]{
-  --bg:#F4EEE6; --card:#FFFBF5; --ink:#2C2A27; --muted:#726A5F; --line:#E0D6C8;
+  --bg:#F4EEE6; --card:#FFFBF5; --ink:#2C2A27; --muted:#726A5F; --line:#E0D6C8; --page-top:#F2E8DC;
   --pink:#C28A6A; --pink-hover:#B37858; --accent:#A9553B; --accent-2:#7E3A2A; --accent-soft:#F3E4DC;
   --navy:#1D2A44; --good:#4F7A58; --good-soft:#E8F2E9; --bad:#B24A3A; --bad-soft:#F8E7E3;
   --warn:#A86A1F; --warn-soft:#FCF3E2; --chip:#F3E9DE;
@@ -1326,7 +1330,7 @@ html[data-theme="vintage"]{
   --theme-progress-1:#A9553B; --theme-progress-2:#D89A72;
 }
 html[data-theme="cosmic"]{
-  --bg:#11151C; --card:#1B2230; --ink:#EAEEF5; --muted:#A2ACBC; --line:#303A4A;
+  --bg:#11151C; --card:#1B2230; --ink:#EAEEF5; --muted:#A2ACBC; --line:#303A4A; --page-top:#0A0E16;
   --pink:#9FB7D8; --pink-hover:#8DA9CE; --accent:#9FB7D8; --accent-2:#7FA8D8; --accent-soft:#253247;
   --navy:#F4F7FB; --good:#8FC7A8; --good-soft:#1C3A2C; --bad:#DE8776; --bad-soft:#332015;
   --warn:#D8A15A; --warn-soft:#332615; --chip:#253247;
@@ -3066,7 +3070,7 @@ button,.opt{touch-action:manipulation;}
     <div class="guide-body">
       <h4>13 Dec 2026</h4>
       <ul>
-        <li>On iPhone Home Screen, the status bar is clear instead of a white strip, and the top bar sits fully below it.</li>
+        <li>On iPhone Home Screen, the status bar is painted the page's own top colour, so it blends in instead of showing a white strip.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
@@ -6660,7 +6664,7 @@ $("reportForm").addEventListener("submit", async event => {
 
 const THEME_KEY = "hku_mbbs_theme_v1";
 const THEMES = [
-  { id: "rose", name: "Rose", tag: "current", meta: "#FEF3F8", colors: ["#B12D63", "#FFB7D5", "#FFE4EF", "#FFF6FA"] },
+  { id: "rose", name: "Rose", tag: "current", meta: "#FFE2EF", colors: ["#B12D63", "#FFB7D5", "#FFE4EF", "#FFF6FA"] },
   { id: "teal", name: "3308 C + Gold", tag: "balanced", meta: "#EEF3EA", colors: ["#034638", "#C49B4F", "#8DCAB7", "#F4F5EE"] },
   { id: "forest", name: "Forest & Parchment", tag: "warm", meta: "#F2EADA", colors: ["#2D4A36", "#C49B4F", "#E9EDDD", "#F5F0E4"] },
   { id: "ocean", name: "Ocean & Sand", tag: "cool", meta: "#EDF3F2", colors: ["#1E4E6B", "#E7D7B8", "#E2EFF1", "#F3F5F2"] },
@@ -6697,7 +6701,10 @@ function applyTheme(id, persist){
     try{ localStorage.setItem(THEME_KEY, theme.id); }catch(e){ storageError(e); }
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content", theme.meta);
+  if(meta){
+    const top = getComputedStyle(document.documentElement).getPropertyValue("--page-top").trim();
+    meta.setAttribute("content", top || theme.meta);
+  }
   updateThemeChoices();
 }
 function openThemes(){ closeHeaderMenu(false); updateThemeChoices(); $("themesModal").classList.remove("hidden"); $("btnCloseThemes").focus(); }
