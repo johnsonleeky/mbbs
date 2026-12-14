@@ -724,9 +724,9 @@ html[data-theme="cosmic"] .saved-highlight{
   --accent-grad:linear-gradient(135deg,#B12D63,#FF7FB6);
 }
 body{background:#FBEAF3;}
-/* The status bar floats over the page there and its own blur reaches well past
-   the bar, so the header keeps a clear band under it. */
-html.app-installed{--status-clear:16.5px;}
+/* The glass on each control is its own layer, so nothing else in the strip is
+   frosted; that lets the row sit right under the status bar. */
+html.app-installed{--status-clear:0px;}
 /* glow scene on a fixed composited layer: scrolling composites it, it is not
    repainted every frame (background-attachment:fixed on body was) */
 body::before{
