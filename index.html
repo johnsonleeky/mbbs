@@ -2275,10 +2275,10 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   #screen-quiz .quiz-toolbar-actions #btnQuestionMap,
   #screen-quiz .quiz-toolbar-actions #btnScratchpad{display:none;}
   #screen-quiz .quiz-actions{
-    left:12px;right:12px;z-index:55;
+    left:10px;right:10px;z-index:55;
     /* Sits into the home-indicator area but keeps a gap above the indicator. */
     bottom:max(calc(env(safe-area-inset-bottom,0px) - 13px),8px);
-    display:flex;align-items:center;flex-wrap:nowrap;gap:6px;
+    display:flex;align-items:center;flex-wrap:nowrap;gap:8px;
     margin:0;padding:5px;border:1px solid var(--line);border-radius:22px;
     background:var(--card);
     box-shadow:0 18px 40px -24px rgba(0,0,0,.55),0 4px 14px -10px rgba(0,0,0,.28);
@@ -2286,7 +2286,7 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   html[data-theme] #screen-quiz .quiz-actions{background:var(--card);border-color:var(--line);}
   #screen-quiz .quiz-nav-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
   #screen-quiz #btnBack,#screen-quiz #btnSkip{
-    position:relative;width:40px;height:44px;min-height:44px;padding:0;border:0;border-radius:14px;
+    position:relative;width:38px;height:44px;min-height:44px;padding:0;border:0;border-radius:14px;
     background:transparent;box-shadow:none;color:var(--muted);font-size:0 !important;display:block;line-height:1;
   }
   #screen-quiz #btnBack::before,#screen-quiz #btnSkip::before{
@@ -2310,15 +2310,15 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
     outline:2px solid var(--accent);outline-offset:2px;
   }
   #screen-quiz .dock-flag,#screen-quiz .dock-tool{
-    width:40px;height:44px;flex:0 0 auto;display:grid;place-items:center;
+    width:38px;height:44px;flex:0 0 auto;display:grid;place-items:center;
     border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--muted);padding:0;
   }
   #screen-quiz .dock-flag .flag-icon,#screen-quiz .dock-tool svg{width:17px;height:17px;}
   #screen-quiz .dock-flag .flag-icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   #screen-quiz .dock-flag[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);}
-  #screen-quiz .quiz-primary-actions{display:flex;flex:0 0 auto;width:auto;min-width:0;margin:0 0 0 auto;}
+  #screen-quiz .quiz-primary-actions{display:flex;flex:1 1 auto;width:auto;min-width:0;margin:0;}
   #screen-quiz .quiz-primary-actions .btn{
-    width:auto;min-width:104px;min-height:44px;padding:0 12px;border-radius:14px;
+    width:100%;min-width:0;min-height:44px;padding:0 12px;border-radius:14px;
     display:flex;align-items:center;justify-content:center;text-align:center;
     font-size:12px;line-height:1.1;white-space:nowrap;
   }
@@ -2904,11 +2904,11 @@ button,.opt{touch-action:manipulation;}
         <button class="btn ghost small" id="btnBack" type="button">← Back</button>
         <button class="btn ghost small" id="btnSkip" type="button">Next →</button>
       </div>
-      <button class="dock-flag" id="btnDockFlag" type="button" aria-pressed="false" aria-label="Flag question" title="Flag question">
-        <svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>
-      </button>
       <button class="dock-tool" id="btnDockMap" type="button" aria-label="Open question map" title="Question map">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
+      </button>
+      <button class="dock-flag" id="btnDockFlag" type="button" aria-pressed="false" aria-label="Flag question" title="Flag question">
+        <svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>
       </button>
       <button class="dock-tool" id="btnDockNotes" type="button" aria-label="Open notes" title="Notes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>
@@ -3149,6 +3149,7 @@ button,.opt{touch-action:manipulation;}
         <li>Question dock sits lower on the phone.</li>
         <li>Scrolling, panel drags and figure panning do less work per frame, so they run smoother.</li>
         <li>Panels open clear of the status bar, and the question dock steps aside while one is open.</li>
+        <li>Dock order is Map, Flag, Notes with even spacing, and swiping between questions works over the answer choices.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
@@ -8324,23 +8325,39 @@ $("writtenResponse").addEventListener("input", () => {
 $("btnBack").addEventListener("click", () => moveTo(idx - 1));
 $("btnSkip").addEventListener("click", next);
 let questionSwipe = null;
+/* A swipe that starts on an answer choice must not also select it: the click
+   that follows the touchend is swallowed once. */
+let clickSwallowTimer = 0;
+function swallowNextClick(){
+  const stop = event => {
+    event.preventDefault();
+    event.stopPropagation();
+    document.removeEventListener("click", stop, true);
+  };
+  document.addEventListener("click", stop, true);
+  clearTimeout(clickSwallowTimer);
+  clickSwallowTimer = setTimeout(() => document.removeEventListener("click", stop, true), 150);
+}
 document.addEventListener("touchstart", event => {
   questionSwipe = null;
   if(!narrowScreen.matches || event.touches.length !== 1) return;
   if($("screen-quiz").classList.contains("hidden")) return;
   if(!$("figureLightbox").classList.contains("hidden") || !$("questionMapPanel").classList.contains("hidden") || !$("flagPanel").classList.contains("hidden") || !$("scratchpadPanel").classList.contains("hidden")) return;
   const target = event.target;
-  if(target.closest("textarea,input,select,button,a,summary,.expl-fig,.saq-reveal,.saq-scenario-toggle,.quiz-toolbar-actions,.question-map-panel,.scratchpad-panel,.flag-panel,.modal-back")) return;
+  const fromOption = !!target.closest("#qOpts");
+  if(!fromOption && target.closest("textarea,input,select,button,a,summary,.expl-fig,.saq-reveal,.saq-scenario-toggle,.quiz-toolbar-actions,.question-map-panel,.scratchpad-panel,.flag-panel,.modal-back")) return;
   const touch = event.touches[0];
-  questionSwipe = {x:touch.clientX, y:touch.clientY};
+  questionSwipe = {x:touch.clientX, y:touch.clientY, fromOption};
 }, {passive:true});
 document.addEventListener("touchend", event => {
   if(!questionSwipe) return;
   const touch = event.changedTouches[0];
   const dx = touch.clientX - questionSwipe.x;
   const dy = touch.clientY - questionSwipe.y;
+  const fromOption = questionSwipe.fromOption;
   questionSwipe = null;
   if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  if(fromOption) swallowNextClick();
   if(dx < 0) moveTo(idx + 1);
   else moveTo(idx - 1);
 }, {passive:true});
