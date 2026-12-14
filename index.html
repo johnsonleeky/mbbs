@@ -419,6 +419,19 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .modal h3{font-size:17px; margin-bottom:6px;}
   .modal p{color:var(--muted); font-size:13.5px; margin-bottom:16px;}
   .modal .btn-row{justify-content:flex-end;}
+  /* Resume prompt: an X in the corner and two even buttons. */
+  .resume-modal{position:relative; max-width:360px; padding:22px 22px 20px;}
+  .resume-modal h3{padding-right:30px;}
+  .resume-modal p{margin-bottom:0;}
+  .modal-x{
+    position:absolute; top:9px; right:9px; width:30px; height:30px; padding:0;
+    display:grid; place-items:center; border:0; border-radius:50%;
+    background:transparent; color:var(--muted); font:inherit; font-size:19px; line-height:1; cursor:pointer;
+  }
+  .modal-x:hover{background:var(--accent-soft); color:var(--accent);}
+  .modal-x:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .resume-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px;}
+  .resume-actions .btn{width:100%; min-height:42px; justify-content:center; padding:9px 12px;}
   .report-label{display:block; margin:14px 0 6px; font-size:12.5px; font-weight:700;}
   .report-input{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink); font:inherit; font-size:14px;}
   .report-input:focus{outline:2px solid var(--accent); outline-offset:2px;}
@@ -3035,13 +3048,13 @@ button,.opt{touch-action:manipulation;}
 
 <!-- resume modal -->
 <div class="modal-back hidden" id="resumeModal">
-  <div class="modal">
+  <div class="modal resume-modal" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+    <button class="modal-x" id="btnResumeCancel" type="button" aria-label="Close">×</button>
     <h3 id="resumeTitle">Resume?</h3>
     <p id="resumeText"></p>
-    <div class="btn-row">
-      <button class="btn ghost" id="btnResumeCancel">Cancel</button>
-      <button class="btn ghost" id="btnResumeFresh">Start over</button>
-      <button class="btn" id="btnResumeGo">▶ &nbsp;Resume</button>
+    <div class="resume-actions">
+      <button class="btn ghost" id="btnResumeFresh" type="button">Restart</button>
+      <button class="btn" id="btnResumeGo" type="button">Resume</button>
     </div>
   </div>
 </div>
@@ -5189,7 +5202,7 @@ function startPart(key){
   const sess = loadSession(key);
   if(sess){
     $("resumeTitle").textContent = `Resume ${part.title.split(" – ").pop()}?`;
-    $("resumeText").innerHTML = `You paused mid-way on <b>Q${Math.min(sess.i+1, sess.q.length)} of ${sess.q.length}</b> (${fmtDate(sess.u).slice(0,10)}). Resume where you left off, or start a fresh run?`;
+    $("resumeText").innerHTML = `You paused mid-way on <b>Q${Math.min(sess.i+1, sess.q.length)} of ${sess.q.length}</b> <span style="white-space:nowrap">(${fmtDate(sess.u).slice(0,10)})</span>. Resume where you left off, or restart it?`;
     $("resumeModal").classList.remove("hidden");
     $("btnResumeGo").onclick = () => { $("resumeModal").classList.add("hidden"); beginSession(key, sess, sess.i); };
     $("btnResumeFresh").onclick = () => {
