@@ -414,8 +414,8 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .log-row .score.good{color:var(--good);} .log-row .score.mid{color:var(--warn);} .log-row .score.low{color:var(--bad);}
 
   /* ---------- modal ---------- */
-  .modal-back{position:fixed; inset:0; background:rgba(15,23,42,.5); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:50; padding:calc(20px + var(--status-inset)) 20px 20px;}
-  .modal{background:#fff; border-radius:16px; box-shadow:0 24px 60px -12px rgba(15,23,42,.45); max-width:440px; width:100%; padding:24px; max-height:calc(100dvh - 40px - var(--status-inset)); overflow:auto;}
+  .modal-back{position:fixed; inset:0; background:rgba(15,23,42,.5); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; z-index:50; padding:calc(28px + var(--status-inset)) 20px calc(20px + env(safe-area-inset-bottom,0px));}
+  .modal{background:#fff; border-radius:16px; box-shadow:0 24px 60px -12px rgba(15,23,42,.45); max-width:440px; width:100%; padding:24px; max-height:calc(100dvh - 48px - var(--status-inset) - env(safe-area-inset-bottom,0px)); overflow:auto;}
   .modal h3{font-size:17px; margin-bottom:6px;}
   .modal p{color:var(--muted); font-size:13.5px; margin-bottom:16px;}
   .modal .btn-row{justify-content:flex-end;}
@@ -569,8 +569,8 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   @media (max-width:680px){.search-hotkey{display:none;}}
   .hub-topic-row.search-hit{background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent);}
   @media (max-width:680px){
-    .search-backdrop{padding:calc(8px + var(--status-inset)) 8px 8px; align-items:stretch;}
-    .search-palette{height:calc(100dvh - 16px - var(--status-inset)); border-radius:18px;}
+    .search-backdrop{padding:calc(16px + var(--status-inset)) 8px calc(8px + env(safe-area-inset-bottom,0px)); align-items:stretch;}
+    .search-palette{height:calc(100dvh - 24px - var(--status-inset) - env(safe-area-inset-bottom,0px)); border-radius:18px;}
     .search-head{padding:13px;}
     .search-head input{font-size:15px;}
     .search-body{grid-template-columns:minmax(0,1fr);}
@@ -909,7 +909,7 @@ header.top{
 .modal{background:rgba(255,255,255,.97); backdrop-filter:none; -webkit-backdrop-filter:none;}
 
 /* --- User Guide dialog (header button beside "Sign Out") --- */
-.guide-modal{max-width:620px; padding:0; max-height:calc(100dvh - 40px - var(--status-inset)); display:flex; flex-direction:column; background:#fff;}
+.guide-modal{max-width:620px; padding:0; max-height:calc(100dvh - 48px - var(--status-inset) - env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; background:#fff;}
 .guide-head{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:20px 24px 14px; border-bottom:1px solid var(--line);}
 .guide-head h3{font-size:18px; margin:0; color:var(--navy);}
 .guide-body{overflow-y:auto; overscroll-behavior:contain; padding:16px 24px 24px;}
@@ -933,7 +933,7 @@ header.top{
 }
 .about-modal .guide-body p + p{margin-top:12px;}
 @media (max-width:560px){
-  .guide-modal{max-height:calc(100dvh - 40px - var(--status-inset));}
+  .guide-modal{max-height:calc(100dvh - 48px - var(--status-inset) - env(safe-area-inset-bottom,0px));}
   .guide-head{padding:16px 18px 12px;}
   .guide-body{padding:14px 18px 20px;}
 }
@@ -1242,7 +1242,7 @@ header.top{
 @media (max-width:480px){.theme-options{grid-template-columns:repeat(2,1fr);}}
 
 /* ---------- exam schedule modal ---------- */
-.exam-modal{max-width:920px;padding:0;max-height:calc(100dvh - 40px - var(--status-inset));display:flex;flex-direction:column;overflow:hidden;border-radius:22px;}
+.exam-modal{max-width:920px;padding:0;max-height:calc(100dvh - 40px - var(--status-inset) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:hidden;border-radius:22px;}
 .exam-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 26px 18px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent-soft) 62%,var(--card)),var(--card) 72%);}
 .exam-head-copy{min-width:0;}
 .exam-title{font-family:Georgia,"Times New Roman",serif;font-size:32px;line-height:1.06;letter-spacing:-.02em;color:var(--navy);margin:0 0 7px;}
@@ -1278,7 +1278,7 @@ header.top{
 .exam-note{display:flex;gap:9px;margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent-soft) 34%,var(--card));border:1px solid var(--line);color:var(--muted);font-size:10.5px;line-height:1.5;}
 .exam-note b{color:var(--accent);flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding-top:1px;}
 @media (max-width:600px){
-  .exam-modal{max-height:calc(100dvh - 40px - var(--status-inset));border-radius:16px;}
+  .exam-modal{max-height:calc(100dvh - 48px - var(--status-inset) - env(safe-area-inset-bottom,0px));border-radius:16px;}
   .exam-head{padding:19px 16px 15px;gap:10px;}
   .exam-title{font-size:27px;}
   .exam-body{padding:16px 14px 20px;}
@@ -1717,8 +1717,9 @@ html[data-theme] .section-filter-chips button[aria-pressed="true"]{background:va
 @media (max-width:700px){
   .question-map-panel,
   .flag-panel{
-    top:calc(var(--status-inset) + 10px); right:10px; bottom:10px; height:auto;
-    width:min(440px,calc(100vw - 20px));
+    top:calc(var(--status-inset) + 16px); right:10px;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px)); height:auto;
+    width:min(440px,calc(100% - 20px)); left:auto;
     padding:18px; border:1px solid var(--line); border-left:1px solid var(--line);
     border-radius:18px; box-shadow:0 26px 60px -26px rgba(15,23,42,.5);
   }
@@ -2202,9 +2203,9 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
 #scratchpadText{font-size:calc(14px * var(--reading-scale));line-height:var(--reading-leading);}
 @media (max-width:560px){html{--reading-stem-size:18px;}}
 
-.reading-back{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:calc(20px + var(--status-inset)) 20px 20px;background:color-mix(in srgb,var(--ink) 42%,transparent);}
+.reading-back{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:calc(28px + var(--status-inset)) 20px calc(20px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--ink) 42%,transparent);}
 .reading-back.hidden{display:none;}
-.reading-modal{width:min(440px,100%);max-height:calc(100dvh - 40px - var(--status-inset));overflow:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px -12px color-mix(in srgb,var(--ink) 30%,transparent);}
+.reading-modal{width:min(440px,100%);max-height:calc(100dvh - 48px - var(--status-inset) - env(safe-area-inset-bottom,0px));overflow:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px -12px color-mix(in srgb,var(--ink) 30%,transparent);}
 .reading-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .reading-head h3{font-size:18px;line-height:1.1;margin:0;letter-spacing:-.02em;}
 .reading-close{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:4px;cursor:pointer;border-radius:6px;}
@@ -2326,6 +2327,8 @@ html[data-reading-spacing="airy"]{--reading-leading:1.85;}
   /* Drop the whole dock while typing so nothing sits on the software keyboard. */
   #screen-quiz .quiz-actions{bottom:max(calc(env(safe-area-inset-bottom,0px) - 13px + var(--kb-offset,0px)),8px);}
   body.keyboard-open #screen-quiz .quiz-actions{display:none;}
+  /* Any panel or sheet on top owns the screen: the dock steps aside. */
+  body.overlay-open #screen-quiz .quiz-actions{display:none;}
 
   /* Compact chrome: the masthead row melts away but its frost stays, so question
      text dissolves under the top edge instead of being cut off in one step. */
@@ -3145,6 +3148,7 @@ button,.opt{touch-action:manipulation;}
         <li>iPhone Home Screen: the page runs full-screen under the status bar, with glass header controls.</li>
         <li>Question dock sits lower on the phone.</li>
         <li>Scrolling, panel drags and figure panning do less work per frame, so they run smoother.</li>
+        <li>Panels open clear of the status bar, and the question dock steps aside while one is open.</li>
       </ul>
 
       <h4>5 Dec 2026</h4>
@@ -6837,9 +6841,27 @@ function syncStatusBar(){
      same colour so platforms that still read it stay in step. */
   if(document.body) document.body.style.backgroundColor = colour;
 }
+/* Which overlays count as "a panel is open": the question dock gets out of their
+   way on the phone, and the status bar colour follows them. */
+const OVERLAY_IDS = ["searchBackdrop","guideModal","changeLogModal","examScheduleModal","aboutModal",
+  "themesModal","reportModal","resumeModal","incompleteModal","readingModal","questionMapPanel",
+  "flagPanel","questionMapBackdrop","flagBackdrop","figureLightbox","scratchpadPanel"];
+let overlayEls = null;
+function syncOverlayState(){
+  if(!overlayEls) overlayEls = OVERLAY_IDS.map(id => document.getElementById(id)).filter(Boolean);
+  let open = false;
+  for(const el of overlayEls){
+    if(!el.classList.contains("hidden")){ open = true; break; }
+  }
+  if(document.body.classList.contains("overlay-open") !== open) document.body.classList.toggle("overlay-open", open);
+}
 let statusBarFrame = 0, statusBarSettle = 0;
 function scheduleStatusBar(){
-  if(!statusBarFrame) statusBarFrame = requestAnimationFrame(() => { statusBarFrame = 0; syncStatusBar(); });
+  if(!statusBarFrame) statusBarFrame = requestAnimationFrame(() => {
+    statusBarFrame = 0;
+    syncStatusBar();
+    syncOverlayState();
+  });
   /* Sheets animate in over a couple of hundred ms. Sampling only on the first
      frame catches them half-open, so look again once they have settled. */
   clearTimeout(statusBarSettle);
@@ -6863,6 +6885,7 @@ window.addEventListener("orientationchange", scheduleStatusBar);
   if(!inset) document.documentElement.style.setProperty("--status-inset", "59px");
 })();
 syncStatusBar();
+syncOverlayState();
 function renderThemeOptions(){
   const wrap = $("themeOptions");
   if(!wrap) return;
