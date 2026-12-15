@@ -438,6 +438,14 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   textarea.report-input{min-height:96px; resize:vertical;}
   .report-actions{flex-wrap:nowrap;}
   .report-actions .btn{flex:0 0 auto;}
+.report-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;}
+.report-tag{appearance:none;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;line-height:1.2;transition:background .12s ease,border-color .12s ease,color .12s ease;}
+.report-tag:hover{background:var(--accent-soft);color:var(--accent);}
+.report-tag[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 16px -12px rgba(177,45,99,.8);}
+.report-tag:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.report-tag + .report-tag{margin-top:0;}
+.report-prior{margin:0 0 8px;padding:7px 10px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:700;line-height:1.4;}
+.report-prior.hidden{display:none;}
   .modal .report-status{flex:1 1 auto; min-width:0; margin:0; padding:0 6px; color:var(--muted); font-size:11px; line-height:1.35; text-align:center; text-wrap:balance;}
   .modal .report-status.error{color:var(--bad);}
   .modal .report-status.success{color:var(--good);}
@@ -3154,6 +3162,7 @@ button,.opt{touch-action:manipulation;}
       <ul>
         <li>Figures appear once, and slides and tables moved into explanations.</li>
         <li>SAQ figures sit under the question that uses them; missing images are marked.</li>
+        <li>Report Issue uses quick tags and remembers earlier reports.</li>
       </ul>
 
       <h4>13 Dec 2026</h4>
@@ -3261,22 +3270,25 @@ button,.opt{touch-action:manipulation;}
     <p class="muted" id="reportContext"></p>
 
     <form id="reportForm">
-      <label class="report-label" for="reportType">Issue</label>
-      <select class="report-input" id="reportType" required>
-        <option value="wrong-answer">Wrong answer</option>
-        <option value="typo">Typo or formatting</option>
-        <option value="explanation">Missing or incorrect explanation</option>
-        <option value="image">Broken or wrong image</option>
-        <option value="other">Other</option>
-      </select>
+      <p class="report-prior hidden" id="reportPrior" role="status"></p>
+      <span class="report-label" id="reportTypeLabel">What is wrong?</span>
+      <div class="report-tags" role="radiogroup" aria-labelledby="reportTypeLabel" id="reportTypeTags">
+        <button class="report-tag" type="button" role="radio" aria-checked="true" data-value="wrong-answer">Wrong answer</button>
+        <button class="report-tag" type="button" role="radio" aria-checked="false" data-value="typo">Typo or formatting</button>
+        <button class="report-tag" type="button" role="radio" aria-checked="false" data-value="explanation">Explanation</button>
+        <button class="report-tag" type="button" role="radio" aria-checked="false" data-value="image">Image</button>
+        <button class="report-tag" type="button" role="radio" aria-checked="false" data-value="other">Other</button>
+      </div>
+      <input type="hidden" id="reportType" value="wrong-answer">
 
-      <label class="report-label" for="reportField">Location</label>
-      <select class="report-input" id="reportField">
-        <option value="question">Question and/or answer</option>
-        <option value="explanation">Explanation</option>
-        <option value="aiSug">AI suggested answer</option>
-        <option value="other">Other</option>
-      </select>
+      <span class="report-label" id="reportFieldLabel">Where?</span>
+      <div class="report-tags" role="radiogroup" aria-labelledby="reportFieldLabel" id="reportFieldTags">
+        <button class="report-tag" type="button" role="radio" aria-checked="true" data-value="question">Question / answer</button>
+        <button class="report-tag" type="button" role="radio" aria-checked="false" data-value="explanation">Explanation</button>
+        <button class="report-tag" type="button" role="radio" aria-checked="false" data-value="aiSug">AI suggestion</button>
+        <button class="report-tag" type="button" role="radio" aria-checked="false" data-value="other">Other</button>
+      </div>
+      <input type="hidden" id="reportField" value="question">
 
       <label class="report-label" for="reportDetails">Details (optional)</label>
       <textarea class="report-input" id="reportDetails" rows="4" maxlength="1500" placeholder="What should be corrected?"></textarea>
@@ -6730,6 +6742,43 @@ $("changeLogModal").addEventListener("click", event => { if(event.target === $("
 document.addEventListener("keydown", event => { if(event.key === "Escape" && !$("changeLogModal").classList.contains("hidden")) closeChangeLog(); });
 
 let reportContext = null;
+const REPORTED_KEY = "hku_mbbs_reported_v1";
+function readReported(){
+  try{
+    const map = JSON.parse(localStorage.getItem(REPORTED_KEY) || "{}");
+    return map && typeof map === "object" ? map : {};
+  }catch(error){ return {}; }
+}
+function reportKeyFor(ctx){ return `${ctx.partKey}#${ctx.questionNumber}`; }
+function markReported(ctx){
+  try{
+    const map = readReported();
+    map[reportKeyFor(ctx)] = Date.now();
+    localStorage.setItem(REPORTED_KEY, JSON.stringify(map));
+  }catch(error){}
+}
+function setReportTag(groupId, inputId, value){
+  const group = $(groupId);
+  group.querySelectorAll(".report-tag").forEach(button => button.setAttribute("aria-checked", String(button.dataset.value === value)));
+  $(inputId).value = value;
+}
+function wireReportTags(groupId, inputId){
+  const group = $(groupId);
+  const buttons = Array.from(group.querySelectorAll(".report-tag"));
+  buttons.forEach(button => {
+    button.addEventListener("click", () => setReportTag(groupId, inputId, button.dataset.value));
+    button.addEventListener("keydown", event => {
+      if(!["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
+      const next = buttons[(buttons.indexOf(button) + step + buttons.length) % buttons.length];
+      next.focus();
+      next.click();
+    });
+  });
+}
+wireReportTags("reportTypeTags", "reportType");
+wireReportTags("reportFieldTags", "reportField");
 function openReportIssue(){
   if(!part || !queue.length) return;
   const q = QS()[queue[idx]];
@@ -6742,6 +6791,17 @@ function openReportIssue(){
   };
   $("reportContext").textContent = `Question ${idx + 1} of ${queue.length} · ${part.title}`;
   $("reportForm").reset();
+  setReportTag("reportTypeTags", "reportType", "wrong-answer");
+  setReportTag("reportFieldTags", "reportField", "question");
+  const prior = readReported()[reportKeyFor(reportContext)];
+  const priorEl = $("reportPrior");
+  if(prior){
+    priorEl.textContent = `You already reported this question on ${new Date(prior).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}. Sending again is fine.`;
+    priorEl.classList.remove("hidden");
+  }else{
+    priorEl.textContent = "";
+    priorEl.classList.add("hidden");
+  }
   $("reportStatus").textContent = "";
   $("reportStatus").className = "report-status";
   $("btnSubmitReport").disabled = false;
@@ -6792,6 +6852,7 @@ $("reportForm").addEventListener("submit", async event => {
     $("reportStatus").className = "report-status success";
     submit.textContent = "Sent";
     $("btnCancelReport").textContent = "Close";
+    markReported(reportContext);
     reportContext = null;
   }catch(error){
     console.error("Question report failed", error);
