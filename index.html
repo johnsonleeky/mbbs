@@ -446,6 +446,52 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
 .report-tag + .report-tag{margin-top:0;}
 .report-prior{margin:0 0 8px;padding:7px 10px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:700;line-height:1.4;}
 .report-prior.hidden{display:none;}
+
+/* ---------- install prompt (bottom sheet) ---------- */
+.install-back{align-items:flex-end;padding:0;justify-content:center;}
+.install-sheet{position:relative;width:100%;max-width:460px;margin:0 auto;border-radius:28px 28px 0 0;background:var(--card);padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -24px 60px -30px rgba(60,20,40,.55);}
+.install-grab{width:38px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--line) 75%,var(--muted));margin:0 auto 14px;}
+.install-head{display:flex;align-items:center;gap:14px;}
+.install-icon{width:52px;height:52px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto;color:var(--accent);}
+.install-icon svg{width:28px;height:28px;}
+.install-head h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:19px;color:var(--navy);margin:0;line-height:1.25;}
+.install-head p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.45;}
+.install-steps{list-style:none;margin:18px 0 4px;padding:0;display:flex;flex-direction:column;gap:12px;}
+.install-steps li{display:flex;align-items:center;gap:12px;}
+.install-steps .n{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:900;display:grid;place-items:center;flex:0 0 auto;}
+.install-steps .txt{flex:1;font-size:12.5px;color:var(--ink);line-height:1.4;}
+.install-steps .glyph{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--accent-soft);display:grid;place-items:center;flex:0 0 auto;color:var(--accent);}
+.install-steps .glyph svg{width:19px;height:19px;}
+.install-steps .glyph.blue{background:color-mix(in srgb,#2F6FE0 10%,var(--card));border-color:color-mix(in srgb,#2F6FE0 22%,var(--line));color:#2F6FE0;}
+.install-actions{display:flex;flex-direction:column;gap:8px;margin-top:20px;}
+.install-actions .btn{width:100%;min-height:46px;border-radius:14px;justify-content:center;font-size:13px;}
+.install-actions .btn.ghost{min-height:42px;font-size:12.5px;color:var(--muted);border-color:transparent;background:transparent;box-shadow:none;}
+.install-actions .btn.ghost:hover{background:var(--accent-soft);color:var(--accent);}
+
+/* ---------- notes inbox inside Search ---------- */
+.note-inbox-head{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:8px 10px 2px;}
+.note-export{border:1px solid var(--line);background:var(--card);color:var(--accent);font:inherit;font-size:10.5px;font-weight:800;border-radius:999px;padding:5px 10px;cursor:pointer;line-height:1.2;}
+.note-export:hover{background:var(--accent-soft);}
+.note-export:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.note-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 8px;}
+.note-chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:999px;cursor:pointer;line-height:1.2;white-space:nowrap;}
+.note-chip:hover{background:var(--accent-soft);color:var(--accent);}
+.note-chip.active{background:var(--accent);border-color:var(--accent);color:var(--theme-btn-ink,#fff);}
+.note-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.search-result.note-card{display:block;width:100%;padding:11px 12px;border-radius:14px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px -22px rgba(70,20,42,.4);}
+.search-result.note-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));}
+.search-result.note-card.selected{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 32%,var(--line));box-shadow:inset 3px 0 0 var(--accent),0 10px 24px -22px rgba(70,20,42,.4);}
+.note-card-head{display:flex;align-items:baseline;gap:8px;justify-content:space-between;}
+.note-card-title{font-size:12.5px;font-weight:800;color:var(--navy);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.note-card-year{font-size:9.5px;color:var(--muted);white-space:nowrap;}
+.note-card-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-family:Georgia,"Times New Roman",serif;font-size:12.5px;line-height:1.45;color:var(--ink);white-space:pre-line;}
+.note-card-foot{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.note-card-tag{font-size:8.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);}
+.note-card-tag.flag{background:var(--warn-soft);color:var(--warn);}
+.note-card-tag.wrong{background:var(--bad-soft);color:var(--bad);}
+.note-card-tag.plain{background:color-mix(in srgb,var(--line) 55%,var(--card));color:var(--muted);}
+.note-card-open{margin-left:auto;font-size:10px;font-weight:800;color:var(--accent);}
+.note-card-text mark,.note-card-title mark{background:var(--theme-gold,#E8D3A1);color:#132019;border-radius:3px;padding:0 1px;}
   .modal .report-status{flex:1 1 auto; min-width:0; margin:0; padding:0 6px; color:var(--muted); font-size:11px; line-height:1.35; text-align:center; text-wrap:balance;}
   .modal .report-status.error{color:var(--bad);}
   .modal .report-status.success{color:var(--good);}
@@ -3163,6 +3209,7 @@ button,.opt{touch-action:manipulation;}
         <li>Figures appear once, and slides and tables moved into explanations.</li>
         <li>SAQ figures sit under the question that uses them; missing images are marked.</li>
         <li>Report Issue uses quick tags and remembers earlier reports.</li>
+        <li>Install prompt and a searchable Notes inbox in Search.</li>
       </ul>
 
       <h4>13 Dec 2026</h4>
@@ -3325,6 +3372,42 @@ button,.opt{touch-action:manipulation;}
       <aside class="search-detail" id="searchDetail" aria-live="polite"></aside>
     </div>
     <div class="search-foot"><span id="searchFootLeft">7,126 questions · 192 topics</span><span class="search-hotkey" id="searchHotkeyHint"></span></div>
+  </div>
+</div>
+
+<div class="modal-back install-back hidden" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installTitle" aria-describedby="installSub">
+  <div class="install-sheet">
+    <div class="install-grab" aria-hidden="true"></div>
+    <div class="install-head">
+      <div class="install-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 5.5h3"/><path d="M12 10v6M9.4 13.4 12 16l2.6-2.6"/></svg>
+      </div>
+      <div>
+        <h3 id="installTitle">Add the Question Bank to your Home Screen</h3>
+        <p id="installSub">Highly recommended action for a full-screen layout with better user experience.</p>
+      </div>
+    </div>
+    <ol class="install-steps">
+      <li>
+        <span class="n">1</span>
+        <span class="txt">Tap the <b>Share</b> button in Safari's toolbar</span>
+        <span class="glyph blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span>
+      </li>
+      <li>
+        <span class="n">2</span>
+        <span class="txt">Scroll the menu and choose <b>Add to Home Screen</b></span>
+        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2.6"/><path d="M12 8v7M9.4 12.6 12 15.2l2.6-2.6"/></svg></span>
+      </li>
+      <li>
+        <span class="n">3</span>
+        <span class="txt">Tap <b>Add</b> — then reopen from the new icon</span>
+        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      </li>
+    </ol>
+    <div class="install-actions">
+      <button class="btn" id="btnInstallGotIt" type="button">Got it</button>
+      <button class="btn ghost" id="btnInstallNever" type="button">Don't show again</button>
+    </div>
   </div>
 </div>
 
@@ -3589,6 +3672,7 @@ let searchIndex = null;
 let searchOpen = false;
 let searchQuery = "";
 let searchFilter = "all";
+let searchNoteArea = "all";
 let searchSelected = 0;
 let searchFlat = [];
 let searchCurrent = null;
@@ -6863,6 +6947,54 @@ $("reportForm").addEventListener("submit", async event => {
   }
 });
 
+/* ---------- install prompt (iOS Safari → Add to Home Screen) ---------- */
+const INSTALL_PROMPT_KEY = "hku_mbbs_install_prompt_v1";
+function isIOSDevice(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function installPromptAllowed(){
+  if(typeof unlocked !== "undefined" && !unlocked) return false;
+  if(document.documentElement.classList.contains("app-installed") || window.navigator.standalone === true) return false;
+  if(!isIOSDevice()) return false;
+  if(!$("screen-categories") || $("screen-categories").classList.contains("hidden")) return false;
+  if($("passwordGate") && !$("passwordGate").classList.contains("hidden")) return false;
+  if(typeof searchOpen !== "undefined" && searchOpen) return false;
+  if(!$("installSheet") || !$("installSheet").classList.contains("hidden")) return false;
+  try{
+    if(localStorage.getItem(INSTALL_PROMPT_KEY) === "never") return false;
+    if(sessionStorage.getItem(INSTALL_PROMPT_KEY)) return false;
+  }catch(error){}
+  const blockers = ["aboutModal","guideModal","changeLogModal","themesModal","examScheduleModal","reportModal","resumeModal","incompleteModal","readingModal","questionMapPanel","figureLightbox","scratchpadPanel","flagPanel","flagBackdrop"];
+  for(const id of blockers){
+    const el = $(id);
+    if(el && !el.classList.contains("hidden")) return false;
+  }
+  return true;
+}
+function openInstallSheet(){
+  const sheet = $("installSheet");
+  if(!sheet) return;
+  sheet.classList.remove("hidden");
+  const primary = $("btnInstallGotIt");
+  if(primary) quietFocus(primary);
+}
+function closeInstallSheet(kind){
+  const sheet = $("installSheet");
+  if(sheet) sheet.classList.add("hidden");
+  try{
+    if(kind === "never") localStorage.setItem(INSTALL_PROMPT_KEY, "never");
+    else sessionStorage.setItem(INSTALL_PROMPT_KEY, "1");
+  }catch(error){}
+}
+function maybeShowInstallSheet(){
+  if(!installPromptAllowed()) return;
+  setTimeout(() => { if(installPromptAllowed()) openInstallSheet(); }, 600);
+}
+$("btnInstallGotIt").addEventListener("click", () => closeInstallSheet("session"));
+$("btnInstallNever").addEventListener("click", () => closeInstallSheet("never"));
+$("installSheet").addEventListener("click", event => { if(event.target === $("installSheet")) closeInstallSheet("session"); });
+document.addEventListener("keydown", event => { if(event.key === "Escape" && $("installSheet") && !$("installSheet").classList.contains("hidden")) closeInstallSheet("session"); });
+
 const THEME_KEY = "hku_mbbs_theme_v1";
 const THEMES = [
   { id: "rose", name: "Rose", tag: "current", meta: "#FFDFEC", colors: ["#B12D63", "#FFB7D5", "#FFE4EF", "#FFF6FA"] },
@@ -6941,7 +7073,7 @@ function syncStatusBar(){
    way on the phone, and the status bar colour follows them. */
 const OVERLAY_IDS = ["searchBackdrop","guideModal","changeLogModal","examScheduleModal","aboutModal",
   "themesModal","reportModal","resumeModal","incompleteModal","readingModal","questionMapPanel",
-  "flagPanel","questionMapBackdrop","flagBackdrop","figureLightbox","scratchpadPanel"];
+  "flagPanel","questionMapBackdrop","flagBackdrop","figureLightbox","scratchpadPanel","installSheet"];
 let overlayEls = null;
 function syncOverlayState(){
   if(!overlayEls) overlayEls = OVERLAY_IDS.map(id => document.getElementById(id)).filter(Boolean);
@@ -7118,9 +7250,10 @@ function buildSearchIndex(){
         if(noteText){
           notes.push({
             type:"note", id:"note:" + p.key + ":" + q.n, partKey:p.key, qn:q.n,
-            title:p.title, titleLower, areaName:area.name, areaLower, partTitle:p.title, year, stem:q.stem, stemLower,
+            title:p.title, titleLower, areaName:area.name, areaLower, areaKey:area.key, partTitle:p.title, year,
+            kind:p.kind, status, flag:hasFlag, stem:q.stem, stemLower,
             note:noteText, noteLower,
-            search:[noteText, p.title, area.name, year, q.n, "q" + q.n, "note"].join(" ").toLowerCase()
+            search:[noteText, p.title, area.name, year, q.n, "q" + q.n, "note", hasFlag ? "flagged" : "", status].join(" ").toLowerCase()
           });
         }
         if(hasFlag){
@@ -7225,7 +7358,9 @@ function searchRecentQuestions(){
 function searchItemsByFilter(filter){
   if(filter === "topic") return searchRecentTopics();
   if(filter === "question") return searchRecentQuestions();
-  if(filter === "note") return searchIndex.notes;
+  if(filter === "note"){
+    return searchIndex.notes.filter(item => searchNoteArea === "all" || item.areaKey === searchNoteArea);
+  }
   if(filter === "flag") return searchIndex.flags;
   if(filter === "action") return searchIndex.actions;
   return [];
@@ -7256,7 +7391,7 @@ function searchGroups(){
   if(!query){
     if(searchFilter !== "all"){
       const items = searchItemsByFilter(searchFilter);
-      const limit = searchLimits[searchFilter] || SEARCH_PAGE;
+      const limit = searchFilter === "note" ? items.length : (searchLimits[searchFilter] || SEARCH_PAGE);
       return items.length ? [{type:searchFilter, items:items.slice(0, limit), total:items.length, max:0}] : [];
     }
     const groups = [];
@@ -7273,6 +7408,7 @@ function searchGroups(){
   const buckets = new Map();
   pool.forEach(item => {
     if(searchFilter !== "all" && item.type !== searchFilter) return;
+    if(searchFilter === "note" && searchNoteArea !== "all" && item.areaKey !== searchNoteArea) return;
     const score = searchScore(item, query);
     if(!score) return;
     if(!buckets.has(item.type)) buckets.set(item.type, []);
@@ -7326,8 +7462,78 @@ function searchResultBadge(item){
   return "";
 }
 
+function noteTagHtml(item){
+  const tags = [];
+  if(item.flag) tags.push('<span class="note-card-tag flag">Flagged</span>');
+  if(item.status === "wrong") tags.push('<span class="note-card-tag wrong">Wrong last time</span>');
+  tags.push(`<span class="note-card-tag plain">${item.kind === "written" ? "SAQ" : "MCQ"}</span>`);
+  return tags.join("");
+}
+
+function noteCardHtml(item, index, query){
+  return `<button class="search-result note-card" type="button" data-index="${index}">
+    <span class="note-card-head">
+      <span class="note-card-title">${searchMark(`${item.title} · Q${item.qn}`, query)}</span>
+      <span class="note-card-year">${searchEsc(item.year)}</span>
+    </span>
+    <span class="note-card-text">${searchMark(item.note, query)}</span>
+    <span class="note-card-foot">${noteTagHtml(item)}<span class="note-card-open">Open ›</span></span>
+  </button>`;
+}
+
+function noteAreas(){
+  const map = new Map();
+  (searchIndex.notes || []).forEach(item => {
+    if(!item.areaKey) return;
+    if(!map.has(item.areaKey)) map.set(item.areaKey, {key:item.areaKey, name:item.areaName, count:0});
+    map.get(item.areaKey).count += 1;
+  });
+  return [...map.values()];
+}
+
+function noteInboxHeader(){
+  const areas = noteAreas();
+  const chips = areas.length > 1 ? `<div class="note-chips" role="group" aria-label="Filter notes by specialty">
+    <button class="note-chip${searchNoteArea === "all" ? " active" : ""}" type="button" data-note-area="all" aria-pressed="${searchNoteArea === "all" ? "true" : "false"}">All</button>
+    ${areas.map(area => `<button class="note-chip${searchNoteArea === area.key ? " active" : ""}" type="button" data-note-area="${searchEsc(area.key)}" aria-pressed="${searchNoteArea === area.key ? "true" : "false"}">${searchEsc(area.name)}</button>`).join("")}
+  </div>` : "";
+  return `<div class="note-inbox-head">
+      <button class="note-export" type="button" data-note-export>Export</button>
+    </div>${chips}`;
+}
+
+function exportNotesMarkdown(){
+  const notes = (searchIndex && searchIndex.notes) || [];
+  if(!notes.length) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const lines = ["# HKU MBBS Question Bank — Notes", ""];
+  let lastArea = "";
+  notes.forEach(item => {
+    if(item.areaName !== lastArea){
+      lastArea = item.areaName;
+      lines.push(`## ${item.areaName}`, "");
+    }
+    lines.push(`### ${item.title} · Q${item.qn}${item.year ? ` (${item.year})` : ""}`);
+    const tags = [];
+    if(item.flag) tags.push("Flagged");
+    if(item.status === "wrong") tags.push("Wrong last time");
+    tags.push(item.kind === "written" ? "SAQ" : "MCQ");
+    lines.push(`_${tags.join(" · ")}_`, "", String(item.note || "").trim(), "");
+  });
+  const blob = new Blob([lines.join("\n")], {type:"text/markdown;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `hku-mbbs-notes-${today}.md`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function searchResultHtml(item, index){
   const query = searchQuery.trim();
+  if(item.type === "note" && searchFilter === "note") return noteCardHtml(item, index, query);
   return `<button class="search-result" type="button" data-index="${index}">
     <span class="search-result-icon ${item.type}" aria-hidden="true">${SEARCH_ICONS[item.type]}</span>
     <span class="search-result-main">
@@ -7353,11 +7559,17 @@ function renderSearch(keepKey = null, keepScroll = null){
   searchSelected = 0;
   searchCurrent = null;
 
-  if(!groups.length){
+  const noteInbox = searchFilter === "note";
+  const hasAnyNotes = noteInbox && searchIndex.notes && searchIndex.notes.length > 0;
+  if(!groups.length && !hasAnyNotes){
     const emptyQuery = !searchQuery.trim();
+    const message = noteInbox && emptyQuery
+      ? {title:"No notes yet", body:"Open any question and tap Notes to write one. Your notes will be collected here."}
+      : {title:emptyQuery ? "Nothing here yet" : `No matches for “${searchEsc(searchQuery.trim())}”`,
+         body:emptyQuery ? "Try a topic, a question number like Q165, or a word from your notes." : "Try a different word, a topic name, or a question number."};
     results.innerHTML = `<div class="search-empty">
-      <b>${emptyQuery ? "Nothing here yet" : `No matches for “${searchEsc(searchQuery.trim())}”`}</b>
-      <p>${emptyQuery ? "Try a topic, a question number like Q165, or a word from your notes." : "Try a different word, a topic name, or a question number."}</p>
+      <b>${message.title}</b>
+      <p>${message.body}</p>
       ${emptyQuery ? "" : '<button class="search-btn ghost" type="button" data-search-clear>Clear search</button>'}
     </div>`;
     const clear = results.querySelector("[data-search-clear]");
@@ -7369,33 +7581,76 @@ function renderSearch(keepKey = null, keepScroll = null){
       renderSearch();
       $("searchInput").focus();
     });
-    $("searchFootLeft").textContent = emptyQuery ? "Nothing here yet" : "No results";
+    $("searchFootLeft").textContent = emptyQuery ? (noteInbox ? "No notes yet" : "Nothing here yet") : "No results";
     renderSearchDetail(null);
     return;
   }
 
   let index = 0;
   let total = 0;
-  results.innerHTML = groups.map(group => {
+  const groupsHtml = groups.map(group => {
     total += group.total;
     const groupStart = index;
-    const countLabel = group.total > group.items.length
-      ? `Showing ${group.items.length} of ${group.total}`
-      : `${group.total} result${group.total === 1 ? "" : "s"}`;
+    const noteGroup = noteInbox && group.type === "note";
+    const countLabel = noteGroup
+      ? `${group.total} note${group.total === 1 ? "" : "s"}`
+      : group.total > group.items.length
+        ? `Showing ${group.items.length} of ${group.total}`
+        : `${group.total} result${group.total === 1 ? "" : "s"}`;
     const rows = group.items.map(item => {
       searchFlat.push(item);
       const html = searchResultHtml(item, index);
       index += 1;
       return html;
     }).join("");
-    const more = group.total > group.items.length
+    const more = !noteGroup && group.total > group.items.length
       ? `<button class="search-more" type="button" data-search-more="${group.type}" data-search-more-first="${groupStart + group.items.length}">View more <span>${group.total - group.items.length} remaining</span></button>`
       : "";
+    const headLabel = noteGroup
+      ? (searchNoteArea === "all" ? "All notes" : (noteAreas().find(area => area.key === searchNoteArea)?.name || "Notes"))
+      : SEARCH_LABELS[group.type];
     return `<div class="search-group">
-      <div class="search-group-head"><span>${SEARCH_LABELS[group.type]}</span><span>${countLabel}</span></div>
+      <div class="search-group-head"><span>${searchEsc(headLabel)}</span><span>${countLabel}</span></div>
       ${rows}${more}
     </div>`;
   }).join("");
+
+  if(!groups.length){
+    const emptyQuery = !searchQuery.trim();
+    const emptyBody = emptyQuery
+      ? `No notes in this specialty yet.${searchNoteArea !== "all" ? " Choose All to see every note." : ""}`
+      : "Try a different word, or choose All.";
+    results.innerHTML = `${noteInbox ? noteInboxHeader() : ""}<div class="search-empty">
+      <b>${emptyQuery ? "No notes here yet" : `No notes match “${searchEsc(searchQuery.trim())}”`}</b>
+      <p>${emptyBody}</p>
+      ${emptyQuery ? "" : '<button class="search-btn ghost" type="button" data-search-clear>Clear search</button>'}
+    </div>`;
+  }else{
+    results.innerHTML = `${noteInbox ? noteInboxHeader() : ""}${groupsHtml}`;
+  }
+
+  if(noteInbox){
+    results.querySelectorAll("[data-note-area]").forEach(button => {
+      button.addEventListener("click", () => {
+        searchNoteArea = button.dataset.noteArea;
+        searchDetailActive = true;
+        renderSearch();
+        const active = results.querySelector(`[data-note-area="${searchNoteArea}"]`);
+        if(active) active.focus({preventScroll:true});
+      });
+    });
+    const exportButton = results.querySelector("[data-note-export]");
+    if(exportButton) exportButton.addEventListener("click", exportNotesMarkdown);
+    const clear = results.querySelector("[data-search-clear]");
+    if(clear) clear.addEventListener("click", () => {
+      $("searchInput").value = "";
+      searchQuery = "";
+      searchDetailActive = true;
+      searchLimits = Object.create(null);
+      renderSearch();
+      $("searchInput").focus();
+    });
+  }
 
   results.querySelectorAll(".search-result").forEach(button => {
     const select = () => {
@@ -7431,7 +7686,9 @@ function renderSearch(keepKey = null, keepScroll = null){
   }
   if(keepScroll !== null) results.scrollTop = keepScroll;
 
-  $("searchFootLeft").textContent = `${total} result${total === 1 ? "" : "s"}`;
+  $("searchFootLeft").textContent = noteInbox
+    ? `${total} note${total === 1 ? "" : "s"}`
+    : `${total} result${total === 1 ? "" : "s"}`;
   updateSearchSelection();
 }
 
@@ -7442,7 +7699,7 @@ function updateSearchSelection(){
   });
   const item = searchFlat[searchSelected] || null;
   searchCurrent = item;
-  if(!searchDetailActive && !searchQuery.trim() && searchFilter === "all") renderSearchDetail(null);
+  if(!item || (!searchDetailActive && !searchQuery.trim() && searchFilter === "all")) renderSearchDetail(null);
   else renderSearchDetail(item);
 }
 
@@ -7562,7 +7819,7 @@ function openTopicFromSearch(partKey){
   });
 }
 
-function openQuestionFromSearch(partKey, qn){
+function openQuestionFromSearch(partKey, qn, options = {}){
   const p = findPart(partKey);
   if(!p) return;
   closeSearch(false);
@@ -7594,6 +7851,12 @@ function openQuestionFromSearch(partKey, qn){
   startReviewFrom(partKey, [Number(qn)], "preview");
   window.scrollTo(0, 0);
   $("qNum").focus();
+  if(options.openNotes){
+    requestAnimationFrame(() => {
+      if(!searchPreview) return;
+      try{ if($("scratchpadPanel").classList.contains("hidden")) openScratchpad(); }catch(error){}
+    });
+  }
 }
 
 function closeSearchPreview(){
@@ -7648,7 +7911,7 @@ function openSearchItem(item){
     return;
   }
   closeSearch(false);
-  openQuestionFromSearch(item.partKey, item.qn);
+  openQuestionFromSearch(item.partKey, item.qn, {openNotes:item.type === "note"});
 }
 
 function setSearchFilter(filter){
@@ -7679,6 +7942,7 @@ function openSearch(){
   searchReturnFocus = fallback;
   searchQuery = "";
   searchFilter = "all";
+  searchNoteArea = "all";
   searchSelected = 0;
   searchDetailActive = false;
   searchLimits = Object.create(null);
@@ -7728,6 +7992,7 @@ $("searchFilters").addEventListener("click", event => {
   if(searchRenderFrame !== null){ cancelAnimationFrame(searchRenderFrame); searchRenderFrame = null; }
   searchLimits = Object.create(null);
   setSearchFilter(button.dataset.searchFilter);
+  if(searchFilter !== "note") searchNoteArea = "all";
   searchDetailActive = searchFilter !== "all" || !!searchQuery.trim();
   renderSearch();
   $("searchInput").focus();
@@ -8236,6 +8501,7 @@ function showCategories(){
   $("screen-categories").classList.remove("hidden");
   $("btnCategories").classList.add("hidden");
   $("btnBrandHome").title = "Specialties home";
+  try{ if(typeof maybeShowInstallSheet === "function") maybeShowInstallSheet(); }catch(error){}
   const cardOf = area => {
     const available = filteredQuestionsForArea(area);
     const title = area.key === "Orthopaedics" ? "Orthopedics &amp; <br>Traumatology"
@@ -9990,6 +10256,7 @@ $("passwordInput").focus();
     shell.inert = false;
     unlocked = true;
     quietFocus(document.getElementById("btnMenuToggle"));
+    try{ if(typeof maybeShowInstallSheet === "function") maybeShowInstallSheet(); }catch(error){}
   }
 
   form.addEventListener("submit", async event => {
