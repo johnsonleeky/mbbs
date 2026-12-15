@@ -470,19 +470,21 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
 
 /* ---------- notes inbox inside Search ---------- */
 .note-inbox-head{display:flex;align-items:center;gap:10px;padding:8px 10px 4px;}
+.note-area-wrap{position:relative;display:inline-flex;align-items:center;min-width:0;max-width:calc(100% - 76px);}
+.note-area-wrap::after{
+  content:"";position:absolute;right:11px;top:50%;width:5px;height:5px;pointer-events:none;
+  border-right:1.7px solid var(--accent);border-bottom:1.7px solid var(--accent);
+  transform:translateY(-68%) rotate(45deg);
+}
 .note-area-select{
-  appearance:none;-webkit-appearance:none;max-width:calc(100% - 78px);min-width:0;
-  border:1px solid var(--line);border-radius:999px;background-color:var(--card);color:var(--ink);
-  font:inherit;font-size:11px;font-weight:800;line-height:1.2;padding:5px 26px 5px 11px;cursor:pointer;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371545F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right 9px center;background-size:10px;
+  appearance:none;-webkit-appearance:none;min-width:0;max-width:100%;margin:0;
+  border:1px solid var(--line);border-radius:999px;background-color:var(--card);color:var(--accent);
+  font:inherit;font-size:10.5px;font-weight:800;line-height:1.2;padding:5px 25px 5px 10px;cursor:pointer;
   text-overflow:ellipsis;
 }
-.note-area-select:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));}
-.note-area-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.note-area-select:hover,.note-export:hover{background:var(--accent-soft);}
+.note-area-select:focus-visible,.note-export:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .note-export{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--accent);font:inherit;font-size:10.5px;font-weight:800;border-radius:999px;padding:5px 10px;cursor:pointer;line-height:1.2;flex:0 0 auto;}
-.note-export:hover{background:var(--accent-soft);}
-.note-export:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .search-result.note-card{display:block;width:100%;padding:11px 12px;border-radius:14px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px -22px rgba(70,20,42,.4);}
 .search-result.note-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));}
 .search-result.note-card.selected{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 32%,var(--line));box-shadow:inset 3px 0 0 var(--accent),0 10px 24px -22px rgba(70,20,42,.4);}
@@ -7498,10 +7500,10 @@ function noteAreas(){
 
 function noteInboxHeader(){
   const areas = noteAreas();
-  const picker = areas.length > 1 ? `<select class="note-area-select" data-note-area-select aria-label="Filter notes by specialty">
+  const picker = areas.length > 1 ? `<span class="note-area-wrap"><select class="note-area-select" data-note-area-select aria-label="Filter notes by specialty">
       <option value="all"${searchNoteArea === "all" ? " selected" : ""}>All specialties</option>
       ${areas.map(area => `<option value="${searchEsc(area.key)}"${searchNoteArea === area.key ? " selected" : ""}>${searchEsc(area.name)}</option>`).join("")}
-    </select>` : "";
+    </select></span>` : "";
   return `<div class="note-inbox-head">
       ${picker}
       <button class="note-export" type="button" data-note-export>Export</button>
