@@ -448,10 +448,15 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
 .report-prior.hidden{display:none;}
 
 /* ---------- install prompt (bottom sheet) ---------- */
-.install-back{align-items:flex-end;padding:0;justify-content:center;}
-.install-sheet{position:relative;width:100%;max-width:460px;margin:0 auto;border-radius:28px 28px 0 0;background:var(--card);padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -24px 60px -30px rgba(60,20,40,.55);}
-.install-grab{width:38px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--line) 75%,var(--muted));margin:0 auto 14px;}
-.install-head{display:flex;align-items:center;gap:14px;}
+html.install-open, html.install-open body{overflow:hidden;overscroll-behavior:none;}
+.install-back{align-items:flex-end;padding:0;justify-content:center;touch-action:none;overscroll-behavior:contain;}
+.install-sheet{position:relative;width:100%;max-width:460px;margin:0 auto;border-radius:28px 28px 0 0;background:var(--card);padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -24px 60px -30px rgba(60,20,40,.55);max-height:calc(100dvh - 12px - var(--status-inset,0px));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform;}
+.install-sheet.dragging{transition:none;user-select:none;-webkit-user-select:none;}
+.install-sheet.install-sheet-closing{transition:transform .16s ease-in;}
+.install-grab{width:38px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--line) 75%,var(--muted));margin:0 auto 14px;position:relative;touch-action:none;cursor:grab;}
+.install-grab::after{content:"";position:absolute;left:-20px;right:-20px;top:-14px;bottom:-14px;}
+.install-sheet.dragging .install-grab{cursor:grabbing;}
+.install-head{display:flex;align-items:center;gap:14px;touch-action:none;user-select:none;-webkit-user-select:none;}
 .install-icon{width:52px;height:52px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto;color:var(--accent);}
 .install-icon svg{width:28px;height:28px;}
 .install-head h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:19px;color:var(--navy);margin:0;line-height:1.25;}
@@ -462,7 +467,6 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
 .install-steps .txt{flex:1;font-size:12.5px;color:var(--ink);line-height:1.4;}
 .install-steps .glyph{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--accent-soft);display:grid;place-items:center;flex:0 0 auto;color:var(--accent);}
 .install-steps .glyph svg{width:19px;height:19px;}
-.install-steps .glyph.blue{background:color-mix(in srgb,#2F6FE0 10%,var(--card));border-color:color-mix(in srgb,#2F6FE0 22%,var(--line));color:#2F6FE0;}
 .install-actions{display:flex;flex-direction:column;gap:8px;margin-top:20px;}
 .install-actions .btn{width:100%;min-height:46px;border-radius:14px;justify-content:center;font-size:13px;}
 .install-actions .btn.ghost{min-height:42px;font-size:12.5px;color:var(--muted);border-color:transparent;background:transparent;box-shadow:none;}
@@ -3398,7 +3402,7 @@ button,.opt{touch-action:manipulation;}
       <li>
         <span class="n">1</span>
         <span class="txt">Tap the <b>Share</b> button in Safari's toolbar</span>
-        <span class="glyph blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span>
+        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span>
       </li>
       <li>
         <span class="n">2</span>
@@ -6978,21 +6982,142 @@ function installPromptAllowed(){
   }
   return true;
 }
+let installDrag = null;
+let installDragFrame = null;
+let installCloseTimer = null;
+function resetInstallSheet(){
+  const sheet = $("installSheet");
+  if(!sheet) return;
+  const card = sheet.querySelector(".install-sheet");
+  if(card){
+    card.classList.remove("dragging", "install-sheet-closing");
+    card.style.transform = "";
+  }
+  if(installDragFrame !== null){
+    cancelAnimationFrame(installDragFrame);
+    installDragFrame = null;
+  }
+  if(installCloseTimer){
+    clearTimeout(installCloseTimer);
+    installCloseTimer = null;
+  }
+  installDrag = null;
+  document.documentElement.classList.remove("install-open");
+  document.body.classList.remove("install-open");
+}
 function openInstallSheet(){
   const sheet = $("installSheet");
   if(!sheet) return;
+  resetInstallSheet();
   sheet.classList.remove("hidden");
+  document.documentElement.classList.add("install-open");
+  document.body.classList.add("install-open");
   const primary = $("btnInstallGotIt");
   if(primary) quietFocus(primary);
 }
 function closeInstallSheet(kind){
   const sheet = $("installSheet");
   if(sheet) sheet.classList.add("hidden");
+  resetInstallSheet();
   try{
     if(kind === "never") localStorage.setItem(INSTALL_PROMPT_KEY, "never");
     else sessionStorage.setItem(INSTALL_PROMPT_KEY, "1");
   }catch(error){}
 }
+function installDragPaint(){
+  installDragFrame = null;
+  if(!installDrag || !installDrag.active) return;
+  installDrag.card.style.transform = `translate3d(0, ${installDrag.offset}px, 0)`;
+}
+function startInstallDrag(event){
+  if(event.pointerType === "mouse" && event.button !== 0) return;
+  if(event.isPrimary === false) return;
+  const sheet = $("installSheet");
+  if(!sheet || sheet.classList.contains("hidden")) return;
+  const card = sheet.querySelector(".install-sheet");
+  if(!card || card.classList.contains("install-sheet-closing")) return;
+  if(installDragFrame !== null){
+    cancelAnimationFrame(installDragFrame);
+    installDragFrame = null;
+  }
+  const height = card.offsetHeight || 420;
+  installDrag = {
+    active: true,
+    pointerId: event.pointerId,
+    handle: event.currentTarget,
+    card,
+    startY: event.clientY,
+    prevY: event.clientY,
+    prevT: performance.now(),
+    vy: 0,
+    offset: 0,
+    threshold: Math.min(150, Math.max(72, height * 0.24))
+  };
+  card.classList.remove("install-sheet-closing");
+  card.classList.add("dragging");
+  try{ event.currentTarget.setPointerCapture(event.pointerId); }catch(error){}
+  event.preventDefault();
+}
+function moveInstallDrag(event){
+  if(!installDrag || !installDrag.active || event.pointerId !== installDrag.pointerId) return;
+  const now = performance.now();
+  const dy = event.clientY - installDrag.prevY;
+  const dt = now - installDrag.prevT;
+  if(dt > 0) installDrag.vy = dy / dt;
+  installDrag.prevY = event.clientY;
+  installDrag.prevT = now;
+  const delta = event.clientY - installDrag.startY;
+  installDrag.offset = delta < 0 ? Math.max(-18, delta * 0.16) : delta;
+  if(installDragFrame === null) installDragFrame = requestAnimationFrame(installDragPaint);
+  event.preventDefault();
+}
+function releaseInstallDrag(event){
+  if(!installDrag || !installDrag.active || event.pointerId !== installDrag.pointerId) return;
+  const drag = installDrag;
+  drag.active = false;
+  installDrag = null;
+  if(installDragFrame !== null){
+    cancelAnimationFrame(installDragFrame);
+    installDragFrame = null;
+  }
+  try{ drag.handle.releasePointerCapture(drag.pointerId); }catch(error){}
+  drag.card.classList.remove("dragging");
+  const shouldClose = drag.offset > drag.threshold || (drag.offset > 24 && drag.vy > 0.55);
+  if(shouldClose){
+    drag.card.classList.add("install-sheet-closing");
+    drag.card.style.transform = "translate3d(0, 100%, 0)";
+    installCloseTimer = setTimeout(() => {
+      installCloseTimer = null;
+      closeInstallSheet("session");
+    }, 165);
+  }else{
+    drag.card.style.transform = "";
+  }
+}
+function cancelInstallDrag(event){
+  if(!installDrag || !installDrag.active || event.pointerId !== installDrag.pointerId) return;
+  const drag = installDrag;
+  drag.active = false;
+  installDrag = null;
+  if(installDragFrame !== null){
+    cancelAnimationFrame(installDragFrame);
+    installDragFrame = null;
+  }
+  try{ drag.handle.releasePointerCapture(drag.pointerId); }catch(error){}
+  drag.card.classList.remove("dragging");
+  drag.card.style.transform = "";
+}
+(function wireInstallDrag(){
+  const sheet = $("installSheet");
+  if(!sheet) return;
+  const handles = sheet.querySelectorAll(".install-grab, .install-head");
+  handles.forEach(handle => {
+    handle.addEventListener("pointerdown", startInstallDrag);
+    handle.addEventListener("pointermove", moveInstallDrag);
+    handle.addEventListener("pointerup", releaseInstallDrag);
+    handle.addEventListener("pointercancel", cancelInstallDrag);
+  });
+})();
 function maybeShowInstallSheet(){
   if(!installPromptAllowed()) return;
   setTimeout(() => { if(installPromptAllowed()) openInstallSheet(); }, 600);
