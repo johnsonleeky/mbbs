@@ -3216,6 +3216,11 @@ button,.opt{touch-action:manipulation;}
       <button class="btn ghost small" id="btnCloseChangeLog" type="button">Close</button>
     </div>
     <div class="guide-body">
+      <h4>16 Dec 2026</h4>
+      <ul>
+        <li>Double-click an MCQ option on desktop to check the answer.</li>
+      </ul>
+
       <h4>15 Dec 2026</h4>
       <ul>
         <li>Figures appear once, and slides and tables moved into explanations.</li>
@@ -5819,19 +5824,29 @@ function renderQ(){
     const label = unavailable ? "Option not available in source" : isUnavailableChoiceText(o.t) ? "No source option available (unscored; select to view notes)" : o.t;
     return `<button type="button" class="opt${answers[q.n] === o.l ? " selected" : ""}${unavailable ? " unavailable" : ""}" data-l="${o.l}" ${unavailable ? 'disabled aria-disabled="true" title="This source option was not recorded and cannot be selected"' : ""}><span class="letter">${o.l}</span><span class="txt">${esc(label)}</span></button>`;
   }).join("");
-  $("qOpts").querySelectorAll(".opt").forEach(b => b.addEventListener("click", ()=>{
-    const letter = b.dataset.l;
-    select(letter);
-    if(!narrowScreen.matches) return;
-    if(mode === "mock" || mode === "preview") return;
-    const now = Date.now();
-    if(lastOptionTap.question === q.n && lastOptionTap.letter === letter && now - lastOptionTap.at <= 350){
-      lastOptionTap = { question:q.n, letter:null, at:0 };
+  $("qOpts").querySelectorAll(".opt").forEach(b => {
+    b.addEventListener("click", ()=>{
+      const letter = b.dataset.l;
+      select(letter);
+      if(!narrowScreen.matches) return;
+      if(mode === "mock" || mode === "preview") return;
+      const now = Date.now();
+      if(lastOptionTap.question === q.n && lastOptionTap.letter === letter && now - lastOptionTap.at <= 350){
+        lastOptionTap = { question:q.n, letter:null, at:0 };
+        submit();
+      }else{
+        lastOptionTap = { question:q.n, letter, at:now };
+      }
+    });
+    b.addEventListener("dblclick", event => {
+      if(narrowScreen.matches || mode === "mock" || mode === "preview") return;
+      if(q.written || checked[q.n]) return;
+      const chosen = answers[q.n];
+      if(!chosen || !q.opts.some(o => o.l === chosen && !isUnavailableChoice(q, o))) return;
+      event.preventDefault();
       submit();
-    }else{
-      lastOptionTap = { question:q.n, letter, at:now };
-    }
-  }));
+    });
+  });
   const lastLetter = q.opts[q.opts.length - 1].l;
   $("feedbackZone").innerHTML = "";
   $("btnQuit").classList.remove("hidden");
