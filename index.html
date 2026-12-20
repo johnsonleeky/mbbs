@@ -10201,6 +10201,7 @@ $("passwordInput").focus();
     #passwordGate .auth-links button{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 2px;}
     #passwordGate .auth-links button:hover{text-decoration:underline;}
     #passwordGate .auth-links #btnAuthSignUp{display:none!important;}
+    #passwordGate .auth-links.is-hidden{visibility:hidden;pointer-events:none;}
     #passwordGate .field-help{position:absolute;left:8px;top:50%;width:30px;height:30px;transform:translateY(-50%);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;z-index:2;}
     #passwordGate .field-help .field-lock{position:static;left:auto;top:auto;width:14px;height:14px;transform:none;pointer-events:none;color:inherit;}
     #passwordGate .field-help:disabled{cursor:default;pointer-events:none;}
@@ -10284,7 +10285,7 @@ $("passwordInput").focus();
       button.setAttribute("aria-label", on ? label : "Switch to " + label);
       button.title = on ? "" : label;
     });
-    links.classList.toggle("hidden", create);
+    links.classList.toggle("is-hidden", create);
     emailHelp.disabled = !create;
     passwordHelp.disabled = !create;
     if (!create) hideFieldHelp();
