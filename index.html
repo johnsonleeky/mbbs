@@ -2651,6 +2651,52 @@ button,.opt{touch-action:manipulation;}
   .mock-saq-hero{align-items:flex-start;flex-direction:column;gap:10px;}
   .mock-saq-hero .btn{width:100%;}
 }
+
+/* ---------- home card reorder ---------- */
+.card-reorder-help{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+#categoryCards .card-grip{
+  position:absolute; top:10px; right:10px; z-index:6; width:28px; height:28px; padding:0;
+  display:grid; place-items:center; border:1px solid transparent; border-radius:9px;
+  background:transparent; color:var(--muted); opacity:.34; cursor:grab;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  transition:opacity .16s ease, background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+#categoryCards .card-grip svg{width:17px; height:17px; display:block; pointer-events:none;}
+#categoryCards .category-card:hover .card-grip,
+#categoryCards .card-grip:hover,
+#categoryCards .card-grip:focus-visible{opacity:1;}
+#categoryCards .card-grip:hover{background:var(--accent-soft); color:var(--accent); border-color:color-mix(in srgb,var(--accent) 18%,transparent);}
+#categoryCards .card-grip:active{cursor:grabbing;}
+#categoryCards .card-grip:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+#categoryCards .category-title{padding-right:32px;}
+#categoryCards .category-card.is-placeholder{
+  pointer-events:none; transform:none!important; transition:none!important;
+  background:color-mix(in srgb,var(--accent) 6%,transparent)!important;
+  border-style:dashed!important;
+  border-color:color-mix(in srgb,var(--accent) 38%,var(--line))!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent)!important;
+}
+#categoryCards .category-card.is-placeholder > *{opacity:0!important; visibility:hidden!important; pointer-events:none!important;}
+#categoryCards .halo-row.is-dragging .category-card:hover,
+#categoryCards .halo-row.is-settling .category-card:hover{transform:none;}
+#categoryCards .category-card.is-ghost{
+  position:fixed!important; left:0!important; top:0!important; z-index:1000!important;
+  margin:0!important; min-height:0!important; pointer-events:none!important;
+  background:var(--card)!important;
+  border:1px solid color-mix(in srgb,var(--accent) 44%,var(--line))!important;
+  box-shadow:0 32px 68px -28px rgba(0,0,0,.44), 0 12px 28px -18px rgba(0,0,0,.26), 0 0 0 1px color-mix(in srgb,var(--accent) 14%,transparent)!important;
+  transform-origin:50% 50%!important; will-change:transform; backface-visibility:hidden;
+  contain:layout style!important; overflow:visible!important; cursor:grabbing; transition:none!important;
+}
+#categoryCards .category-card.is-ghost .card-grip{opacity:.95; background:var(--accent-soft); color:var(--accent); border-color:color-mix(in srgb,var(--accent) 18%,transparent);}
+body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:none!important; -webkit-user-select:none!important;}
+@media (max-width:620px){
+  #categoryCards .card-grip{top:7px; right:7px; width:26px; height:26px; opacity:.42;}
+  #categoryCards .category-title{padding-right:30px;}
+}
+@media (prefers-reduced-motion: reduce){
+  #categoryCards .card-grip{transition:none;}
+}
 </style>
 </head>
 <body>
@@ -2734,7 +2780,9 @@ button,.opt{touch-action:manipulation;}
   <!-- ============ HUB ============ -->
   <section id="screen-categories" class="hidden">
 <div id="categoryCards" class="halo"></div>
-<div class="disclaimer" role="note"><b>Disclaimer:</b> Questions, answers, and explanations (either recalled by students or AI-generated) may contain errors and are not guaranteed to be accurate. Use this as a revision aid and verify important points against reliable, current sources.</div></section>
+<div class="disclaimer" role="note"><b>Disclaimer:</b> Questions, answers, and explanations (either recalled by students or AI-generated) may contain errors and are not guaranteed to be accurate. Use this as a revision aid and verify important points against reliable, current sources.</div>
+<span id="homeCardReorderHelp" class="card-reorder-help">Press the arrow keys to move this card. The new position is saved automatically.</span>
+<span id="homeCardReorderStatus" class="card-reorder-help" role="status" aria-live="polite"></span></section>
 <section id="screen-hub" class="hidden hub-c">
     <div class="hub-workspace">
     <aside class="hub-ledger" aria-labelledby="hubProgressTitle">
@@ -3217,6 +3265,7 @@ button,.opt{touch-action:manipulation;}
       <ul>
         <li>Aligned hub topic titles and mobile stats.</li>
         <li>Randomised bee start positions on the sign-in screen.</li>
+        <li>Home cards can be dragged to reorder.</li>
       </ul>
 
       <h4>16 Dec 2026</h4>
@@ -4759,6 +4808,7 @@ function mixedCardHtml(){
         <span class="category-hairline" aria-hidden="true"></span>
         <span class="category-enter">Enter review →</span>
       </button>
+      ${homeCardGripHtml(MIXED_KEY)}
     </div>`;
 }
 
@@ -5163,9 +5213,44 @@ $("btnMockLogs").addEventListener("click", () => openLogs(MOCK_KEY));
 $("btnMockClear").addEventListener("click", clearMockHistory);
 
 /* ================= home page: the halo band ================= */
-/* The order of the cards on the Specialties screen: two rows of four with
-   the band between them, Mixed Review always last. */
+/* The default order of the cards on the Specialties screen. Readers can
+   drag to rearrange them; their saved order is restored on return. */
 const HOME_ORDER = ["Surg_O&T", "Orthopaedics", "O&G", "Med", "Psy", "FamilyMedicine", "Paed", MIXED_KEY];
+const HOME_CARD_ORDER_KEY = "hku_mbbs_home_order_v1";
+const HOME_CARD_DRAG_LABELS = {
+  "Surg_O&T": "Surgery", "Orthopaedics": "Orthopedics and Traumatology", "O&G": "Obstetrics and Gynecology",
+  "Med": "Medicine", "Psy": "Psychiatry", "FamilyMedicine": "Family Medicine", "Paed": "Pediatrics", [MIXED_KEY]: "Review"
+};
+const HOME_CARD_GRIP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="6" r="1.5"/><circle cx="16" cy="6" r="1.5"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/></svg>';
+function homeCardOrderBase(){
+  const order = HOME_ORDER.filter(k => k === MIXED_KEY || AREAS.some(a => a.key === k));
+  AREAS.forEach(a => { if(!order.includes(a.key)) order.push(a.key); });
+  return order;
+}
+function homeCardOrder(){
+  const base = homeCardOrderBase();
+  let saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(HOME_CARD_ORDER_KEY) || "null"); }catch(error){ saved = null; }
+  if(!Array.isArray(saved)) return base;
+  const order = [];
+  saved.forEach(key => {
+    if(typeof key === "string" && base.includes(key) && !order.includes(key)) order.push(key);
+  });
+  base.forEach(key => { if(!order.includes(key)) order.push(key); });
+  return order;
+}
+function homeCardGripHtml(key){
+  const label = HOME_CARD_DRAG_LABELS[key] || key;
+  return `<button class="card-grip" type="button" aria-label="Reorder ${esc(label)}" title="Drag to reorder" aria-describedby="homeCardReorderHelp">${HOME_CARD_GRIP_ICON}</button>`;
+}
+function saveHomeCardOrder(){
+  const grid = $("categoryCards")?.querySelector(".halo-row");
+  if(!grid) return;
+  const base = homeCardOrderBase();
+  const keys = Array.from(grid.children).filter(el => el.classList.contains("category-card")).map(el => el.dataset.cardArea);
+  if(keys.length !== base.length || new Set(keys).size !== keys.length || keys.some(key => !base.includes(key))) return;
+  try{ localStorage.setItem(HOME_CARD_ORDER_KEY, JSON.stringify(keys)); }catch(error){}
+}
 /* The band's bloom: the same five-petal rose the theme is drawn with. */
 const HUB_FLOWER = '<svg class="hub-flower" viewBox="0 0 64 64" fill="none" stroke="currentColor"'
   + ' stroke-width="2.1" stroke-linejoin="round" aria-hidden="true">'
@@ -8665,15 +8750,14 @@ function showCategories(){
         <span class="category-hairline" aria-hidden="true"></span>
         <span class="category-enter">Enter specialty →</span>
       </button>
+      ${homeCardGripHtml(area.key)}
     </div>`;
   };
-  const order = HOME_ORDER.filter(k => k === MIXED_KEY || AREAS.some(a => a.key === k));
-  AREAS.forEach(a => { if(!order.includes(a.key)) order.push(a.key); });
+  const order = homeCardOrder();
   const cards = order.map(k => k === MIXED_KEY ? mixedCardHtml() : cardOf(AREAS.find(a => a.key === k)));
   $("categoryCards").innerHTML =
       hubBandHtml()
-    + '<div class="halo-row">' + cards.slice(0, 4).join("") + '</div>'
-    + '<div class="halo-row">' + cards.slice(4).join("") + '</div>';
+    + '<div class="halo-row" role="list" aria-label="Specialties and review">' + cards.join("") + '</div>';
   wireHubBand();
   $("categoryCards").querySelectorAll("[data-category]").forEach(button => {
     button.addEventListener("click", () => {
@@ -9973,6 +10057,385 @@ migrateTopicStorage();
 showCategories();
 $("passwordInput").focus();
 
+</script>
+
+
+<script>
+(() => {
+  const container = document.getElementById("categoryCards");
+  if (!container) return;
+  const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cardsIn = grid => Array.from(grid.children).filter(el => el.classList && el.classList.contains("category-card"));
+  const titleOf = card => (card.querySelector(".category-title")?.textContent || "").replace(/\s+/g, " ").trim();
+  const announce = text => {
+    const el = document.getElementById("homeCardReorderStatus");
+    if (el) el.textContent = text;
+  };
+  const saveOrder = () => {
+    if (typeof saveHomeCardOrder === "function") saveHomeCardOrder();
+  };
+
+  /* Core FLIP reorder. Reads rects only on slot changes, animates transform only. */
+  function reorderCard(grid, card, target, { animateCard = true } = {}) {
+    const list = cardsIn(grid);
+    const current = list.indexOf(card);
+    if (current < 0 || target < 0 || target >= list.length || target === current) return false;
+    const animated = animateCard ? list : list.filter(el => el !== card);
+    const reduce = reduceMotion();
+    const first = reduce ? null : new Map(animated.map(el => [el, el.getBoundingClientRect()]));
+
+    if (!reduce) {
+      animated.forEach(el => {
+        if (el._flip) {
+          el._flip.cancel();
+          el._flip = null;
+        }
+      });
+    }
+
+    const without = list.filter(el => el !== card);
+    grid.insertBefore(card, without[target] || null);
+
+    if (!reduce) {
+      const second = new Map(animated.map(el => [el, el.getBoundingClientRect()]));
+      animated.forEach(el => {
+        const a = first.get(el);
+        const b = second.get(el);
+        const dx = a.left - b.left;
+        const dy = a.top - b.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        el.style.willChange = "transform";
+        const anim = el.animate(
+          [
+            { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+            { transform: "translate3d(0, 0, 0)" }
+          ],
+          { duration: 360, easing: "cubic-bezier(.22,.9,.26,1)" }
+        );
+        el._flip = anim;
+        anim.onfinish = () => {
+          if (el._flip === anim) {
+            el._flip = null;
+            el.style.willChange = "";
+          }
+        };
+      });
+    }
+    return true;
+  }
+
+  function columnCount(grid) {
+    const lefts = new Set(cardsIn(grid).map(el => Math.round(el.getBoundingClientRect().left)));
+    return Math.max(1, lefts.size);
+  }
+
+  /* Clicking a grip does nothing; a drag suppresses the card-open click on release. */
+  let suppressClick = false;
+  container.addEventListener("click", event => {
+    if (!suppressClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
+  /* Keyboard reorder via the grip. */
+  container.addEventListener("keydown", event => {
+    const grip = event.target.closest(".card-grip");
+    if (!grip) return;
+    const key = event.key;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) return;
+    event.preventDefault();
+    const card = grip.closest(".category-card");
+    const grid = card && card.closest(".halo-row");
+    if (!card || !grid) return;
+    const list = cardsIn(grid);
+    const current = list.indexOf(card);
+    const cols = columnCount(grid);
+    const delta = key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : key === "ArrowUp" ? -cols : cols;
+    const target = current + delta;
+    if (target < 0 || target >= list.length) return;
+    if (reorderCard(grid, card, target, { animateCard: true })) {
+      saveOrder();
+      announce(`${titleOf(card)} moved to position ${target + 1} of ${list.length}.`);
+    }
+  });
+
+  /* Pointer drag */
+  let drag = null;
+  let settling = false;
+  let rafId = 0;
+
+  function onPointerDown(event) {
+    if (settling || drag) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const card = event.target.closest(".category-card");
+    if (!card || card.classList.contains("is-ghost")) return;
+    if (event.target.closest("a, input, select, textarea, details, summary")) return;
+    const grid = card.closest(".halo-row");
+    if (!grid || card.parentElement !== grid) return;
+    const grip = event.target.closest(".card-grip");
+    const touchLike = event.pointerType === "touch" || event.pointerType === "pen";
+    if (touchLike && !grip) return;
+
+    drag = {
+      grid,
+      card,
+      pointerId: event.pointerId,
+      pointerType: event.pointerType || "mouse",
+      startX: event.clientX,
+      startY: event.clientY,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      started: false,
+      ghost: null,
+      slots: [],
+      gridDocLeft: 0,
+      gridDocTop: 0,
+      startLeft: 0,
+      startTop: 0,
+      ghostX: 0,
+      ghostY: 0,
+      tilt: 0,
+      scale: 1,
+      lift: 0,
+      prevClientX: event.clientX,
+      lastFrame: 0,
+      currentTarget: 0
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+  }
+
+  function beginDrag(event) {
+    const d = drag;
+    if (!d) return;
+    d.started = true;
+    const grid = d.grid;
+    const card = d.card;
+    const list = cardsIn(grid);
+
+    const ghost = card.cloneNode(true);
+    ghost.classList.remove("is-placeholder");
+    ghost.classList.add("is-ghost");
+    ghost.removeAttribute("id");
+    ghost.removeAttribute("data-card-area");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.querySelectorAll("button, [tabindex]").forEach(el => {
+      el.tabIndex = -1;
+      el.setAttribute("aria-hidden", "true");
+    });
+
+    card.classList.add("is-placeholder");
+    card.setAttribute("aria-hidden", "true");
+    grid.classList.add("is-dragging");
+    document.body.classList.add("is-reordering");
+
+    const gridRect = grid.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    d.slots = list.map(el => {
+      const r = el.getBoundingClientRect();
+      return {
+        left: r.left - gridRect.left,
+        top: r.top - gridRect.top,
+        w: r.width,
+        h: r.height
+      };
+    });
+    d.gridDocLeft = gridRect.left + window.scrollX;
+    d.gridDocTop = gridRect.top + window.scrollY;
+    d.startLeft = cardRect.left;
+    d.startTop = cardRect.top;
+    d.ghostX = cardRect.left;
+    d.ghostY = cardRect.top;
+    d.scale = 1;
+    d.lift = 0;
+    d.tilt = 0;
+    d.currentTarget = list.indexOf(card);
+
+    ghost.style.width = cardRect.width + "px";
+    ghost.style.height = cardRect.height + "px";
+    ghost.style.transform = `translate3d(${cardRect.left}px, ${cardRect.top}px, 0) scale(1)`;
+    container.appendChild(ghost);
+    d.ghost = ghost;
+
+    try { grid.setPointerCapture(d.pointerId); } catch (error) {}
+    d.lastFrame = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function nearestSlot(d) {
+    const gridLeft = d.gridDocLeft - window.scrollX;
+    const gridTop = d.gridDocTop - window.scrollY;
+    const px = d.clientX - gridLeft;
+    const py = d.clientY - gridTop;
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < d.slots.length; i++) {
+      const slot = d.slots[i];
+      const dx = px - (slot.left + slot.w / 2);
+      const dy = py - (slot.top + slot.h / 2);
+      const dist = dx * dx + dy * dy;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function onPointerMove(event) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    drag.clientX = event.clientX;
+    drag.clientY = event.clientY;
+    if (!drag.started) {
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      const threshold = drag.pointerType === "mouse" ? 6 : 8;
+      if (Math.hypot(dx, dy) < threshold) return;
+      beginDrag(event);
+    }
+    event.preventDefault();
+  }
+
+  function tick(now) {
+    if (!drag || !drag.started) return;
+    const d = drag;
+    const dt = Math.min(34, Math.max(1, now - (d.lastFrame || now)));
+    d.lastFrame = now;
+
+    /* Gentle edge auto-scroll while dragging, especially useful on phones. */
+    const edge = Math.min(92, window.innerHeight * 0.18);
+    let scrollSpeed = 0;
+    if (d.clientY < edge) scrollSpeed = -(1 - Math.max(0, d.clientY) / edge);
+    else if (d.clientY > window.innerHeight - edge) scrollSpeed = (d.clientY - (window.innerHeight - edge)) / edge;
+    scrollSpeed = Math.max(-1, Math.min(1, scrollSpeed));
+    if (scrollSpeed) window.scrollBy(0, scrollSpeed * 12 * (dt / 16.67));
+
+    const target = nearestSlot(d);
+    if (target !== d.currentTarget) {
+      reorderCard(d.grid, d.card, target, { animateCard: false });
+      d.currentTarget = target;
+    }
+
+    const gx = d.startLeft + (d.clientX - d.startX);
+    const gy = d.startTop + (d.clientY - d.startY);
+    const vx = d.clientX - d.prevClientX;
+    d.prevClientX = d.clientX;
+    let targetTilt = Math.max(-2.6, Math.min(2.6, vx * 0.32));
+    if (Math.abs(vx) < 0.2) targetTilt = 0;
+    d.tilt += (targetTilt - d.tilt) * Math.min(1, dt / 70);
+    d.lift = Math.min(1, d.lift + dt / 145);
+    const liftEase = 1 - Math.pow(1 - d.lift, 3);
+    d.scale = 1.012 + 0.028 * liftEase;
+    d.ghostX = gx;
+    d.ghostY = gy;
+    d.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) rotate(${d.tilt.toFixed(3)}deg) scale(${d.scale.toFixed(4)})`;
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function detachPointerListeners() {
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerCancel);
+  }
+
+  function onPointerUp(event) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.started) {
+      drag = null;
+      detachPointerListeners();
+      return;
+    }
+    drag.clientX = event.clientX;
+    drag.clientY = event.clientY;
+    finishDrag(event, false);
+  }
+
+  function onPointerCancel(event) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.started) {
+      drag = null;
+      detachPointerListeners();
+      return;
+    }
+    finishDrag(event, true);
+  }
+
+  function finishDrag(event, cancelled) {
+    const d = drag;
+    if (!d) return;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    detachPointerListeners();
+    try {
+      if (d.grid.hasPointerCapture && d.grid.hasPointerCapture(d.pointerId)) d.grid.releasePointerCapture(d.pointerId);
+    } catch (error) {}
+    drag = null;
+
+    /* Make sure the last pointer position is reflected before settling. */
+    if (!cancelled) {
+      const finalTarget = nearestSlot(d);
+      if (finalTarget !== d.currentTarget) {
+        reorderCard(d.grid, d.card, finalTarget, { animateCard: false });
+        d.currentTarget = finalTarget;
+      }
+      d.ghostX = d.startLeft + (d.clientX - d.startX);
+      d.ghostY = d.startTop + (d.clientY - d.startY);
+    }
+
+    const ghost = d.ghost;
+    const card = d.card;
+    const grid = d.grid;
+    const slot = card.getBoundingClientRect();
+    const from = `translate3d(${d.ghostX}px, ${d.ghostY}px, 0) rotate(${d.tilt.toFixed(3)}deg) scale(${d.scale.toFixed(4)})`;
+    const to = `translate3d(${slot.left}px, ${slot.top}px, 0) rotate(0deg) scale(1)`;
+    const reduce = reduceMotion();
+
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 0);
+
+    settling = true;
+    grid.classList.add("is-settling");
+
+    let done = false;
+    function restoreCard() {
+      if (done) return;
+      done = true;
+      if (ghost && ghost.parentNode) ghost.remove();
+      card.classList.remove("is-placeholder");
+      card.removeAttribute("aria-hidden");
+      grid.classList.remove("is-dragging", "is-settling");
+      document.body.classList.remove("is-reordering");
+      settling = false;
+      saveOrder();
+      const list = cardsIn(grid);
+      announce(`${titleOf(card)} moved to position ${list.indexOf(card) + 1} of ${list.length}.`);
+    }
+
+    if (reduce || !ghost) {
+      restoreCard();
+      return;
+    }
+
+    ghost.style.transform = from;
+    const settleAnim = ghost.animate(
+      [
+        { transform: from },
+        { transform: to }
+      ],
+      { duration: 270, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }
+    );
+    settleAnim.onfinish = restoreCard;
+    settleAnim.oncancel = restoreCard;
+    setTimeout(restoreCard, 340);
+  }
+
+  container.addEventListener("pointerdown", onPointerDown);
+  container.addEventListener("dragstart", event => event.preventDefault());
+})();
 </script>
 
 
