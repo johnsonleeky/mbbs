@@ -14,7 +14,11 @@
 <script>
 try{
   var t = localStorage.getItem("hku_mbbs_theme_v1");
-  var themeMeta = {rose:"#FFDFEC",teal:"#EEF3EA",forest:"#F2EADA",ocean:"#EDF3F2",vintage:"#F2E8DC",cosmic:"#0A0E16"};
+  if(t === "cosmic"){
+    t = "blurple";
+    try{ localStorage.setItem("hku_mbbs_theme_v1", t); }catch(e){}
+  }
+  var themeMeta = {rose:"#FFDFEC",teal:"#EEF3EA",forest:"#F2EADA",ocean:"#EDF3F2",vintage:"#F2E8DC",blurple:"#1A1B1E"};
   if(themeMeta[t]){
     /* Rose is the default theme and has no html[data-theme="rose"] block, so it
        must get its status-bar colour without the attribute. */
@@ -730,7 +734,7 @@ html.install-open, html.install-open body{overflow:hidden;overscroll-behavior:no
 .flag-current{background:var(--accent-soft);}
 .flag-panel button:focus-visible{outline:3px solid var(--accent);}
 .saved-highlight{background:#ffe58a; color:inherit; border-radius:2px; cursor:pointer;}
-html[data-theme="cosmic"] .saved-highlight{
+html[data-theme="blurple"] .saved-highlight{
   background:rgba(201,178,124,.28);
   background:color-mix(in srgb,var(--theme-gold) 28%,transparent);
   color:var(--ink);
@@ -1443,27 +1447,27 @@ html[data-theme="vintage"]{
   --theme-art-1:#1D2A44; --theme-art-2:#3C4F6B; --theme-art-3:#A9553B; --theme-art-4:#D89A72; --theme-art-5:#6B5A47;
   --theme-progress-1:#A9553B; --theme-progress-2:#D89A72;
 }
-html[data-theme="cosmic"]{
-  --bg:#11151C; --card:#1B2230; --ink:#EAEEF5; --muted:#A2ACBC; --line:#303A4A; --page-top:#0A0E16;
-  --pink:#9FB7D8; --pink-hover:#8DA9CE; --accent:#9FB7D8; --accent-2:#7FA8D8; --accent-soft:#253247;
-  --navy:#F4F7FB; --good:#8FC7A8; --good-soft:#1C3A2C; --bad:#DE8776; --bad-soft:#332015;
-  --warn:#D8A15A; --warn-soft:#332615; --chip:#253247;
-  --glass:rgba(27,34,48,.82); --glass-brd:#303A4A;
-  --glass-sheen:linear-gradient(150deg,rgba(27,34,48,.84),rgba(27,34,48,.66));
-  --glass-shadow:0 18px 40px -26px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06);
+html[data-theme="blurple"]{
+  --bg:#1E1F22; --card:#2B2D31; --ink:#DBDEE1; --muted:#B5BAC1; --line:#3A3D43; --page-top:#1A1B1E;
+  --pink:#8F9AFF; --pink-hover:#7D88FA; --accent:#8F9AFF; --accent-2:#B6BDFF; --accent-soft:#33364D;
+  --navy:#F2F3F5; --good:#7BD99C; --good-soft:#1F3A2D; --bad:#F28B8F; --bad-soft:#3E2428;
+  --warn:#F0B232; --warn-soft:#332810; --chip:#33364D;
+  --glass:rgba(49,51,56,.86); --glass-brd:#3A3D43;
+  --glass-sheen:linear-gradient(150deg,rgba(49,51,56,.94),rgba(43,45,49,.9));
+  --glass-shadow:0 18px 40px -26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.06);
   --glass-filter:blur(12px) saturate(120%);
-  --accent-grad:linear-gradient(135deg,#9FB7D8,#7FA8D8);
+  --accent-grad:linear-gradient(135deg,#5865F2,#4752C4);
   --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
-  --theme-bg-1:#0A0E16; --theme-bg-2:#111827; --theme-glow-1:rgba(31,42,68,.7); --theme-glow-2:rgba(201,178,124,.08);
-  --theme-mast-1:#0A0E16; --theme-mast-2:#1B2A44; --theme-mast-ink:#F4F7FB; --theme-mast-sub:#C3CEDC; --theme-mast-line:rgba(255,255,255,.18); --theme-mast-fade:10,14,22;
-  --theme-menu-bg:#9FB7D8; --theme-menu-ink:#0A0E16;
-  --theme-hero-1:#101827; --theme-hero-2:#1B2A44; --theme-hero-ink:#F4F7FB; --theme-hero-sub:#C3CEDC;
-  --theme-hero-chip-bg:rgba(255,255,255,.08); --theme-hero-chip-ink:#D4DFEC; --theme-hero-chip-line:rgba(255,255,255,.14);
-  --theme-hero-btn:#9FB7D8; --theme-hero-btn-ink:#0A0E16;
-  --theme-ring-1:#9FB7D8; --theme-ring-2:#C9B27C; --theme-ring-track:rgba(255,255,255,.12);
-  --theme-gold:#C9B27C; --theme-btn-ink:#0A0E16;
-  --theme-art-1:#9FB7D8; --theme-art-2:#7FA8D8; --theme-art-3:#C9B27C; --theme-art-4:#8FC7A8; --theme-art-5:#A2ACBC;
-  --theme-progress-1:#9FB7D8; --theme-progress-2:#C9B27C;
+  --theme-bg-1:#1A1B1E; --theme-bg-2:#1E1F22; --theme-glow-1:rgba(88,101,242,.12); --theme-glow-2:rgba(235,69,158,.05);
+  --theme-mast-1:#1E1F22; --theme-mast-2:#2B2D31; --theme-mast-ink:#DBDEE1; --theme-mast-sub:#B5BAC1; --theme-mast-line:rgba(255,255,255,.08); --theme-mast-fade:30,31,34;
+  --theme-menu-bg:#8F9AFF; --theme-menu-ink:#14151A;
+  --theme-hero-1:#2B2D31; --theme-hero-2:#25272C; --theme-hero-ink:#F2F3F5; --theme-hero-sub:#B5BAC1;
+  --theme-hero-chip-bg:rgba(255,255,255,.05); --theme-hero-chip-ink:#B6BDFF; --theme-hero-chip-line:rgba(255,255,255,.10);
+  --theme-hero-btn:#5865F2; --theme-hero-btn-ink:#FFFFFF;
+  --theme-ring-1:#8F9AFF; --theme-ring-2:#5865F2; --theme-ring-track:#232428;
+  --theme-gold:#F0B232; --theme-btn-ink:#14151A;
+  --theme-art-1:#8F9AFF; --theme-art-2:#5865F2; --theme-art-3:#F0B232; --theme-art-4:#7BD99C; --theme-art-5:#B5BAC1;
+  --theme-progress-1:#5865F2; --theme-progress-2:#8F9AFF;
 }
 
 /* ---- shared application overrides ---- */
@@ -2059,10 +2063,10 @@ html[data-theme] .hub-c .hub-ledger{background:radial-gradient(78% 170% at 0% 0%
 }
 
 /* Light alternate themes: white surfaces only, keeping theme text, borders and highlights. */
-html[data-theme]:not([data-theme="cosmic"]) .hub-c .hub-topics{background:#fff}
-html[data-theme]:not([data-theme="cosmic"]) #screen-quiz.card{background:#fff}
-html[data-theme]:not([data-theme="cosmic"]) #screen-quiz .opt:not(.selected):not(.correct):not(.wrong){background:#fff}
-html[data-theme]:not([data-theme="cosmic"]) #screen-quiz .expl-box{background:#fff}
+html[data-theme]:not([data-theme="blurple"]) .hub-c .hub-topics{background:#fff}
+html[data-theme]:not([data-theme="blurple"]) #screen-quiz.card{background:#fff}
+html[data-theme]:not([data-theme="blurple"]) #screen-quiz .opt:not(.selected):not(.correct):not(.wrong){background:#fff}
+html[data-theme]:not([data-theme="blurple"]) #screen-quiz .expl-box{background:#fff}
 
 /* Quiz utility and ghost buttons follow the active theme in every palette. */
 #screen-quiz .tool-btn{background:transparent;border-color:var(--line);color:var(--accent)}
@@ -2077,18 +2081,18 @@ html[data-theme]:not([data-theme="cosmic"]) #screen-quiz .expl-box{background:#f
 #screen-quiz .btn.ghost{background:var(--card);border-color:var(--line);color:var(--accent)}
 #screen-quiz .btn.ghost:hover,
 #screen-quiz .btn.ghost:focus-visible{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
-html:not([data-theme="cosmic"]) #screen-quiz .opt.correct{background:#DCFCE7;border-color:#16A34A;color:#14532D}
-html:not([data-theme="cosmic"]) #screen-quiz .opt.wrong{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
-html:not([data-theme="cosmic"]) #screen-quiz .opt.correct .letter{background:#16A34A;border-color:#16A34A;color:#fff}
-html:not([data-theme="cosmic"]) #screen-quiz .opt.wrong .letter{background:#DC2626;border-color:#DC2626;color:#fff}
-html:not([data-theme="cosmic"]) #screen-quiz .banner.good{background:#DCFCE7;border-color:#86EFAC;color:#14532D}
-html:not([data-theme="cosmic"]) #screen-quiz .banner.bad{background:#FEE2E2;border-color:#FCA5A5;color:#7F1D1D}
+html:not([data-theme="blurple"]) #screen-quiz .opt.correct{background:#DCFCE7;border-color:#16A34A;color:#14532D}
+html:not([data-theme="blurple"]) #screen-quiz .opt.wrong{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D}
+html:not([data-theme="blurple"]) #screen-quiz .opt.correct .letter{background:#16A34A;border-color:#16A34A;color:#fff}
+html:not([data-theme="blurple"]) #screen-quiz .opt.wrong .letter{background:#DC2626;border-color:#DC2626;color:#fff}
+html:not([data-theme="blurple"]) #screen-quiz .banner.good{background:#DCFCE7;border-color:#86EFAC;color:#14532D}
+html:not([data-theme="blurple"]) #screen-quiz .banner.bad{background:#FEE2E2;border-color:#FCA5A5;color:#7F1D1D}
 
-html:not([data-theme="cosmic"]) #screen-quiz .dock-flag{color:var(--muted)}
-html:not([data-theme="cosmic"]) #screen-quiz .dock-flag[aria-pressed="true"]{background:#F0E8EC;border-color:color-mix(in srgb,var(--ink) 32%,var(--line));color:var(--accent)}
+html:not([data-theme="blurple"]) #screen-quiz .dock-flag{color:var(--muted)}
+html:not([data-theme="blurple"]) #screen-quiz .dock-flag[aria-pressed="true"]{background:#F0E8EC;border-color:color-mix(in srgb,var(--ink) 32%,var(--line));color:var(--accent)}
 
 /* The progress card fades to white; the topic card stays white. */
-html:not([data-theme="cosmic"]) .hub-c .hub-ledger{
+html:not([data-theme="blurple"]) .hub-c .hub-ledger{
   background:
     radial-gradient(75% 150% at 0% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),
     linear-gradient(90deg,color-mix(in srgb,var(--accent) 10%,#fff) 0%,color-mix(in srgb,var(--accent) 4%,#fff) 55%,#fff 100%);
@@ -2111,7 +2115,7 @@ html:not([data-theme="cosmic"]) .hub-c .hub-ledger{
   animation:resumeTextShimmer 12s linear infinite .35s;
 }
 html[data-theme] #hubResume .hub-resume-text{--hub-base:var(--theme-hero-btn-ink);--hub-highlight:#FFFDF8}
-html[data-theme="cosmic"] #hubResume .hub-resume-text{--hub-highlight:var(--theme-gold)}
+html[data-theme="blurple"] #hubResume .hub-resume-text{--hub-highlight:var(--accent-2)}
 /* Teal: Resume matches the gold menu circle */
 html[data-theme="teal"] .hub-actions #hubResume{
   background:var(--theme-menu-bg);color:var(--theme-menu-ink);
@@ -2651,6 +2655,17 @@ button,.opt{touch-action:manipulation;}
   .mock-saq-hero{align-items:flex-start;flex-direction:column;gap:10px;}
   .mock-saq-hero .btn{width:100%;}
 }
+
+/* Blurple Classic: Blurple gradient actions carry white labels; solid periwinkle controls use dark ink. */
+html[data-theme="blurple"] .btn,
+html[data-theme="blurple"] .pc-key,
+html[data-theme="blurple"] .review-mode-btn[aria-selected="true"],
+html[data-theme="blurple"] .pc-run-start,
+html[data-theme="blurple"] #screen-quiz .btn.quiz-primary{color:#FFFFFF;}
+html[data-theme="blurple"] .specialty-tabs .btn[aria-selected="true"],
+html[data-theme="blurple"] .report-tag[aria-checked="true"],
+html[data-theme="blurple"] .year-filter-badge,
+html[data-theme="blurple"] .saq-progress-dot.done{color:var(--theme-btn-ink);}
 
 /* ---------- home card reorder ---------- */
 .card-reorder-help{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
@@ -3261,6 +3276,11 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
       <button class="btn ghost small" id="btnCloseChangeLog" type="button">Close</button>
     </div>
     <div class="guide-body">
+      <h4>21 Dec 2026</h4>
+      <ul>
+        <li>Changes to the dark theme.</li>
+      </ul>
+
       <h4>20 Dec 2026</h4>
       <ul>
         <li>Aligned hub topic titles and mobile stats.</li>
@@ -7235,10 +7255,16 @@ const THEMES = [
   { id: "forest", name: "Forest & Parchment", tag: "warm", meta: "#F2EADA", colors: ["#2D4A36", "#C49B4F", "#E9EDDD", "#F5F0E4"] },
   { id: "ocean", name: "Ocean & Sand", tag: "cool", meta: "#EDF3F2", colors: ["#1E4E6B", "#E7D7B8", "#E2EFF1", "#F3F5F2"] },
   { id: "vintage", name: "Deep Vintage", tag: "vintage", meta: "#F2E8DC", colors: ["#1D2A44", "#A9553B", "#D89A72", "#F4EEE6"] },
-  { id: "cosmic", name: "Cosmic", tag: "dark", meta: "#0A0E16", colors: ["#0A0E16", "#9FB7D8", "#C9B27C", "#1B2230"] }
+  { id: "blurple", name: "Blurple Classic", tag: "dark", meta: "#1A1B1E", colors: ["#1E1F22", "#5865F2", "#8F9AFF", "#2B2D31"] }
 ];
-function themeById(id){ return THEMES.find(item => item.id === id) || THEMES[0]; }
-function currentTheme(){ return document.documentElement.dataset.theme || "rose"; }
+function themeById(id){
+  if(id === "cosmic") id = "blurple";
+  return THEMES.find(item => item.id === id) || THEMES[0];
+}
+function currentTheme(){
+  const id = document.documentElement.dataset.theme || "rose";
+  return id === "cosmic" ? "blurple" : id;
+}
 
 /* The iOS status bar is painted with theme-color, so it has to follow whatever
    actually sits at the top of the page: the page top normally, and whatever
