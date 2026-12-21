@@ -1050,6 +1050,11 @@ header.top{
 }
 .hub-flower-button:active{cursor:grabbing;}
 .hub-flower-button:focus-visible{outline:3px solid var(--accent-soft); outline-offset:3px;}
+.hub-flower .hub-tree-star{fill:var(--theme-gold,#A57B32); stroke:currentColor; stroke-width:1.35; stroke-linejoin:round;}
+.hub-flower .hub-tree-bauble{stroke:none;}
+.hub-flower .hub-tree-bauble.gold{fill:var(--theme-gold,#A57B32);}
+.hub-flower .hub-tree-bauble.red{fill:var(--bad,#dc2626);}
+.hub-flower .hub-tree-bauble.green{fill:var(--good,#16a34a);}
 @keyframes hubRingDraw{from{stroke-dashoffset:100;} to{stroke-dashoffset:var(--hub-ring-target,28);}}
 @keyframes hubRibbonDraw{from{stroke-dashoffset:100;} to{stroke-dashoffset:var(--hub-ring-target,28);}}
 @keyframes hubFlowerIn{
@@ -5256,13 +5261,25 @@ function saveHomeCardOrder(){
   if(keys.length !== base.length || new Set(keys).size !== keys.length || keys.some(key => !base.includes(key))) return;
   try{ localStorage.setItem(HOME_CARD_ORDER_KEY, JSON.stringify(keys)); }catch(error){}
 }
-/* The band's bloom: the same five-petal rose the theme is drawn with. */
+/* Original hub spinner: the five-petal rose. Kept intact for reverting after the holidays. */
 const HUB_FLOWER = '<svg class="hub-flower" viewBox="0 0 64 64" fill="none" stroke="currentColor"'
   + ' stroke-width="2.1" stroke-linejoin="round" aria-hidden="true">'
   + '<g transform="translate(32 32)">'
   + '<ellipse rx="6.1" ry="11.4" cy="-12"/><ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(72)"/>'
   + '<ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(144)"/><ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(216)"/>'
   + '<ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(288)"/><circle r="3.1"/></g></svg>';
+/* Classic Pine: temporary Christmas hub spinner, same line weight and 58px box as the flower. */
+const HUB_CHRISTMAS_TREE = '<svg class="hub-flower hub-christmas-tree" viewBox="0 0 64 64" fill="none" stroke="currentColor"'
+  + ' stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<path d="M32 15.5 L22.4 28.2 H27.3 L16.8 41 H22.2 L11.6 54 H27 V58 H37 V54 H52.4 L41.8 41 H47.2 L36.7 28.2 H41.6 Z"/>'
+  + '<path class="hub-tree-star" d="M32 4.4 L33.6 7.7 L37.3 8.2 L34.6 10.8 L35.3 14.5 L32 12.8 L28.7 14.5 L29.4 10.8 L26.7 8.2 L30.4 7.7 Z"/>'
+  + '<circle class="hub-tree-bauble gold" cx="32" cy="26" r="1.8"/>'
+  + '<circle class="hub-tree-bauble red" cx="27" cy="39" r="1.8"/>'
+  + '<circle class="hub-tree-bauble green" cx="36.5" cy="46" r="1.8"/>'
+  + '</svg>';
+/* Active hub spinner. Revert after Christmas: set HUB_SPINNER_ICON = HUB_FLOWER and HUB_SPINNER_LABEL = "Spin the flower". */
+const HUB_SPINNER_ICON = HUB_CHRISTMAS_TREE;
+const HUB_SPINNER_LABEL = "Spin the Christmas tree";
 /* Where the reader is, at a glance: how much of the bank has been
    attempted, what the revision sets hold, how many runs are paused, and
    and the one action there is - back into the newest paused run, named
@@ -5287,7 +5304,7 @@ function hubBandHtml(){
           <circle class="fill" cx="70" cy="70" r="62" pathLength="100"/>
           <circle class="fill ribbon" cx="70" cy="70" r="55" pathLength="100"/>
         </svg>
-        <button class="hub-flower-button" id="hubFlowerSpin" type="button" aria-label="Spin the flower" title="Click to spin">${HUB_FLOWER}</button>
+        <button class="hub-flower-button" id="hubFlowerSpin" type="button" aria-label="${HUB_SPINNER_LABEL}" title="Click to spin">${HUB_SPINNER_ICON}</button>
       </div>
       <div class="hub-figures"><b>${done.toLocaleString()}</b><span>of ${total.toLocaleString()} questions attempted</span></div>
       <div class="hub-chips">
