@@ -3048,7 +3048,6 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
 
 <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="quiz-status">
-      <span class="score-so-far" id="scoreSoFar"></span>
       <span class="quiz-status-tools">
         <span id="annotationStatus" role="status"></span>
         <span id="autosaveStatus" class="autosave-status">Autosave every 5 seconds</span>
@@ -5640,9 +5639,6 @@ function updateNavigation(){
     ? queue.filter(i => { const q = QS()[i]; return q.written ? writtenDraftComplete(q) : !!answers[q.n]; }).length
     : queue.filter(i => checked[QS()[i].n]).length;
   $("progressFill").style.width = (completed / queue.length * 100) + "%";
-  $("scoreSoFar").textContent = mock
-    ? `${completed} of ${queue.length} answered · answers hidden until submission`
-    : `${completed} of ${queue.length} checked · ${queue.length - completed} unanswered`;
   $("btnBack").disabled = idx === 0;
   $("jumpInput").value = String(idx + 1);
   $("jumpInput").setAttribute("aria-invalid", "false");
@@ -5954,7 +5950,7 @@ function renderQ(){
   $("qNum").setAttribute("aria-label", `Question ${idx+1} of ${queue.length}${kind}`);
   const yearLabel = questionYearLabel(q);
   $("qTopic").innerHTML = yearLabel
-    ? `<span class="topic-full">Year examined · ${esc(yearLabel)}</span><span class="topic-compact">${esc(yearLabel)}</span>`
+    ? `<span class="topic-full">${esc(yearLabel)}</span><span class="topic-compact">${esc(yearLabel)}</span>`
     : `<span class="topic-full">Year examined</span><span class="topic-compact">Year</span>`;
   $("qTopic").setAttribute("aria-label", yearLabel ? `Year examined: ${yearLabel}` : "Year examined");
   $("qStem").textContent = q.stem;
