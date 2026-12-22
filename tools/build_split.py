@@ -300,7 +300,7 @@ def main() -> None:
     if "data:image/" in app_json:
         fail("image data still present after replacing assets")
 
-    split_html = html[: match.start(2)] + app_json + html[match.end(2) :]
+    split_html = html[: match.start()] + '<script src="app-data.js"></script>' + html[match.end() :]
 
     if "function imageAttrs(" not in split_html:
         fail("imageAttrs helper not found; master markup may have changed")
@@ -317,6 +317,8 @@ def main() -> None:
 
     index_path = out / "index.html"
     index_path.write_bytes(split_html.encode("utf-8"))
+    data_path = out / "app-data.js"
+    data_path.write_text("window.APP_DATA = " + app_json + ";\n", encoding="utf-8")
     (out / ".nojekyll").write_bytes(b"")
     (out / "robots.txt").write_text(
         "User-agent: *\nDisallow: /\n",
@@ -326,6 +328,7 @@ def main() -> None:
     saved_pct = 100 * (1 - figure_bytes / original_figure_bytes) if original_figure_bytes else 0
     print(f"Split  : {index_path}")
     print(f"HTML   : {index_path.stat().st_size:,} bytes")
+    print(f"Data   : {data_path.name} ({data_path.stat().st_size:,} bytes)")
     print(
         f"Figures: {len(assets)} files + {variant_count} responsive variants, "
         f"{figure_bytes / 1_000_000:.1f} MB "
@@ -339,7 +342,7 @@ def main() -> None:
         if zip_path.exists():
             zip_path.unlink()
         # Zip only the published site, never tools/README/.git or the zip itself.
-        site_files = [index_path, out / ".nojekyll", out / "robots.txt"]
+        site_files = [index_path, data_path, out / ".nojekyll", out / "robots.txt"]
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in site_files:
                 archive.write(
