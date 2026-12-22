@@ -10199,9 +10199,6 @@ function setQuestionFlag(key, number, flag){
   if(flag) flags[number] = true;
   else delete flags[number];
   if(!writeAnnotations(key, "flags", flags)) return;
-  if(!narrowScreen.matches){
-    annotationMessage(flag ? "Question flagged and saved." : "Question unflagged.");
-  }
   if(part && part.key === key && !$("screen-quiz").classList.contains("hidden")) refreshQuestionFlag();
   if(flagPanelPart) renderFlagList();
   const count = flaggedQuestions(key).length;
