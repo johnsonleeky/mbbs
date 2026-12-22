@@ -3315,7 +3315,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
       <h4>Notes, flags and reports</h4>
       <ul>
         <li><b>Notes</b> autosave and can be moved or resized.</li>
-        <li>Selected question text can be saved as a highlight.</li>
+        <li>Selected question and SAQ text can be saved as a highlight.</li>
         <li><b>Flag</b> marks questions for later review; flags stay until removed.</li>
         <li><b>Report Issue</b> sends problems with quick tags and remembers earlier reports.</li>
         <li><b>Text Settings</b> adjusts text size and line spacing.</li>
@@ -6800,7 +6800,7 @@ function renderSaqWorkspace(q, opts={}){
     const stepImages = (step.images || []).map(src => figureHtml(src, `Figure for question ${index + 1}`, "", true)).join("");
     const stepNotes = (step.missingImages || []).map(devNote).join("");
     return `<div class="saq-question">
-      <div class="saq-qtitle"><span class="saq-qnum">Q${index + 1}</span><span>${esc(cleanSaqQuestion(step.q))}</span></div>
+      <div class="saq-qtitle"><span class="saq-qnum">Q${index + 1}</span><span class="saq-qtext">${esc(cleanSaqQuestion(step.q))}</span></div>
       ${stepNotes}
       ${stepImages}
       <textarea class="saq-entry" data-saq-i="${index}" aria-label="${esc(cleanSaqQuestion(step.q))}"${index === 0 ? ' placeholder="Write or think through your answer (saved with this session)."' : ""}></textarea>
@@ -7615,7 +7615,7 @@ function openMockSaqReview(rec){
       const ai = String(step.ai || "").trim();
       const why = String(step.why || "").trim();
       return `<div class="mock-review-q">
-        <div class="saq-qtitle"><span class="saq-qnum">Q${index + 1}</span><span>${esc(cleanSaqQuestion(step.q))}</span></div>
+        <div class="saq-qtitle"><span class="saq-qnum">Q${index + 1}</span><span class="saq-qtext">${esc(cleanSaqQuestion(step.q))}</span></div>
         <div class="mock-compare-tabs" role="tablist" aria-label="Answer comparison">
           <button type="button" class="mock-compare-tab active" data-compare-tab="user" role="tab" aria-selected="true">Your answer</button>
           <button type="button" class="mock-compare-tab" data-compare-tab="source" role="tab" aria-selected="false">Source</button>
@@ -10402,6 +10402,23 @@ function highlightFields(){
   $("qOpts").querySelectorAll(".opt").forEach(button => { fields["option-" + button.dataset.l] = button.querySelector(".txt"); });
   const explanation = $("feedbackZone").querySelector(".expl");
   if(explanation) fields.explanation = explanation;
+  const workspace = $("saqWorkspace");
+  if(workspace && !workspace.classList.contains("hidden")){
+    const scenario = workspace.querySelector(".saq-scenario-text");
+    if(scenario) fields["saq-scenario"] = scenario;
+    workspace.querySelectorAll(".saq-question").forEach((step, index) => {
+      const questionText = step.querySelector(".saq-qtext");
+      if(questionText) fields["saq-question-" + index] = questionText;
+      step.querySelectorAll(".saq-answer-group").forEach(group => {
+        const isAi = !!group.querySelector(".saq-label.ai");
+        const kind = isAi ? "ai" : "source";
+        const text = group.querySelector(".saq-text");
+        if(text) fields["saq-" + kind + "-" + index] = text;
+        const why = group.querySelector(".saq-ai-reason");
+        if(why) fields["saq-why-" + index] = why;
+      });
+    });
+  }
   return fields;
 }
 function textNodes(root){
@@ -10552,7 +10569,6 @@ function saveSelectedHighlight(remove=false){
   window.getSelection().removeAllRanges();
   dismissHighlightPopup();
   applySavedHighlights();
-  annotationMessage(remove ? "Highlight removed." : "Highlight saved. Select it again or click it to remove.");
 }
 
 function toggleCurrentQuestionFlag(){
