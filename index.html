@@ -1149,9 +1149,37 @@ header.top{
 #passwordGate{padding:0; overflow:hidden;}
 #passwordGate .auth-loading{display:none; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; width:min(280px,70%); color:var(--muted); font-size:13px; font-weight:700; line-height:1.5; text-align:center;}
 #passwordGate:not(.auth-ready) #passwordForm{visibility:hidden;}
-#passwordGate:not(.auth-ready) .auth-loading{display:block;}
+#passwordGate:not(.auth-ready) .auth-loading{display:none;}
 #passwordGate.auth-failed #passwordForm{visibility:hidden;}
 #passwordGate.auth-failed .auth-loading{display:block; color:var(--bad);}
+/* Branded skeleton while Firebase initializes the sign-in card. */
+#passwordGate .auth-skeleton{
+  --sk-base:color-mix(in srgb,var(--ink) 10%,transparent);
+  --sk-strong:color-mix(in srgb,var(--ink) 15%,transparent);
+  --sk-shine:rgba(255,255,255,.7);
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1;
+  width:min(338px,46.3cqw); display:none; pointer-events:none; text-align:center;
+}
+html[data-theme="blurple"] #passwordGate .auth-skeleton{
+  --sk-base:rgba(255,255,255,.09); --sk-strong:rgba(255,255,255,.14); --sk-shine:rgba(255,255,255,.17);
+}
+#passwordGate:not(.auth-ready):not(.auth-failed) .auth-skeleton{display:block;}
+#passwordGate .auth-skeleton .lock-title{margin-bottom:18px;}
+#passwordGate .sk-block{position:relative; overflow:hidden; background:var(--sk-base); border-radius:999px;}
+#passwordGate .sk-field{height:51px; width:100%;}
+#passwordGate .sk-field + .sk-field{margin-top:10px;}
+#passwordGate .sk-switch{height:48px; width:100%; margin-top:44px;}
+#passwordGate .sk-forgot{height:27px; margin-top:10px; display:flex; align-items:center; justify-content:center; overflow:visible;}
+#passwordGate .sk-forgot-bar{position:relative; overflow:hidden; width:120px; height:13px; border-radius:999px; background:var(--sk-base);}
+#passwordGate .sk-shimmer::after{
+  content:""; position:absolute; inset:0; transform:translateX(-105%);
+  background:linear-gradient(100deg,transparent 18%,var(--sk-shine) 50%,transparent 82%);
+  animation:skSweep 1.8s cubic-bezier(.4,0,.2,1) infinite; animation-delay:var(--d,0s);
+}
+@keyframes skSweep{to{transform:translateX(105%);}}
+@media (max-width:640px){#passwordGate .auth-skeleton{width:min(300px,75.7cqw);}}
+@media (max-width:460px){#passwordGate .auth-skeleton{width:min(286px,75.7cqw);}}
+@media (prefers-reduced-motion: reduce){#passwordGate .sk-shimmer::after{animation:none;}}
 #passwordGate .pw-scene{
   position:relative; width:min(760px,100%,calc(84vh * 760 / 520)); aspect-ratio:760/520;
   display:flex; align-items:center; justify-content:center; container-type:inline-size;
@@ -2767,6 +2795,17 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
     <button class="btn" id="btnUnlock" type="submit">Unlock →</button>
     <noscript>JavaScript must be enabled to unlock and use this quiz.</noscript>
   </form>
+  <div class="auth-skeleton" role="status">
+    <span class="search-sr-only">Loading sign-in…</span>
+    <div class="lock-title" aria-hidden="true">
+      <span class="lt-4-top"><span>HKU</span><span class="lt-4-mbbs">MBBS</span></span>
+      <span class="lt-4-bottom"><span class="lt-4-rule"></span><span>Question Bank</span><span class="lt-4-rule"></span></span>
+    </div>
+    <div class="sk-block sk-field sk-shimmer" style="--d:-.10s" aria-hidden="true"></div>
+    <div class="sk-block sk-field sk-shimmer" style="--d:-.24s" aria-hidden="true"></div>
+    <div class="sk-block sk-switch sk-shimmer" style="--d:-.38s" aria-hidden="true"></div>
+    <div class="sk-forgot" aria-hidden="true"><span class="sk-forgot-bar sk-shimmer" style="--d:-.52s"></span></div>
+  </div>
   <div class="auth-loading" role="status">Loading sign-in…</div>
   </div>
 </div>
