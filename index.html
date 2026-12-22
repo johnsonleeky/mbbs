@@ -10976,12 +10976,27 @@ $("passwordInput").focus();
     form.requestSubmit(submitButton);
   });
 
+  let resetHintTimer = null;
+  function clearResetHint() {
+    if (resetHintTimer) {
+      clearTimeout(resetHintTimer);
+      resetHintTimer = null;
+    }
+    if (errorEl.textContent === "Enter your email first.") setError("");
+  }
+  emailInput.addEventListener("input", clearResetHint);
   form.querySelector("#btnAuthReset").addEventListener("click", async () => {
     const email = emailInput.value.trim();
     if (!email) {
+      clearResetHint();
       setError("Enter your email first.");
+      resetHintTimer = setTimeout(() => {
+        resetHintTimer = null;
+        if (errorEl.textContent === "Enter your email first.") setError("");
+      }, 4000);
       return;
     }
+    clearResetHint();
     try {
       await auth.sendPasswordResetEmail(email);
       setError("Password reset email sent. Check your inbox.");
