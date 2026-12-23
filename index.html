@@ -2475,19 +2475,19 @@ button,.opt{touch-action:manipulation;}
   #categoryCards .category-title br{display:none;}
   #screen-categories .disclaimer{display:none;}
 
-  .hub-band{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-areas:"medal figures" "medal chips" "actions actions";gap:2px 10px;padding:12px 14px;min-height:100px;align-items:center;align-content:center;justify-content:stretch;text-align:left;}
-  .hub-band .hub-medal{grid-area:medal;width:48px;height:48px;align-self:center;}
-  .hub-band .hub-flower-button{width:44px;height:44px;}
-  .hub-band .hub-flower{width:28px;height:28px;}
-  .hub-band .hub-figures{grid-area:figures;flex-direction:row;align-items:baseline;gap:5px;text-align:left;min-width:0;}
+  .hub-band{display:grid;grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"medal figures" "medal chips" "medal actions";gap:4px 12px;padding:12px;min-height:114px;align-items:center;align-content:stretch;justify-content:stretch;text-align:left;}
+  .hub-band .hub-medal{grid-area:medal;width:86px;height:86px;align-self:center;}
+  .hub-band .hub-flower-button{width:52px;height:52px;}
+  .hub-band .hub-flower{width:46px;height:46px;}
+  .hub-band .hub-figures{grid-area:figures;flex-direction:row;align-items:baseline;justify-content:center;gap:5px;text-align:center;min-width:0;}
   .hub-band .hub-figures b{font-size:24px;line-height:1;letter-spacing:-.02em;}
-  .hub-band .hub-figures span{font-size:10.5px;line-height:1.2;}
-  .hub-band .hub-chips{grid-area:chips;display:flex;flex-wrap:nowrap;gap:0;justify-content:flex-start;margin-top:1px;min-width:0;overflow:hidden;}
+  .hub-band .hub-figures span{font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hub-band .hub-chips{grid-area:chips;display:flex;flex-wrap:nowrap;gap:0;justify-content:center;margin-top:0;min-width:0;overflow:hidden;}
   html[data-theme] .hub-band .hub-chip,
   .hub-band .hub-chip{font-size:9.5px;padding:0;border:0;border-radius:0;background:none;color:var(--theme-hero-sub,var(--muted));font-weight:600;line-height:1.3;white-space:nowrap;}
   .hub-band .hub-chip + .hub-chip::before{content:"·";margin:0 4px;opacity:.75;}
-  .hub-band .hub-actions{grid-area:actions;width:100%;margin:2px 0 0;display:block;}
-  .hub-band #hubResume{width:100%;min-height:46px;padding:5px 12px;border-radius:10px;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;line-height:1.15;}
+  .hub-band .hub-actions{grid-area:actions;align-self:end;width:100%;margin:0;display:flex;align-items:flex-end;min-height:0;}
+  .hub-band #hubResume{width:100%;height:36px;min-height:36px;padding:3px 10px;border-radius:10px;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;line-height:1.15;}
   .hub-band #hubResume .hub-resume-text{display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1.15;}
   .hub-band .hub-resume-meta{display:block;font-size:9px;font-weight:700;opacity:.82;line-height:1.15;color:inherit;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
   .hub-band .hub-last{display:none;}
@@ -2519,6 +2519,13 @@ button,.opt{touch-action:manipulation;}
 }
 @media (max-width:380px){
   #categoryCards .category-title{font-size:16px;}
+  .hub-band{grid-template-columns:74px minmax(0,1fr);gap:4px 10px;padding:12px 10px;}
+  .hub-band .hub-medal{width:74px;height:74px;}
+  .hub-band .hub-flower-button{width:44px;height:44px;}
+  .hub-band .hub-flower{width:40px;height:40px;}
+  .hub-band .hub-figures b{font-size:22px;}
+  .hub-band .hub-figures span{font-size:9.5px;}
+  .hub-band .hub-chip{font-size:9px;}
   .hub-c .hub-topic-meta{gap:8px;}
   .hub-c .hub-topic-progress{grid-template-columns:48px auto;}
   .hub-c .hub-topic-progress .bar{width:48px;}
