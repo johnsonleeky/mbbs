@@ -3734,7 +3734,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
 </aside>
 <div id="highlightPopup" class="highlight-popup hidden" role="toolbar" aria-label="Saved text highlight">
   <button id="btnSaveHighlight" type="button" class="btn small">Save highlight</button>
-  <button id="btnRemoveHighlight" type="button" class="btn ghost small">Remove highlight</button>
+  <button id="btnRemoveHighlight" type="button" class="btn small">Remove highlight</button>
   <button id="btnDismissHighlight" type="button" class="btn ghost small" aria-label="Dismiss highlight popup">Close</button>
 </div>
 
@@ -10496,15 +10496,20 @@ function dismissHighlightPopup(){
   popup.classList.add("hidden");
   highlightTarget = null;
 }
-function showHighlightPopup(root, field, from, to, rect){
+function showHighlightPopup(root, field, from, to, rect, existing=false){
   const q = QS()[queue[idx]];
   const highlights = readAnnotations(part.key, "highlights");
   if(!highlights) return;
   const saved = (highlights[q.n] || {})[field];
   const overlapping = saved && saved.text === root.textContent && saved.ranges.some(range => range[0] < to && range[1] > from);
   highlightTarget = { key:part.key, number:q.n, field, from, to, text:root.textContent };
-  $("btnSaveHighlight").classList.remove("hidden");
-  $("btnRemoveHighlight").classList.toggle("hidden", !overlapping);
+  if(existing){
+    $("btnSaveHighlight").classList.add("hidden");
+    $("btnRemoveHighlight").classList.remove("hidden");
+  }else{
+    $("btnSaveHighlight").classList.remove("hidden");
+    $("btnRemoveHighlight").classList.toggle("hidden", !overlapping);
+  }
   const popup = $("highlightPopup");
   popup.classList.remove("hidden");
   const width = popup.offsetWidth;
@@ -10536,7 +10541,7 @@ function clickedHighlightPopup(mark){
   prefix.selectNodeContents(root);
   prefix.setEndBefore(mark);
   const from = prefix.toString().length;
-  showHighlightPopup(root, root.dataset.highlightField, from, from + mark.textContent.length, mark.getBoundingClientRect());
+  showHighlightPopup(root, root.dataset.highlightField, from, from + mark.textContent.length, mark.getBoundingClientRect(), true);
 }
 function saveSelectedHighlight(remove=false){
   if(!highlightTarget) return;
