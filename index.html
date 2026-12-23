@@ -1079,6 +1079,7 @@ header.top{
 .hub-actions{display:flex; gap:9px; flex-wrap:nowrap; align-items:center; margin-left:auto; min-width:0;}
 .hub-actions .btn{white-space:nowrap; flex:0 0 auto;}
 .hub-last{font-size:12.5px; font-weight:700; color:var(--accent); white-space:normal; overflow:visible; text-overflow:clip; min-width:0; max-width:150px; line-height:1.2;}
+.hub-resume-meta{display:none;}
 @media (max-width:970px){
   .halo-row{grid-template-columns:repeat(2,minmax(0,1fr));}
   .hub-band{flex-wrap:wrap; gap:16px;}
@@ -2472,19 +2473,24 @@ button,.opt{touch-action:manipulation;}
   #categoryCards .category-review-line-mobile{display:block;font-size:11.5px;line-height:1.45;letter-spacing:-.01em;margin-top:8px;white-space:nowrap;}
   #categoryCards .category-review-line-mobile b{margin-right:0;}
   #categoryCards .category-title br{display:none;}
-  #screen-categories .disclaimer{padding:4px 7px;margin:3px 0 6px;border-radius:8px;font-size:9px;line-height:1.25;color:var(--muted);}
-  #screen-categories .disclaimer b{font-size:9px;}
+  #screen-categories .disclaimer{display:none;}
 
-  .hub-band{display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-areas:"medal figures" "medal chips" "actions actions";gap:6px 12px;padding:14px 16px;align-items:start;justify-content:stretch;text-align:left;}
-  .hub-medal{grid-area:medal;width:82px;height:82px;align-self:start;}
-  .hub-figures{grid-area:figures;align-items:flex-start;text-align:left;}
-  .hub-figures b{font-size:28px;}
-  .hub-figures span{font-size:11px;}
-  .hub-chips{grid-area:chips;display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-start;margin-top:2px;}
-  .hub-chip{font-size:8.5px;padding:2px 5px;line-height:1.2;}
-  .hub-actions{grid-area:actions;width:100%;margin:4px 0 0;justify-content:center;gap:8px;flex-wrap:nowrap;}
-  #hubResume{min-height:48px;padding:12px 18px;font-size:12.5px;}
-  .hub-last{font-size:11px;max-width:90px;text-align:left;}
+  .hub-band{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-areas:"medal figures" "medal chips" "actions actions";gap:2px 10px;padding:12px 14px;min-height:100px;align-items:center;align-content:center;justify-content:stretch;text-align:left;}
+  .hub-band .hub-medal{grid-area:medal;width:48px;height:48px;align-self:center;}
+  .hub-band .hub-flower-button{width:44px;height:44px;}
+  .hub-band .hub-flower{width:28px;height:28px;}
+  .hub-band .hub-figures{grid-area:figures;flex-direction:row;align-items:baseline;gap:5px;text-align:left;min-width:0;}
+  .hub-band .hub-figures b{font-size:24px;line-height:1;letter-spacing:-.02em;}
+  .hub-band .hub-figures span{font-size:10.5px;line-height:1.2;}
+  .hub-band .hub-chips{grid-area:chips;display:flex;flex-wrap:nowrap;gap:0;justify-content:flex-start;margin-top:1px;min-width:0;overflow:hidden;}
+  html[data-theme] .hub-band .hub-chip,
+  .hub-band .hub-chip{font-size:9.5px;padding:0;border:0;border-radius:0;background:none;color:var(--theme-hero-sub,var(--muted));font-weight:600;line-height:1.3;white-space:nowrap;}
+  .hub-band .hub-chip + .hub-chip::before{content:"·";margin:0 4px;opacity:.75;}
+  .hub-band .hub-actions{grid-area:actions;width:100%;margin:2px 0 0;display:block;}
+  .hub-band #hubResume{width:100%;min-height:46px;padding:5px 12px;border-radius:10px;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;line-height:1.15;}
+  .hub-band #hubResume .hub-resume-text{display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1.15;}
+  .hub-band .hub-resume-meta{display:block;font-size:9px;font-weight:700;opacity:.82;line-height:1.15;color:inherit;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  .hub-band .hub-last{display:none;}
 
   .hub-c .hub-topic-row{position:relative;grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"num main main" ". meta action";gap:5px 8px;padding:12px 4px;}
   .hub-c .hub-topic-num{grid-area:num;align-self:center;margin-top:0;}
@@ -6398,6 +6404,7 @@ function hubBandHtml(){
   const rev = totalRevSet();
   const paused = PARTS.filter(p => loadSession(p.key)).length + (loadSession(MIXED_KEY) ? 1 : 0) + (loadSession(FLAGGED_KEY) ? 1 : 0) + (loadSession(MOCK_KEY) ? 1 : 0);
   const last = latestRun();
+  const lastPlain = last ? esc(runLabel(last.key, last.sess)) : "";
   return `<div class="hub-band">
       <div class="hub-medal" style="--hub-ring-target:${(100 - exact).toFixed(2)}">
         <svg class="hub-ring" viewBox="0 0 140 140" aria-hidden="true">
@@ -6419,7 +6426,7 @@ function hubBandHtml(){
         <span class="hub-chip">${paused} paused</span>
       </div>
       ${last ? `<div class="hub-actions">
-        <button class="btn primary" id="hubResume"><span class="hub-resume-text">▶ &nbsp;Resume last run</span></button>
+        <button class="btn primary" id="hubResume"><span class="hub-resume-text">▶ &nbsp;Resume last run</span><span class="hub-resume-meta">${lastPlain}</span></button>
         <span class="hub-last">${runLabelHtml(last.key, last.sess)}</span>
       </div>` : ""}
     </div>`;
