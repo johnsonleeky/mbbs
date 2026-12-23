@@ -850,9 +850,11 @@ header.top{
 .category-dot{color:#D9B7C6; margin:0 2px;}
 .category-hairline{height:1px; background:linear-gradient(90deg,var(--line),transparent); margin:18px 0 0;}
 .category-mixed-note{margin-top:10px; line-height:1.55;}
+.category-review-lines{display:flex; flex-direction:column;}
 .category-review-line{font-size:12.5px; font-weight:600; color:var(--muted); line-height:1.55;}
 .category-review-line b{font-weight:800; color:var(--navy);}
 .category-review-line + .category-review-line{margin-top:4px;}
+.category-review-line-mobile{display:none;}
 .category-enter{white-space:nowrap; padding-top:20px; align-self:flex-end; font-size:14px;}
 @media (max-width:1100px){
   .halo-row{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -2457,8 +2459,8 @@ button,.opt{touch-action:manipulation;}
 @media (max-width:620px){
   #categoryCards{gap:10px;}
   #categoryCards .halo-row{gap:10px;margin:0;}
-  #categoryCards .category-card{height:124px;min-height:0;border-radius:16px;}
-  #categoryCards .category-card-main{height:100%;min-height:0;padding:14px 16px;justify-content:flex-start;}
+  #categoryCards .category-card{height:auto;min-height:0;border-radius:16px;}
+  #categoryCards .category-card-main{height:auto;min-height:0;padding:12px 16px;justify-content:flex-start;}
   #categoryCards .category-art,
   #categoryCards .category-hairline,
   #categoryCards .category-enter{display:none;}
@@ -2466,11 +2468,12 @@ button,.opt{touch-action:manipulation;}
   #categoryCards .category-title::before{top:2px;bottom:2px;width:3px;}
   #categoryCards .category-stats-line{margin-top:8px;font-size:11px;line-height:1.45;}
   #categoryCards .category-stats-line b{font-size:13px;}
-  #categoryCards .category-review-line{font-size:12px;line-height:1.45;margin-top:5px;}
-  #categoryCards .review-card .category-title + .category-review-line{margin-top:8px;}
+  #categoryCards .category-review-lines{display:none;}
+  #categoryCards .category-review-line-mobile{display:block;font-size:11.5px;line-height:1.45;letter-spacing:-.01em;margin-top:8px;white-space:nowrap;}
+  #categoryCards .category-review-line-mobile b{margin-right:0;}
   #categoryCards .category-title br{display:none;}
-  #screen-categories .disclaimer{padding:7px 9px;margin:4px 0 8px;border-radius:9px;font-size:10px;line-height:1.35;color:var(--muted);}
-  #screen-categories .disclaimer b{font-size:10px;}
+  #screen-categories .disclaimer{padding:4px 7px;margin:3px 0 6px;border-radius:8px;font-size:9px;line-height:1.25;color:var(--muted);}
+  #screen-categories .disclaimer b{font-size:9px;}
 
   .hub-band{display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-areas:"medal figures" "medal chips" "actions actions";gap:6px 12px;padding:14px 16px;align-items:start;justify-content:stretch;text-align:left;}
   .hub-medal{grid-area:medal;width:82px;height:82px;align-self:start;}
@@ -2509,7 +2512,6 @@ button,.opt{touch-action:manipulation;}
   .hub-c .hub-topic-menu{top:38px;right:2px;left:auto;}
 }
 @media (max-width:380px){
-  #categoryCards .category-card{height:132px;}
   #categoryCards .category-title{font-size:16px;}
   .hub-c .hub-topic-meta{gap:8px;}
   .hub-c .hub-topic-progress{grid-template-columns:48px auto;}
@@ -5910,9 +5912,12 @@ function mixedCardHtml(){
       <button class="category-card-main" data-category="${MIXED_KEY}" type="button">
         ${cardArt(MIXED_AREA)}
         <span class="category-title">Review</span>
-        <span class="category-stats-line category-review-line">Questions by <b>shuffle</b></span>
-        <span class="category-stats-line category-review-line">Questions by <b>flagged</b></span>
-        <span class="category-stats-line category-review-line">Questions by <b>year</b></span>
+        <span class="category-review-lines">
+          <span class="category-stats-line category-review-line">Questions by <b>shuffle</b></span>
+          <span class="category-stats-line category-review-line">Questions by <b>flagged</b></span>
+          <span class="category-stats-line category-review-line">Questions by <b>year</b></span>
+        </span>
+        <span class="category-stats-line category-review-line category-review-line-mobile">Questions by <b>shuffle</b>, <b>flagged</b>, or <b>year</b></span>
         <span class="category-hairline" aria-hidden="true"></span>
         <span class="category-enter">Enter review →</span>
       </button>
