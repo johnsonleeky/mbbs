@@ -756,8 +756,8 @@ html[data-theme="blurple"] .saved-highlight{
 .specialty-tabs [aria-selected="true"]{background:var(--pink);color:var(--ink);border-color:var(--accent);}
 .specialty-tabs .btn{flex:1;justify-content:center;}
 .quiz-meta .flag-question{margin-left:auto;}
-.scratchpad-panel{position:fixed;z-index:85;width:360px;height:330px;min-width:240px;min-height:230px;display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;background:var(--card);border:2px solid var(--pink);border-radius:14px;box-shadow:0 10px 35px rgba(111,31,67,.2);resize:none;touch-action:none;}
-.scratchpad-panel.resizing{user-select:none;}
+.scratchpad-panel{position:fixed;z-index:85;width:360px;height:330px;min-width:240px;min-height:230px;display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;background:var(--card);border:2px solid var(--pink);border-radius:14px;box-shadow:0 10px 35px rgba(111,31,67,.2);resize:none;touch-action:none;contain:layout style;}
+.scratchpad-panel.resizing{user-select:none;will-change:width,height,transform;}
 .scratchpad-panel textarea,.scratchpad-panel button{touch-action:manipulation;}
 .scratchpad-header{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:grab;touch-action:none;user-select:none;}
 .scratchpad-header h2{margin:0;flex:1;}
@@ -10630,7 +10630,7 @@ $("btnCloseFlags").addEventListener("click", () => closeFlags());
 $("flagBackdrop").addEventListener("click", () => closeFlags());
 $("btnQuestionMap").addEventListener("click", () => openQuestionMap($("btnQuestionMap")));
 $("btnDockMap").addEventListener("click", () => openQuestionMap($("btnDockMap")));
-$("btnDockNotes").addEventListener("click", () => openScratchpad());
+$("btnDockNotes").addEventListener("click", toggleScratchpad);
 $("btnCloseQuestionMap").addEventListener("click", () => closeQuestionMap());
 $("questionMapBackdrop").addEventListener("click", () => closeQuestionMap());
 document.addEventListener("keydown", event => {
@@ -10966,6 +10966,10 @@ function closeScratchpad(restoreFocus=true){
   $("scratchpadPanel").classList.add("hidden");
   if(restoreFocus && scratchpadFocus && scratchpadFocus.isConnected) scratchpadFocus.focus();
 }
+function toggleScratchpad(){
+  if($("scratchpadPanel").classList.contains("hidden")) openScratchpad();
+  else closeScratchpad();
+}
 $("tabChoice").addEventListener("click", () => selectSpecialtyTab("choice"));
 $("tabWritten").addEventListener("click", () => selectSpecialtyTab("written"));
 document.querySelector(".hub-type-tabs").addEventListener("keydown", event => {
@@ -10976,7 +10980,7 @@ document.querySelector(".hub-type-tabs").addEventListener("keydown", event => {
   selectSpecialtyTab(kind);
   $(kind === "choice" ? "tabChoice" : "tabWritten").focus();
 });
-$("btnScratchpad").addEventListener("click", openScratchpad);
+$("btnScratchpad").addEventListener("click", toggleScratchpad);
 $("btnCloseScratchpad").addEventListener("click", () => closeScratchpad());
 $("scratchpadText").addEventListener("input", saveScratchpad);
 $("scratchpadPanel").addEventListener("keydown", event => {
@@ -11016,17 +11020,21 @@ scratchpadPanelEl.addEventListener("pointerdown", event => {
   const start = { x:event.clientX, y:event.clientY, left:rect.left, top:rect.top, width:rect.width, height:rect.height };
   const maxW = Math.max(SCRATCHPAD_MIN_W, innerWidth - 16);
   const maxH = Math.max(SCRATCHPAD_MIN_H, innerHeight - 16);
-  let next = { left:start.left, top:start.top, width:start.width, height:start.height };
+  let next = { left:rect.left, top:rect.top, width:rect.width, height:rect.height };
   let frame = 0;
   panel.classList.add("resizing");
+  panel.style.maxWidth = maxW + "px";
+  panel.style.maxHeight = maxH + "px";
   panel.style.cursor = scratchpadResizeCursor(dir);
   document.body.style.cursor = panel.style.cursor;
   try{ panel.setPointerCapture(event.pointerId); }catch(error){}
   const paint = () => {
     frame = 0;
-    panel.style.left = next.left + "px";
-    panel.style.top = next.top + "px";
-    sizeScratchpad(next.width, next.height);
+    const dx = next.left - start.left;
+    const dy = next.top - start.top;
+    panel.style.width = next.width + "px";
+    panel.style.height = next.height + "px";
+    panel.style.transform = (dx || dy) ? `translate3d(${dx}px, ${dy}px, 0)` : "";
   };
   const move = current => {
     const dx = current.clientX - start.x;
@@ -11052,7 +11060,11 @@ scratchpadPanelEl.addEventListener("pointerdown", event => {
     if(!frame) frame = requestAnimationFrame(paint);
   };
   const stop = () => {
-    if(frame){ cancelAnimationFrame(frame); frame = 0; paint(); }
+    if(frame){ cancelAnimationFrame(frame); frame = 0; }
+    panel.style.transform = "";
+    panel.style.left = next.left + "px";
+    panel.style.top = next.top + "px";
+    sizeScratchpad(next.width, next.height);
     panel.classList.remove("resizing");
     panel.style.cursor = "";
     document.body.style.cursor = "";
