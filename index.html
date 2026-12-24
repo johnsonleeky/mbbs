@@ -3084,12 +3084,14 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <span class="mock-timer hidden" id="mockTimer" aria-label="Mock exam elapsed time">00:00:00</span>
       </div>
       <div class="quiz-toolbar-actions">
+
+        <button class="tool-btn" id="btnScratchpad" type="button" aria-haspopup="dialog" aria-label="Open notes"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg><span>Notes</span></button>
+        <button class="tool-btn" id="btnFlagQuestion" type="button" aria-pressed="false"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg><span>Flag</span></button>
         <button class="tool-btn map-tool" id="btnQuestionMap" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="questionMapPanel" aria-label="Open question map">
           <svg class="map-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
           <span>Map</span>
         </button>
-        <button class="tool-btn" id="btnFlagQuestion" type="button" aria-pressed="false"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg><span>Flag</span></button>
-        <button class="tool-btn" id="btnScratchpad" type="button" aria-haspopup="dialog" aria-label="Open notes"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg><span>Notes</span></button>
+        
         <div class="quiz-more-wrap">
           <button class="tool-btn icon" id="btnQuizMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="quizMoreMenu" aria-label="More question actions">⋯</button>
           <div class="quiz-more hidden" id="quizMoreMenu" role="menu" tabindex="-1">
@@ -3133,15 +3135,17 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <button class="btn ghost small" id="btnBack" type="button">← Back</button>
         <button class="btn ghost small" id="btnSkip" type="button">Next →</button>
       </div>
-      <button class="dock-tool" id="btnDockMap" type="button" aria-label="Open question map" title="Question Map">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
+
+      <button class="dock-tool" id="btnDockNotes" type="button" aria-label="Open notes" title="Notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>
       </button>
       <button class="dock-flag" id="btnDockFlag" type="button" aria-pressed="false" aria-label="Flag question" title="Flag question">
         <svg class="flag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>
       </button>
-      <button class="dock-tool" id="btnDockNotes" type="button" aria-label="Open notes" title="Notes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>
+      <button class="dock-tool" id="btnDockMap" type="button" aria-label="Open question map" title="Question Map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>
       </button>
+      
       <span class="dock-progress" id="dockProgress">1 / 1</span>
       <div class="quiz-primary-actions">
         <button class="btn quiz-primary" id="btnSubmit" disabled>Check answer</button>
