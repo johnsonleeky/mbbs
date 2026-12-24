@@ -756,7 +756,9 @@ html[data-theme="blurple"] .saved-highlight{
 .specialty-tabs [aria-selected="true"]{background:var(--pink);color:var(--ink);border-color:var(--accent);}
 .specialty-tabs .btn{flex:1;justify-content:center;}
 .quiz-meta .flag-question{margin-left:auto;}
-.scratchpad-panel{position:fixed;z-index:85;width:360px;height:330px;min-width:240px;min-height:230px;display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;background:var(--card);border:2px solid var(--pink);border-radius:14px;box-shadow:0 10px 35px rgba(111,31,67,.2);resize:both;}
+.scratchpad-panel{position:fixed;z-index:85;width:360px;height:330px;min-width:240px;min-height:230px;display:flex;flex-direction:column;gap:10px;overflow:auto;padding:16px;background:var(--card);border:2px solid var(--pink);border-radius:14px;box-shadow:0 10px 35px rgba(111,31,67,.2);resize:none;touch-action:none;}
+.scratchpad-panel.resizing{user-select:none;}
+.scratchpad-panel textarea,.scratchpad-panel button{touch-action:manipulation;}
 .scratchpad-header{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:grab;touch-action:none;user-select:none;}
 .scratchpad-header h2{margin:0;flex:1;}
 .scratchpad-grip{display:grid;place-items:center;flex:0 0 auto;color:var(--muted);}
@@ -773,7 +775,6 @@ html[data-theme="blurple"] .saved-highlight{
 #scratchpadText:focus{outline:2px solid var(--accent);}
 .scratchpad-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);}
 .scratchpad-error{color:var(--bad);font-weight:700;}
-#scratchpadResize{border:0;background:var(--accent-soft);color:var(--accent);width:28px;height:28px;font-size:22px;cursor:nwse-resize;touch-action:none;border-radius:6px;}
 @media(max-width:560px){.specialty-tabs{gap:8px;}.specialty-tabs .btn{padding:10px 12px;}.scratchpad-panel{padding:12px;}.quiz-meta{flex-wrap:wrap;}}
 
   .ai-box .expl-title{color:#6d28d9;}
@@ -3787,7 +3788,6 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
   <textarea id="scratchpadText" aria-label="Notes for this question" placeholder="Your private revision notes..."></textarea>
   <div class="scratchpad-footer">
     <span id="scratchpadStatus" role="status"></span>
-    <button id="scratchpadResize" type="button" aria-label="Resize Notes; use arrow keys to adjust" title="Drag to resize">↘</button>
   </div>
 </section>
 
@@ -10983,39 +10983,94 @@ $("scratchpadPanel").addEventListener("keydown", event => {
     closeScratchpad();
   }
 });
-$("scratchpadResize").addEventListener("pointerdown", event => {
+const SCRATCHPAD_MIN_W = 240;
+const SCRATCHPAD_MIN_H = 230;
+function scratchpadResizeDir(event, panel){
+  const rect = panel.getBoundingClientRect();
+  const edge = event.pointerType === "touch" ? 14 : 9;
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  let dir = "";
+  if(x <= edge) dir += "w";
+  else if(x >= rect.width - edge) dir += "e";
+  if(y <= edge) dir += "n";
+  else if(y >= rect.height - edge) dir += "s";
+  return dir;
+}
+function scratchpadResizeCursor(dir){
+  return {n:"ns-resize", s:"ns-resize", e:"ew-resize", w:"ew-resize",
+    ne:"nesw-resize", sw:"nesw-resize", nw:"nwse-resize", se:"nwse-resize"}[dir] || "";
+}
+const scratchpadPanelEl = $("scratchpadPanel");
+scratchpadPanelEl.addEventListener("pointerdown", event => {
+  if(event.pointerType === "mouse" && event.button !== 0) return;
+  if(event.target.closest("button, textarea, input, select, a")) return;
+  const panel = scratchpadPanelEl;
+  const dir = scratchpadResizeDir(event, panel);
+  if(!dir) return;
   event.preventDefault();
-  const handle = event.currentTarget;
-  const panel = $("scratchpadPanel");
-  const start = { x:event.clientX, y:event.clientY, width:panel.offsetWidth, height:panel.offsetHeight };
-  handle.setPointerCapture(event.pointerId);
-  let nextWidth = start.width, nextHeight = start.height, resizeFrame = 0;
+  event.stopPropagation();
+  const rect = panel.getBoundingClientRect();
+  const start = { x:event.clientX, y:event.clientY, left:rect.left, top:rect.top, width:rect.width, height:rect.height };
+  const maxW = Math.max(SCRATCHPAD_MIN_W, innerWidth - 16);
+  const maxH = Math.max(SCRATCHPAD_MIN_H, innerHeight - 16);
+  let next = { left:start.left, top:start.top, width:start.width, height:start.height };
+  let frame = 0;
+  panel.classList.add("resizing");
+  panel.style.cursor = scratchpadResizeCursor(dir);
+  document.body.style.cursor = panel.style.cursor;
+  try{ panel.setPointerCapture(event.pointerId); }catch(error){}
   const paint = () => {
-    resizeFrame = 0;
-    sizeScratchpad(nextWidth, nextHeight);
+    frame = 0;
+    panel.style.left = next.left + "px";
+    panel.style.top = next.top + "px";
+    sizeScratchpad(next.width, next.height);
   };
   const move = current => {
-    nextWidth = start.width + current.clientX - start.x;
-    nextHeight = start.height + current.clientY - start.y;
-    if(!resizeFrame) resizeFrame = requestAnimationFrame(paint);
+    const dx = current.clientX - start.x;
+    const dy = current.clientY - start.y;
+    let left = start.left, top = start.top, width = start.width, height = start.height;
+    if(dir.includes("e")){
+      width = Math.max(SCRATCHPAD_MIN_W, Math.min(start.width + dx, maxW, Math.max(SCRATCHPAD_MIN_W, innerWidth - start.left - 8)));
+    }
+    if(dir.includes("w")){
+      const right = start.left + start.width;
+      width = Math.max(SCRATCHPAD_MIN_W, Math.min(start.width - dx, maxW, Math.max(SCRATCHPAD_MIN_W, right - 8)));
+      left = right - width;
+    }
+    if(dir.includes("s")){
+      height = Math.max(SCRATCHPAD_MIN_H, Math.min(start.height + dy, maxH, Math.max(SCRATCHPAD_MIN_H, innerHeight - start.top - 8)));
+    }
+    if(dir.includes("n")){
+      const bottom = start.top + start.height;
+      height = Math.max(SCRATCHPAD_MIN_H, Math.min(start.height - dy, maxH, Math.max(SCRATCHPAD_MIN_H, bottom - 8)));
+      top = bottom - height;
+    }
+    next = { left, top, width, height };
+    if(!frame) frame = requestAnimationFrame(paint);
   };
   const stop = () => {
-    if(resizeFrame){ cancelAnimationFrame(resizeFrame); resizeFrame = 0; sizeScratchpad(nextWidth, nextHeight); }
-    handle.removeEventListener("pointermove", move);
-    handle.removeEventListener("pointerup", stop);
-    handle.removeEventListener("pointercancel", stop);
+    if(frame){ cancelAnimationFrame(frame); frame = 0; paint(); }
+    panel.classList.remove("resizing");
+    panel.style.cursor = "";
+    document.body.style.cursor = "";
+    try{ panel.releasePointerCapture(event.pointerId); }catch(error){}
+    panel.removeEventListener("pointermove", move);
+    panel.removeEventListener("pointerup", stop);
+    panel.removeEventListener("pointercancel", stop);
   };
-  handle.addEventListener("pointermove", move);
-  handle.addEventListener("pointerup", stop);
-  handle.addEventListener("pointercancel", stop);
+  panel.addEventListener("pointermove", move);
+  panel.addEventListener("pointerup", stop);
+  panel.addEventListener("pointercancel", stop);
 });
-$("scratchpadResize").addEventListener("keydown", event => {
-  if(!event.key.startsWith("Arrow")) return;
-  event.preventDefault();
-  const panel = $("scratchpadPanel");
-  const step = event.shiftKey ? 40 : 10;
-  sizeScratchpad(panel.offsetWidth + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0),
-    panel.offsetHeight + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0));
+scratchpadPanelEl.addEventListener("pointermove", event => {
+  if(event.pointerType === "touch" || scratchpadPanelEl.classList.contains("resizing")) return;
+  if(scratchpadPanelEl.classList.contains("hidden")) return;
+  if(event.target.closest("button, textarea, input, select, a")){ scratchpadPanelEl.style.cursor = ""; return; }
+  scratchpadPanelEl.style.cursor = scratchpadResizeCursor(scratchpadResizeDir(event, scratchpadPanelEl));
+});
+scratchpadPanelEl.addEventListener("pointerleave", () => {
+  if(!scratchpadPanelEl.classList.contains("resizing")) scratchpadPanelEl.style.cursor = "";
 });
 const scratchpadHeader = document.querySelector(".scratchpad-header");
 scratchpadHeader.addEventListener("pointerdown", event => {
