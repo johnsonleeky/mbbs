@@ -1979,13 +1979,13 @@ html[data-theme] .hub-ledger-clear{background:var(--card);border-color:var(--lin
 .hub-year-filter-wrap{position:relative;z-index:12;margin:11px 0 0}
 .hub-year-warning{margin:6px 0 0;font-size:8.5px;line-height:1.35;color:var(--warn);font-weight:700}
 .hub-year-filter{position:relative}
-.hub-year-filter summary{display:flex;align-items:center;gap:6px;width:100%;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--muted);font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap;list-style:none;line-height:1.1;user-select:none}
+.hub-year-filter summary{display:flex;align-items:flex-start;gap:6px;width:100%;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--muted);font-size:9px;font-weight:800;cursor:pointer;white-space:normal;list-style:none;line-height:1.1;user-select:none}
 .hub-year-filter summary::-webkit-details-marker{display:none}
-.hub-year-filter summary svg{width:13px;height:13px;flex:0 0 auto;color:var(--accent)}
-.hub-year-label{color:inherit}
-.hub-year-state{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:700;color:var(--muted)}
+.hub-year-filter summary svg{width:13px;height:13px;flex:0 0 auto;color:var(--accent);margin-top:1px}
+.hub-year-label{color:inherit;line-height:1.25}
+.hub-year-state{margin-left:auto;flex:0 1 auto;min-width:0;font-style:normal;font-size:8.5px;font-weight:700;color:var(--muted);white-space:normal;text-align:left;line-height:1.35}
 .hub-year-filter summary:hover .hub-year-label,.hub-year-filter[open] .hub-year-label,.hub-year-filter.has-selection .hub-year-label,.hub-year-filter.has-selection .hub-year-state{color:var(--accent)}
-.hub-year-chevron{font-size:9px;color:currentColor;margin-left:1px;transition:transform .14s ease}
+.hub-year-chevron{font-size:9px;color:currentColor;margin-left:1px;margin-top:1px;transition:transform .14s ease}
 .hub-year-filter[open] .hub-year-chevron{transform:rotate(180deg)}
 .hub-year-pop{position:absolute;top:calc(100% + 5px);left:0;z-index:40;width:252px;padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 22px 44px -24px rgba(0,0,0,.4)}
 .hub-year-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px 7px}
