@@ -5232,11 +5232,13 @@ function partCard(p){
   const attemptWord = s.recs.length === 1 ? "attempt" : "attempts";
   const flagged = flaggedQuestions(p.key).length;
   const lastRec = s.recs.length ? s.recs[s.recs.length-1] : null;
-  const runTotal = s.sess
-    ? (Array.isArray(s.sess.q) ? s.sess.q.length : 0)
+  const pausedView = s.sess ? filterSessionForYearFilter(p, s.sess, s.sess.i).sess : null;
+  const sessView = pausedView || s.sess;
+  const runTotal = sessView
+    ? (Array.isArray(sessView.q) ? sessView.q.length : 0)
     : (lastRec ? (Array.isArray(lastRec.q) ? lastRec.q.length : (Number(lastRec.t) || 0)) : 0);
-  const runDone = s.sess
-    ? Math.min((s.sess.i || 0) + 1, runTotal)
+  const runDone = sessView
+    ? Math.min((sessView.i || 0) + 1, runTotal)
     : (lastRec ? Math.max(0, runTotal - (Array.isArray(lastRec.u) ? lastRec.u.length : 0)) : 0);
   const runPct = runTotal ? Math.round(runDone / runTotal * 100) : 0;
   const runStatus = s.sess ? "Paused" : (lastRec ? "Last run" : "Not started");
@@ -5246,7 +5248,7 @@ function partCard(p){
     : `<span class="pc-runfrac empty">No run yet</span>`;
   const available = filteredQuestionsForPart(p);
   const availableCount = available.length;
-  const noAvailable = !availableCount && !s.sess;
+  const noAvailable = !availableCount || !!(s.sess && !pausedView);
   const startLabel = s.sess ? "Resume" : "Start";
   const countLabel = String(availableCount);
   const rawNum = String(p.displayKey || p.key.toUpperCase());
@@ -5276,16 +5278,18 @@ function partRow(p){
   const best = s.best === null ? "—" : s.best + "%";
   const flagged = flaggedQuestions(p.key).length;
   const lastRec = s.recs.length ? s.recs[s.recs.length-1] : null;
-  const runTotal = s.sess
-    ? (Array.isArray(s.sess.q) ? s.sess.q.length : 0)
+  const pausedView = s.sess ? filterSessionForYearFilter(p, s.sess, s.sess.i).sess : null;
+  const sessView = pausedView || s.sess;
+  const runTotal = sessView
+    ? (Array.isArray(sessView.q) ? sessView.q.length : 0)
     : (lastRec ? (Array.isArray(lastRec.q) ? lastRec.q.length : (Number(lastRec.t) || 0)) : 0);
-  const runDone = s.sess
-    ? Math.min((s.sess.i || 0) + 1, runTotal)
+  const runDone = sessView
+    ? Math.min((sessView.i || 0) + 1, runTotal)
     : (lastRec ? Math.max(0, runTotal - (Array.isArray(lastRec.u) ? lastRec.u.length : 0)) : 0);
   const runPct = runTotal ? Math.round(runDone / runTotal * 100) : 0;
   const available = filteredQuestionsForPart(p);
   const availableCount = available.length;
-  const noAvailable = !availableCount && !s.sess;
+  const noAvailable = !availableCount || !!(s.sess && !pausedView);
   const startLabel = s.sess ? "Resume" : "Start";
   const countLabel = String(availableCount);
   const rawNum = String(p.displayKey || p.key.toUpperCase());
@@ -6572,7 +6576,13 @@ function startPart(key){
   part = findPart(key);
   activeArea = subjectForPart(part);
   specialtyTabs[activeArea.key] = part.kind;
-  const sess = loadSession(key);
+  const rawSess = loadSession(key);
+  const filteredSession = rawSess ? filterSessionForYearFilter(part, rawSess, rawSess.i) : null;
+  if(rawSess && !filteredSession.sess){
+    alert("No questions in this paused run match the current year filter. Clear or change the filter to resume it.");
+    return;
+  }
+  const sess = filteredSession ? filteredSession.sess : null;
   if(sess){
     $("resumeTitle").textContent = `Resume ${part.title.split(" – ").pop()}?`;
     $("resumeText").innerHTML = `You paused mid-way on <b>Q${Math.min(sess.i+1, sess.q.length)} of ${sess.q.length}</b> <span style="white-space:nowrap">(${fmtDate(sess.u).slice(0,10)})</span>. Resume where you left off, or restart it?`;
@@ -6593,7 +6603,15 @@ function startPart(key){
   startReviewFrom(key, ids, "full");
 }
 function beginSession(key, sess, startIdx){
-  part = findPart(key);
+  const targetPart = findPart(key);
+  const filtered = filterSessionForYearFilter(targetPart, sess, startIdx);
+  if(!filtered.sess){
+    alert("No questions in this paused run match the current year filter. Clear or change the filter to resume it.");
+    return false;
+  }
+  sess = filtered.sess;
+  startIdx = filtered.startIndex;
+  part = targetPart;
   activeArea = subjectForPart(part);
   specialtyTabs[activeArea.key] = part.kind;
   mode = sess.m || "full";
@@ -9639,6 +9657,58 @@ function questionExcluded(areaKey, q){
   const years = examYearsFor(q);
   if(set.has("older") && years.some(y => y <= 2019)) return true;
   return years.some(y => set.has(y));
+}
+function pausedQuestionExcluded(partObj, q){
+  if(!q || (partObj && partObj.mock)) return false;
+  const area = subjectForPart(partObj);
+  if(area && area.key !== MIXED_KEY && area.key !== FLAGGED_KEY){
+    return questionExcluded(area.key, q);
+  }
+  if(q.__mp !== undefined && q.__mq !== undefined){
+    const origPart = findPart(q.__mp);
+    const origQ = origPart && (origPart.questions || []).find(x => x.n === Number(q.__mq));
+    const origArea = origPart && (mixedAreaForPart(origPart) || subjectForPart(origPart));
+    return !!(origQ && origArea && questionExcluded(origArea.key, origQ));
+  }
+  return false;
+}
+function filterSessionForYearFilter(partObj, sess, startIdx){
+  if(!sess || !partObj) return { sess, startIndex:startIdx };
+  const oldQueue = Array.isArray(sess.q) ? sess.q : [];
+  if(!oldQueue.length) return { sess, startIndex:startIdx };
+  if(!AREAS.some(area => yearFilterSet(area.key).size)) return { sess, startIndex:startIdx };
+  const allowed = oldQueue.map(id => {
+    const q = (partObj.questions || []).find(x => x.n === Number(id));
+    return !!q && !pausedQuestionExcluded(partObj, q);
+  });
+  if(allowed.every(Boolean)) return { sess, startIndex:startIdx };
+  const keptPositions = [];
+  allowed.forEach((ok, i) => { if(ok) keptPositions.push(i); });
+  if(!keptPositions.length) return { sess:null, startIndex:0 };
+  const oldIdx = Math.max(0, Math.min(Number(startIdx) || 0, oldQueue.length - 1));
+  let newIdx;
+  if(allowed[oldIdx]){
+    newIdx = keptPositions.indexOf(oldIdx);
+  }else{
+    const next = keptPositions.find(i => i > oldIdx);
+    newIdx = next !== undefined ? keptPositions.indexOf(next) : keptPositions.length - 1;
+  }
+  const keepNums = new Set(keptPositions.map(i => String(oldQueue[i])));
+  const prune = obj => {
+    if(!obj || typeof obj !== "object") return obj;
+    const out = {};
+    Object.keys(obj).forEach(k => { if(keepNums.has(String(k))) out[k] = obj[k]; });
+    return out;
+  };
+  return {
+    sess: Object.assign({}, sess, {
+      q: keptPositions.map(i => oldQueue[i]),
+      i: newIdx,
+      a: prune(sess.a), c: prune(sess.c), r: prune(sess.r),
+      x: prune(sess.x), sd: prune(sess.sd), sg: prune(sess.sg)
+    }),
+    startIndex: newIdx
+  };
 }
 function filteredQuestionsForPart(partObj){
   const area = subjectForPart(partObj);
