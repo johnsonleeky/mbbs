@@ -9763,11 +9763,12 @@ function hubYearFilterHtml(area){
     </label>`;
   const rows = YEAR_FILTER_YEARS.map(y => row(y, y, counts[y])).join("") + row("older", "Older", counts.older);
   const n = set.size;
+  const summaryState = n ? "Excluding " + yearTokensLabel(area.key).join(", ") : "All years";
   return `<details class="hub-year-filter${n ? " has-selection" : ""}" data-year-filter="${esc(area.key)}">
     <summary aria-label="Filter exam years for ${esc(area.name)}" title="${esc(yearFilterSummary(area.key))}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
       <span class="hub-year-label">Filter</span>
-      <em class="hub-year-state">${n ? n + " excluded" : "All years"}</em>
+      <em class="hub-year-state">${esc(summaryState)}</em>
       <span class="hub-year-chevron" aria-hidden="true">⌄</span>
     </summary>
     <div class="hub-year-pop">
@@ -9775,7 +9776,7 @@ function hubYearFilterHtml(area){
       <div class="hub-year-grid">${rows}</div>
       <div class="hub-year-actions"><button type="button" data-hub-year-clear>Clear</button><button type="button" data-hub-year-done>Done</button></div>
     </div>
-  </details>${n ? `<p class="hub-year-warning" role="status">Excluding ${yearTokensLabel(area.key).join(", ")}</p>` : ""}`;
+  </details>`;
 }
 function cardCountHtml(area, questions){
   const written = questions.filter(q => q.written).length;
