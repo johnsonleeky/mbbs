@@ -4984,10 +4984,27 @@ function wrongSetQids(k){ return Object.keys(loadWrongSet(k)).map(Number); }
 function loadSession(k){ try{ return JSON.parse(localStorage.getItem(sessKey(k))); }catch(e){ return null; } }
 function saveSession(k, s){ try{ localStorage.setItem(sessKey(k), JSON.stringify(s)); return true; }catch(e){ storageError(e); return false; } }
 function clearSession(k){ try{ localStorage.removeItem(sessKey(k)); }catch(e){ storageError(e); } }
+function selfAssessedRecordScore(partObj, rec){
+  if(!partObj || partObj.kind !== "written" || !rec || !rec.sg || typeof rec.sg !== "object") return null;
+  const questions = (rec.q || []).map(n => partObj.questions.find(q => q.n === Number(n))).filter(q => q && q.written && !q.noAns);
+  if(!questions.length) return null;
+  let sum = 0, scored = 0;
+  questions.forEach(q => {
+    const value = rec.sg[q.n];
+    if(typeof value === "number" && Number.isFinite(value)){ sum += Math.max(0, Math.min(10, value)); scored++; }
+  });
+  if(!scored) return null;
+  return Math.round(sum / (questions.length * 10) * 100);
+}
 function partStats(k){
   const recs = loadRecords(k);
-  const graded = recs.filter(r => r.s !== null && r.t > 0);
-  const best = graded.length ? Math.max(...graded.map(r=>r.s)) : null;
+  const partObj = findPart(k);
+  const scores = recs.map(r => {
+    const saqScore = selfAssessedRecordScore(partObj, r);
+    if(saqScore !== null) return saqScore;
+    return r.s !== null && r.t > 0 ? r.s : null;
+  }).filter(score => score !== null);
+  const best = scores.length ? Math.max(...scores) : null;
   return { recs, best, rev: wrongSetQids(k).length, sess: loadSession(k) };
 }
 function fmtDate(iso){
@@ -7363,7 +7380,12 @@ function finishRun(force=false){
   const wrong = scorable.filter(i => !isCorrect(QS()[i])).map(i => QS()[i].n);
   const total = scorable.length;
   const correct = total - wrong.length;
-  const pct = total ? Math.round(correct / total * 100) : 0;
+  const isSaqPart = !!part && part.kind === "written";
+  const saqTotal = isSaqPart ? scorable.reduce((sum, i) => {
+    const value = saqScores[QS()[i].n];
+    return sum + (typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(10, value)) : 0);
+  }, 0) : 0;
+  const pct = total ? (isSaqPart ? Math.round(saqTotal / (total * 10) * 100) : Math.round(correct / total * 100)) : 0;
   const now = new Date().toISOString();
   let remaining;
   if(part.mockReview){
@@ -7500,7 +7522,7 @@ function showResults(correct, total, pct, wrong, remaining){
   $("screen-result").classList.remove("hidden");
   setFullTitleText($("resPartName"), part.title);
   $("scorePct").textContent = total ? pct + "%" : "N/A";
-  $("scoreFrac").textContent = `${correct}/${total}`;
+  $("scoreFrac").textContent = part && part.kind === "written" ? "" : `${correct}/${total}`;
   const circ = 2*Math.PI*56;
   $("ringFg").style.strokeDasharray = circ;
   requestAnimationFrame(()=>{ $("ringFg").style.strokeDashoffset = circ*(1-pct/100); });
@@ -7744,7 +7766,9 @@ function showReviewSummary(correct, total, pct, remaining){
   hideAll();
   $("screen-review-summary").classList.remove("hidden");
   $("btnHubFromRev").innerHTML = part.mockReview ? "← &nbsp;Review by year" : part.flagged ? "← &nbsp;Review by flagged" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
-  const scoreLine = `Score: <b>${correct}/${total} (${total ? pct + "%" : "N/A"})</b>`;
+  const scoreLine = part && part.kind === "written"
+    ? `Score: <b>${total ? pct + "%" : "N/A"}</b>`
+    : `Score: <b>${correct}/${total} (${total ? pct + "%" : "N/A"})</b>`;
   if(part.mockReview){
     setFullTitleText($("revSumTitle"), "Mock exam review complete");
     $("revSumText").innerHTML = `${scoreLine}.`;
