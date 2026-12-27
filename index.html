@@ -1914,7 +1914,6 @@ html[data-theme] .question-map-panel{background:var(--card);border-color:var(--l
 .hub-ledger-record span{display:block;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.3}
 .hub-ledger-record.best b{color:var(--good)}
 #statBest.is-empty{color:var(--muted);font-weight:700;font-size:18px}
-.hub-ledger-record.paused b{color:var(--warn)}
 .hub-section-finder{margin:14px 0 0;padding:12px 0 0;border:0;border-top:1px solid color-mix(in srgb,var(--line) 84%,var(--accent));border-radius:0;background:transparent}
 .hub-section-finder .section-search input{border-color:color-mix(in srgb,var(--line) 82%,var(--accent));background:rgba(255,255,255,.68)}
 .hub-section-finder .section-filter-chips button{border-color:color-mix(in srgb,var(--line) 88%,var(--accent));background:rgba(255,255,255,.5)}
@@ -2887,9 +2886,9 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <div id="hubYearFilterControl" class="hub-year-filter-wrap"></div>
         <div class="hub-ledger-records">
           <div class="hub-ledger-record"><b id="statAttempts">0</b><span>Attempts recorded</span></div>
-          <div class="hub-ledger-record"><b id="statRevSet">0</b><span>Incorrect questions</span></div>
-          <div class="hub-ledger-record best"><b id="statBest">—</b><span>Average score</span></div>
           <div class="hub-ledger-record paused"><b id="statPaused">0</b><span>Paused sessions</span></div>
+          <div class="hub-ledger-record best"><b id="statBest">—</b><span>Average score</span></div>
+          <div class="hub-ledger-record"><b id="statRevSet">0</b><span>Incorrect questions</span></div>
         </div>
       </div>
       <div class="section-finder hub-section-finder" id="sectionFinder">
