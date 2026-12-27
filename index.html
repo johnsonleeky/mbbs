@@ -2888,7 +2888,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <div class="hub-ledger-records">
           <div class="hub-ledger-record"><b id="statAttempts">0</b><span>Attempts recorded</span></div>
           <div class="hub-ledger-record"><b id="statRevSet">0</b><span>In revision sets</span></div>
-          <div class="hub-ledger-record best"><b id="statBest">—</b><span>Overall best score</span></div>
+          <div class="hub-ledger-record best"><b id="statBest">—</b><span>Average score</span></div>
           <div class="hub-ledger-record paused"><b id="statPaused">0</b><span>Paused sessions</span></div>
         </div>
       </div>
@@ -5152,8 +5152,9 @@ function renderHub(){
   $("statAttempts").textContent = attempts.toLocaleString();
   $("statRevSet").textContent = revSet.toLocaleString();
   $("statPaused").textContent = paused.toLocaleString();
-  $("statBest").textContent = bests.length ? Math.max(...bests) + "%" : "—";
-  $("statBest").classList.toggle("is-empty", !bests.length);
+  const avgBest = bests.length ? Math.round(bests.reduce((sum, score) => sum + score, 0) / bests.length) : null;
+  $("statBest").textContent = avgBest !== null ? avgBest + "%" : "—";
+  $("statBest").classList.toggle("is-empty", avgBest === null);
   const filterHost = $("hubYearFilterControl");
   if(filterHost) filterHost.innerHTML = activeArea ? hubYearFilterHtml(activeArea) : "";
 
