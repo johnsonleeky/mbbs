@@ -376,7 +376,6 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .ring .val b{font-size:30px; line-height:1; color:var(--navy);}
   .ring .val span{font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.06em;}
   .verdict{font-size:19px; font-weight:800;}
-  .verdict-sub{color:var(--muted); font-size:14px; margin-top:2px;}
   .bars{margin-top:6px;}
   .bar-row{margin-bottom:14px;}
   .bar-top{display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:5px;}
@@ -409,7 +408,6 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .review-filter.active{background:var(--accent); border-color:var(--accent); color:var(--card);}
   .review-filter.active span{background:color-mix(in srgb,var(--card) 20%,transparent); color:var(--card);}
   @media(max-width:700px){.review-filter-bar{top:58px;}}
-  .saved-note{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--good); font-weight:600; margin:14px 0 0;}
 
   /* ---------- session log ---------- */
   .log-box{margin-top:4px; background:var(--navy); border-radius:12px; padding:14px 16px;}
@@ -1623,7 +1621,6 @@ html[data-theme] .wrong-item .topic{color:var(--theme-gold);}
 html[data-theme] .wrong-item .stem2{color:var(--navy);}
 html[data-theme] .wrong-item .ansline{color:var(--muted);}
 html[data-theme] .advice-item p{color:var(--muted);}
-html[data-theme] .saved-note{color:var(--good);}
 html[data-theme] .log-box{background:var(--theme-mast-1);}
 html[data-theme] .log-box pre{color:var(--theme-hero-sub);}
 html[data-theme] .log-row{border-bottom-color:var(--line);}
@@ -3141,7 +3138,6 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         </div>
         <div>
           <div class="verdict" id="verdict"></div>
-          <div class="verdict-sub" id="verdictSub"></div>
 <p id="completionNote" class="bad" role="status"></p>
         </div>
       </div>
@@ -3159,21 +3155,20 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
 <button class="btn ghost" id="btnRestart">↻ &nbsp;Restart (this part)</button>
         <button class="btn ghost" id="btnViewLogs">📋 &nbsp;Session log &amp; history</button>
       </div>
-      <div class="saved-note" id="savedNote">✓ This attempt has been recorded. Wrong questions are saved to this part's revision set.</div>
     </div>
 
     <div class="card">
-      <h2>Strength &amp; weakness analysis <span class="sub">by topic</span></h2>
+      <h2>Strength &amp; weakness analysis</h2>
       <div class="bars" id="topicBars"></div>
     </div>
 
     <div class="card">
-      <h2>Suggested revision focus <span class="sub">— what to revise and improve</span></h2>
+      <h2>Suggested revision focus</h2>
       <div id="adviceList"></div>
     </div>
 
     <div class="card">
-      <h2>Questions to revisit <span class="sub">— recorded for further revision</span></h2>
+      <h2>Questions to revisit</h2>
       <div class="review-filter-bar" id="resultReviewFilters" role="group" aria-label="Filter questions to revisit">
         <button class="review-filter active" type="button" data-review-filter="wrong" aria-pressed="true">Incorrect <span id="resFilterWrong">0</span></button>
         <button class="review-filter" type="button" data-review-filter="flagged" aria-pressed="false">Flagged <span id="resFilterFlagged">0</span></button>
@@ -3184,7 +3179,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
     </div>
 
     <div class="card">
-      <h2>Session log <span class="sub">— copy it &amp; paste into the chat for a weakness analysis</span></h2>
+      <h2>Session log</h2>
       <div class="btn-row" style="margin-bottom:12px;">
         <button class="btn small" id="btnCopyLog">📋 &nbsp;Copy session log</button>
         <button class="btn ghost small" id="btnDlLog">⬇ &nbsp;Download .txt</button>
@@ -5130,7 +5125,7 @@ function flashCopy(ok){
   ["copyNote","copyNote2"].forEach(id => {
     const el = $(id);
     if(el && !el.classList.contains("hidden")){
-      el.textContent = ok ? "✓ Copied — paste it into the chat for analysis" : "Copy failed — select the text manually";
+      el.textContent = ok ? "✓ Copied" : "Copy failed — select the text manually";
       setTimeout(()=>{ el.textContent = ""; }, 4000);
     }
   });
@@ -7428,8 +7423,8 @@ function finishRun(force=false){
   saveRecords(part.key, recs);
   showResults(correct, total, pct, wrong, remaining);
   $("completionNote").textContent = missing.length
-    ? `Finished with ${missing.length} unanswered question${missing.length === 1 ? "" : "s"}. Scorable unanswered questions count as incorrect.`
-    : "All questions in this run were checked.";
+    ? `${missing.length} unanswered, counted as incorrect.`
+    : "";
   $("completionNote").classList.toggle("banner", !!missing.length);
   $("btnReviewUnanswered").classList.toggle("hidden", !missing.length);
   $("btnReviewUnanswered").textContent = `Review unanswered questions (${missing.length})`;
@@ -7489,13 +7484,9 @@ function finishMock(force=false){
   currentRecord = record;
   showResults(correct, total, pct, wrong, wrong.length);
   const saqCount = queue.filter(i => QS()[i].written).length;
-  $("completionNote").textContent = (missing.length
-    ? `Mock submitted with ${missing.length} unanswered question${missing.length === 1 ? "" : "s"}. ` +
-      (scorableMissing ? `${scorableMissing} scored question${scorableMissing === 1 ? "" : "s"} counted as incorrect.` : "This paper has no scored MCQ / EMQ questions.")
-    : (scorable.length
-        ? "Mock submitted. All MCQ / EMQ questions were answered."
-        : (saqCount ? "Mock submitted." : "Mock submitted. All questions were answered.")))
-    + (saqCount && scorable.length ? " SAQ cases are included but not scored." : "");
+  $("completionNote").textContent = missing.length
+    ? `${missing.length} unanswered` + (scorableMissing ? ` · ${scorableMissing} counted as incorrect.` : ".")
+    : (saqCount && scorable.length ? "SAQ cases are not scored." : "");
   $("completionNote").classList.toggle("banner", !!missing.length);
   $("btnReviewUnanswered").classList.add("hidden");
 }
@@ -7513,25 +7504,15 @@ function showResults(correct, total, pct, wrong, remaining){
   $("ringFg").style.strokeDasharray = circ;
   requestAnimationFrame(()=>{ $("ringFg").style.strokeDashoffset = circ*(1-pct/100); });
   $("ringFg").setAttribute("stroke", pct>=80 ? "var(--good)" : pct>=50 ? "var(--warn)" : "var(--bad)");
-  const v = pct>=85 ? ["Excellent — you are well prepared for this topic.","Keep this up — a quick refresh of the weaker topics below will make it bulletproof."]
-          : pct>=70 ? ["Good — solid grasp of the essentials.","A few gaps remain; work through the revision suggestions below."]
-          : pct>=50 ? ["Fair — the core ideas are there, but there are real gaps.","Focus on the topics flagged below — they are where marks are lost."]
-          : ["This topic needs significant review.","Go through the explanations again (they are shown with each question) and target the weakest topics below."];
+  const grade = pct >= 85 ? "Excellent" : pct >= 70 ? "Good" : pct >= 50 ? "Fair" : "Needs review";
   const writtenCount = queue.filter(i => QS()[i].written).length;
   const showSaqReview = isMock && writtenCount > 0;
   $("mockSaqReviewHero").classList.toggle("hidden", !showSaqReview);
   $("mockSaqReviewMeta").textContent = showSaqReview ? `${writtenCount} question${writtenCount === 1 ? "" : "s"}` : "";
   $("btnReviewWrongRes").classList.toggle("ghost", showSaqReview);
   $("verdict").textContent = isMock
-    ? (total
-        ? (pct >= 85 ? "Excellent — strong mock performance." : pct >= 70 ? "Good — solid mock performance." : pct >= 50 ? "Fair — the core ideas are there, but there are real gaps." : "This paper needs significant review.")
-        : (writtenCount ? "SAQ cases only — not scored." : "No scorable MCQ / EMQ questions in this paper."))
-    : (total ? v[0] : "No scorable questions in this run.");
-  $("verdictSub").textContent = total
-    ? (isMock
-        ? "Mock exam score. Answers were hidden until submission." + (writtenCount ? " SAQ cases are not scored." : "")
-        : (part.kind === "written" ? "Self-assessed result, not an automatically graded exam score." : v[1]))
-    : (isMock ? (writtenCount ? "SAQ cases are not scored." : "This paper contains no scorable MCQ / EMQ questions.") : "The source does not provide a usable answer key; this run is recorded for reference only.");
+    ? (total ? grade : (writtenCount ? "SAQ only — not scored" : "Not scored"))
+    : (total ? (part.kind === "written" ? "Self-assessed" : grade) : "Not scored");
   const btnRW = $("btnReviewWrongRes");
   btnRW.disabled = !remaining;
   btnRW.innerHTML = isMock
@@ -7559,10 +7540,10 @@ function showResults(correct, total, pct, wrong, remaining){
     return `<div class="advice-item"><div class="bullet ${weak?"weak":"med"}">${bloomSvg(13)}</div>
       <div><b><span class="rank">${i+1}.</span>${t.name} — ${t.ok}/${t.tot} correct (${Math.round(t.ok/t.tot*100)}%)</b>
       <p>${inlineMD(TOPICS()[k].advice)}</p></div></div>`;
-  }).join("") : `<div class="empty">No topics need revision — you mastered this part. 🎉</div>`;
+  }).join("") : `<div class="empty">No topics need revision.</div>`;
   if(isMock && !total && writtenCount){
-    $("topicBars").innerHTML = `<div class="empty">No MCQ topic breakdown for this mock.</div>`;
-    $("adviceList").innerHTML = `<div class="empty">No MCQ topics to analyse.</div>`;
+    $("topicBars").innerHTML = `<div class="empty">No scored MCQ / EMQ questions.</div>`;
+    $("adviceList").innerHTML = `<div class="empty">No topics to analyse.</div>`;
   }
   resultWrongQids = wrong.slice();
   resultAllQids = queue.map(i => QS()[i]).filter(q => !q.written && !q.noAns).map(q => q.n);
@@ -7573,10 +7554,6 @@ function showResults(correct, total, pct, wrong, remaining){
   renderResultReviewList();
   $("btnRestart").innerHTML = isMock ? "↻ &nbsp;Restart mock exam" : "↻ &nbsp;Restart (this part)";
   $("btnViewLogs").innerHTML = isMock ? "📋 &nbsp;Mock history" : "📋 &nbsp;Session log &amp; history";
-  $("savedNote").textContent = isMock
-    ? "✓ Mock exam recorded. Mistakes stay in mock history and are not added to topic revision sets."
-    : "✓ This attempt has been recorded. Wrong questions are saved to this part's revision set.";
-
   // Session logs are built only when the reader asks for them. A full mock
   // log is long enough that inserting it eagerly causes a layout spike.
   resultLogOpen = false;
@@ -7698,9 +7675,9 @@ function renderResultReviewList(){
   $("wrongList").innerHTML = "";
   $("wrongMoreWrap").classList.add("hidden");
   if(!ids.length){
-    const empty = resultReviewFilter === "wrong" ? "No wrong questions this time — nothing recorded. 🎉"
-      : resultReviewFilter === "flagged" ? "No flagged questions in this run."
-      : "No scored MCQ / EMQ questions in this run.";
+    const empty = resultReviewFilter === "wrong" ? "No incorrect questions."
+      : resultReviewFilter === "flagged" ? "No flagged questions."
+      : "No scored questions.";
     $("wrongList").innerHTML = `<div class="empty">${empty}</div>`;
     return;
   }
@@ -7766,29 +7743,14 @@ function showReviewSummary(correct, total, pct, remaining){
   hideAll();
   $("screen-review-summary").classList.remove("hidden");
   $("btnHubFromRev").innerHTML = part.mockReview ? "← &nbsp;Review by year" : part.flagged ? "← &nbsp;Review by flagged" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
+  const scoreLine = `Score: <b>${correct}/${total} (${total ? pct + "%" : "N/A"})</b>`;
   if(part.mockReview){
     setFullTitleText($("revSumTitle"), "Mock exam review complete");
-    $("revSumText").innerHTML = `You scored <b>${correct}/${total} (${total ? pct + "%" : "N/A"})</b> on the ${total} scorable question${total===1?"":"s"} reviewed. ` +
-      (uncheckedQids().length ? `${uncheckedQids().length} question(s) were not checked; scorable unanswered questions count as incorrect. ` : "") +
-      `This review does not change topic revision sets or the submitted mock record.`;
+    $("revSumText").innerHTML = `${scoreLine}.`;
     return;
   }
   setFullTitleText($("revSumTitle"), `Incorrect-set review complete — ${part.title}`);
-  if(part.mixed){
-    $("revSumText").innerHTML =
-      `You scored <b>${correct}/${total} (${total ? pct + "%" : "N/A"})</b> on the ${total} scorable question${total===1?"":"s"} re-done in this mixed review. ` +
-      (uncheckedQids().length ? `${uncheckedQids().length} question(s) were not checked; scorable unanswered questions count as incorrect. ` : "") +
-      (remaining
-        ? `Each right answer has been <b>removed from the revision set</b> of the specialty it came from — <b>${remaining}</b> question${remaining===1?"":"s"} from this review still need revision.`
-        : `Nothing from this review is still recorded as wrong.`);
-    return;
-  }
-  $("revSumText").innerHTML =
-    `You scored <b>${correct}/${total} (${total ? pct + "%" : "N/A"})</b> on the ${total} scorable question${total===1?"":"s"} in this revision set. ` +
-    (uncheckedQids().length ? `${uncheckedQids().length} question(s) were not checked; scorable unanswered questions count as incorrect. ` : "") +
-    (remaining
-      ? `Questions you answered correctly have been <b>removed from the revision set</b> — <b>${remaining}</b> question${remaining===1?"":"s"} still need revision. Keep re-reviewing until the set is empty.`
-      : `No questions remain in this part’s revision set.`);
+  $("revSumText").innerHTML = `${scoreLine} · <b>${remaining}</b> remaining.`;
 }
 
 /* ================= logs screen ================= */
