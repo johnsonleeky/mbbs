@@ -2887,7 +2887,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <div id="hubYearFilterControl" class="hub-year-filter-wrap"></div>
         <div class="hub-ledger-records">
           <div class="hub-ledger-record"><b id="statAttempts">0</b><span>Attempts recorded</span></div>
-          <div class="hub-ledger-record"><b id="statRevSet">0</b><span>In revision sets</span></div>
+          <div class="hub-ledger-record"><b id="statRevSet">0</b><span>Incorrect questions</span></div>
           <div class="hub-ledger-record best"><b id="statBest">—</b><span>Average score</span></div>
           <div class="hub-ledger-record paused"><b id="statPaused">0</b><span>Paused sessions</span></div>
         </div>
@@ -2905,7 +2905,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         </div>
       </div>
       <div class="hub-rail-footer">
-        <button class="hub-clear-danger" id="btnClearHist" type="button" aria-label="Clear history for this specialty's recorded attempts and revision sets" title="Delete this specialty's recorded attempts, session logs and revision sets">
+        <button class="hub-clear-danger" id="btnClearHist" type="button" aria-label="Clear history for this specialty's recorded attempts, session logs and incorrect questions" title="Delete this specialty's recorded attempts, session logs and incorrect questions">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
           Clear history
         </button>
@@ -3290,8 +3290,8 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
       <ul>
         <li>Choose an answer and check it. Checked answers stay locked; on phones, double-tap a choice to check it.</li>
         <li><b>Map</b> shows the whole run, including answered, flagged and unanswered questions.</li>
-        <li>Unanswered scored questions count as incorrect and join the revision set.</li>
-        <li>Wrong answers stay in the topic’s revision set until answered correctly later or the attempt is deleted.</li>
+        <li>Unanswered scored questions count as incorrect and are added to the topic’s incorrect questions.</li>
+        <li>Wrong answers stay in the topic’s incorrect questions until answered correctly later or the attempt is deleted.</li>
       </ul>
 
       <h4>Notes, flags and reports</h4>
@@ -5706,8 +5706,8 @@ function startMixedReviewWrong(){                 // just the ones this run got 
   });
   if(items.length) startMixedItems(items, "review", currentRecord.ms, currentRecord.mk);
 }
-/* A mixed run files each wrong answer into the revision set of the part it
-   came from, so deleting mixed history has to revisit those sets too. */
+/* A mixed run adds each wrong answer to the incorrect questions of the part it
+   came from, so deleting mixed history has to revisit those too. */
 function stillWrongInSomeRecord(key, qid){
   if(loadRecords(key).some(r => !r.mq && (r.w || []).includes(qid))) return true;
   return loadRecords(MIXED_KEY).some(r => (r.mq || []).some((pair, i) =>
@@ -5919,7 +5919,7 @@ function clearMixedHistory(){
   const recs = loadRecords(MIXED_KEY);
   if(!recs.length) return;
   const paused = loadSession(MIXED_KEY) ? " Your paused run is not affected." : "";
-  if(!confirm("Delete all " + recs.length + " recorded mixed run" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " session logs?\n\nThis cannot be undone. Questions that no other recorded attempt got wrong are removed from the revision sets of the specialties they came from." + paused)) return;
+  if(!confirm("Delete all " + recs.length + " recorded mixed run" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " session logs?\n\nThis cannot be undone. Questions that no other recorded attempt got wrong are removed from incorrect questions for the specialties they came from." + paused)) return;
   saveRecords(MIXED_KEY, []);
   pruneMixedRevisionSets(recs);
   renderMixed();
@@ -6237,7 +6237,7 @@ function clearMockHistory(){
   const recs = loadRecords(MOCK_KEY);
   if(!recs.length) return;
   const paused = loadSession(MOCK_KEY) ? " Your paused mock is not affected." : "";
-  if(!confirm("Delete all " + recs.length + " submitted mock exam" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " logs?\n\nThis cannot be undone. Mock records do not change topic revision sets." + paused)) return;
+  if(!confirm("Delete all " + recs.length + " submitted mock exam" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " logs?\n\nThis cannot be undone. Mock records do not affect incorrect questions." + paused)) return;
   saveRecords(MOCK_KEY, []);
   renderMock();
 }
@@ -6362,7 +6362,7 @@ const HUB_FLOWER = '<svg class="hub-flower" viewBox="0 0 64 64" fill="none" stro
   + '<ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(144)"/><ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(216)"/>'
   + '<ellipse rx="6.1" ry="11.4" cy="-12" transform="rotate(288)"/><circle r="3.1"/></g></svg>';
 /* Where the reader is, at a glance: how much of the bank has been
-   attempted, what the revision sets hold, how many runs are paused, and
+   attempted, what the incorrect questions hold, how many runs are paused, and
    and the one action there is - back into the newest paused run, named
    beside the button. Below 10% the figure
    keeps a decimal (and below 0.1% reads as such), so the first few runs
@@ -7009,7 +7009,7 @@ function renderQ(){
   $("saqWorkspace").innerHTML = "";
   $("qStem").classList.remove("hidden");
   $("feedbackZone").before($("qOpts"));
-  const kind = isMock ? " · mock exam" : part.mockReview ? " · mock review" : mode==="review" ? " · revision set" : "";
+  const kind = isMock ? " · mock exam" : part.mockReview ? " · mock review" : mode==="review" ? " · incorrect questions" : "";
   $("qNum").innerHTML = `<span class="qnum-full">Question ${idx+1} / ${queue.length}${kind}</span><span class="qnum-compact">Q${idx+1}/${queue.length}</span>`;
   $("qNum").setAttribute("aria-label", `Question ${idx+1} of ${queue.length}${kind}`);
   const yearLabel = questionYearLabel(q);
@@ -7349,7 +7349,7 @@ function finishRun(force=false){
     const scorableMissing = missing.filter(n => !QS().find(q => q.n === n).noAns).length;
     const positions = missing.map(n => queue.findIndex(i => QS()[i].n === n) + 1);
     $("incompleteText").textContent = `${missing.length} question${missing.length === 1 ? " is" : "s are"} still unanswered (not checked), including choices selected but not validated. ` +
-      `${scorableMissing} scorable unanswered question${scorableMissing === 1 ? "" : "s"} will count as incorrect if you finish now and will be added to the revision set.`;
+      `${scorableMissing} scorable unanswered question${scorableMissing === 1 ? "" : "s"} will count as incorrect if you finish now and will be added to the topic’s incorrect questions.`;
     $("incompletePositions").textContent = "Question positions: " + positions.join(", ");
     $("incompleteTitle").textContent = "Unanswered questions remain";
     $("btnFinishIncomplete").textContent = "Finish anyway";
@@ -7369,9 +7369,9 @@ function finishRun(force=false){
   if(part.mockReview){
     remaining = 0;
   }else if(part.mixed){
-    /* Each wrong answer joins the revision set of the specialty it came
+    /* Each wrong answer joins the incorrect questions of the specialty it came
        from, and a right answer clears it there, exactly as if that part had
-       been sat. The mixed run itself keeps no revision set. */
+       been sat. The mixed run itself keeps no incorrect questions. */
     const sets = {};
     scorable.forEach(i => {
       const q = QS()[i];
@@ -7801,7 +7801,7 @@ function renderLogsScreen(){
   viewingLogIndex = -1;
 }
 /* Deleting an attempt removes that attempt and its session log, plus the
-   questions that only that attempt got wrong: the revision set lists the
+   questions that only that attempt got wrong: incorrect questions list the
    questions that are still wrong in some recorded attempt. */
 function pruneRevisionSet(key, removed){
   const ws = loadWrongSet(key);
@@ -7817,7 +7817,7 @@ function deleteAttempt(index){
   if(!recs[index]){ renderLogsScreen(); return; }
   const r = recs[index];
   const what = part.mock ? "mock exam" : part.mixed ? "mixed run" : "attempt";
-  if(!confirm("Delete the " + what + " recorded on " + fmtDate(r.d) + " (" + scoreLabel(r) + ") and its session log?\n\nThis cannot be undone." + (part.mock ? " Topic revision sets are not affected." : " Any question that no other recorded attempt got wrong is removed from the revision set too."))) return;
+  if(!confirm("Delete the " + what + " recorded on " + fmtDate(r.d) + " (" + scoreLabel(r) + ") and its session log?\n\nThis cannot be undone." + (part.mock ? " Incorrect questions are not affected." : " Any question that no other recorded attempt got wrong is removed from incorrect questions too."))) return;
   const removed = recs.splice(index, 1);
   saveRecords(part.key, recs);
   if(part.mixed) pruneMixedRevisionSets(removed); else if(!part.mock) pruneRevisionSet(part.key, removed);
@@ -7829,12 +7829,12 @@ function deleteAllAttempts(){
   if(!recs.length) return;
   const paused = loadSession(part.key) ? " Your paused run is not affected." : "";
   if(!confirm(part.mock
-    ? "Delete all " + recs.length + " submitted mock exam" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " logs?\n\nThis cannot be undone. Topic revision sets are not affected." + paused
+    ? "Delete all " + recs.length + " submitted mock exam" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " logs?\n\nThis cannot be undone. Incorrect questions are not affected." + paused
     : part.mixed
-      ? "Delete all " + recs.length + " recorded mixed run" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " session logs?\n\nThis cannot be undone. Questions that no other recorded attempt got wrong are removed from the revision sets of the specialties they came from." + paused
-      : "Delete all " + recs.length + " recorded attempt" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " session logs for \"" + part.title + "\"?\n\nThis cannot be undone. This also empties the revision set for this part." + paused)) return;
+      ? "Delete all " + recs.length + " recorded mixed run" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " session logs?\n\nThis cannot be undone. Questions that no other recorded attempt got wrong are removed from incorrect questions for the specialties they came from." + paused
+      : "Delete all " + recs.length + " recorded attempt" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " session logs for \"" + part.title + "\"?\n\nThis cannot be undone. This also clears incorrect questions for this part." + paused)) return;
   saveRecords(part.key, []);
-  if(part.mock){ /* section revision sets are deliberately untouched */ }
+  if(part.mock){ /* incorrect questions are deliberately untouched */ }
   else if(part.mixed) pruneMixedRevisionSets(recs);
   else saveWrongSet(part.key, {});
   renderLogsScreen();
@@ -7902,7 +7902,7 @@ $("btnDlLog").addEventListener("click", ()=>{ if(currentRecord) downloadLog(curr
 $("btnCopyLog2").addEventListener("click", ()=>{ if(viewingLogRecord) copyText($("logPre2").textContent); });
 $("btnDlLog2").addEventListener("click", ()=>{ if(viewingLogRecord) downloadLog(viewingLogRecord); });
 $("btnClearHist").addEventListener("click", ()=>{
-  if(confirm("Delete recorded attempts, session logs and revision sets for this specialty only?")){
+  if(confirm("Delete recorded attempts, session logs and incorrect questions for this specialty only?")){
     activeArea.parts.forEach(p => { saveRecords(p.key, []); saveWrongSet(p.key, {}); clearSession(p.key); });
     renderHub();
   }
@@ -8630,7 +8630,7 @@ function buildSearchActions(){
   });
   actions.push({
     type:"action", id:"guide", title:"Open user guide",
-    description:"How the bank and revision sets work", action:"guide", search:"help guide instructions"
+    description:"How the bank and incorrect questions work", action:"guide", search:"help guide instructions"
   });
   actions.forEach(item => {
     item.titleLower = item.title.toLowerCase();
