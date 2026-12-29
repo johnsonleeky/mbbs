@@ -306,11 +306,11 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .banner.good{background:var(--good-soft); color:#14532d; border:1px solid #86efac;}
   .banner.bad{background:var(--bad-soft); color:#7f1d1d; border:1px solid #fca5a5;}
   .inferred-note{margin-top:10px; font-size:12.5px; color:#b45309; background:var(--warn-soft); border:1px solid #fde68a; border-radius:10px; padding:8px 12px; font-weight:600;}
-  .expl-box{margin-top:14px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; background:#fbfdff; padding:16px 18px;}
+  .expl-box{margin-top:14px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; background:#fbfdff; padding:16px 18px; min-width:0; overflow-wrap:anywhere;}
   .expl-box .expl-title{font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px;}
   .expl-box .note{font-size:13px; color:var(--muted);}
-  .expl{font-family:Georgia, "Times New Roman", serif; font-size:15.5px; color:#1f2937;}
-  .expl p{margin:0 0 9px;}
+  .expl{font-family:Georgia, "Times New Roman", serif; font-size:15.5px; color:#1f2937; overflow-wrap:anywhere; word-break:break-word;}
+  .expl p{margin:0 0 9px; overflow-wrap:anywhere; word-break:break-word;}
   .expl-sub{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight:800; color:var(--accent); font-size:13px; letter-spacing:.05em; text-transform:uppercase; margin:13px 0 4px;}
   .expl-indent{border-left:2px solid #d7e0ea; padding-left:15px; margin:2px 0 10px 3px;}
   .expl .li{position:relative; padding:2px 0; font-size:15px;}
