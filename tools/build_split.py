@@ -300,7 +300,13 @@ def main() -> None:
     if "data:image/" in app_json:
         fail("image data still present after replacing assets")
 
-    split_html = html[: match.start()] + '<script src="app-data.js"></script>' + html[match.end() :]
+    data_text = "window.APP_DATA = " + app_json + ";\n"
+    data_version = hashlib.sha256(data_text.encode("utf-8")).hexdigest()[:10]
+    split_html = (
+        html[: match.start()]
+        + f'<script src="app-data.js?v={data_version}"></script>'
+        + html[match.end() :]
+    )
 
     if "function imageAttrs(" not in split_html:
         fail("imageAttrs helper not found; master markup may have changed")
@@ -318,7 +324,7 @@ def main() -> None:
     index_path = out / "index.html"
     index_path.write_bytes(split_html.encode("utf-8"))
     data_path = out / "app-data.js"
-    data_path.write_text("window.APP_DATA = " + app_json + ";\n", encoding="utf-8")
+    data_path.write_text(data_text, encoding="utf-8")
     (out / ".nojekyll").write_bytes(b"")
     (out / "robots.txt").write_text(
         "User-agent: *\nDisallow: /\n",
