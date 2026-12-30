@@ -2949,6 +2949,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
             <select id="mxKinds">
               <option value="both">Both</option>
               <option value="mcq">MCQ / EMQ</option>
+              <option value="sba">SBA</option>
               <option value="saq">SAQ cases</option>
             </select>
           </label>
@@ -3013,6 +3014,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
             <select id="myKinds">
               <option value="both">Both</option>
               <option value="mcq">MCQ / EMQ</option>
+              <option value="sba">SBA</option>
               <option value="saq">SAQ cases</option>
             </select>
           </label>
@@ -5044,7 +5046,7 @@ function mockLogText(rec, withHeader){
   }).length;
   if(withHeader !== false){
     const from = mockSpecialtyName(rec.ms);
-    const kind = rec.mk === "mcq" ? "MCQ / EMQ" : rec.mk === "saq" ? "SAQ cases" : "MCQ / EMQ + SAQ";
+    const kind = rec.mk === "mcq" ? "MCQ / EMQ" : rec.mk === "sba" ? "SBA" : rec.mk === "saq" ? "SAQ cases" : "MCQ / EMQ + SBA + SAQ";
     lines.push("==============================================");
     lines.push("HKU MBBS QUESTION BANK — MOCK EXAM LOG");
     lines.push("==============================================");
@@ -5382,14 +5384,14 @@ function setMixedLength(n){
   try{ localStorage.setItem("hku_mbbs_mixed_length_v1", String(v)); }catch(e){ storageError(e); }
   return v;
 }
-/* Which kinds of question a run draws: "both", "mcq" (everything that is
-   not a self-assessed written case) or "saq" (only those cases). */
+/* Which kinds of question a run draws: "both", "mcq" (ordinary MCQs/EMQs),
+   "sba" (O&G single best answers) or "saq" (self-assessed written cases). */
 function mixedKinds(){
   const k = localStorage.getItem("hku_mbbs_mixed_kinds_v1");
-  return k === "mcq" || k === "saq" ? k : "both";
+  return k === "mcq" || k === "sba" || k === "saq" ? k : "both";
 }
 function setMixedKinds(k){
-  const v = k === "mcq" || k === "saq" ? k : "both";
+  const v = k === "mcq" || k === "sba" || k === "saq" ? k : "both";
   try{ localStorage.setItem("hku_mbbs_mixed_kinds_v1", v); }catch(e){ storageError(e); }
   return v;
 }
@@ -5623,8 +5625,10 @@ function mixedPool(){
   PARTS.forEach(p => {
     const area = mixedAreaForPart(p);
     const inScope = specialty === "all" || (area && area.key === specialty);
+    const partIsSba = p.kind === "sba";
     p.questions.forEach(q => {
-      if(kinds === "mcq" && q.written) return;
+      if(kinds === "mcq" && (q.written || partIsSba)) return;
+      if(kinds === "sba" && !partIsSba) return;
       if(kinds === "saq" && !q.written) return;
       if(area && questionExcluded(area.key, q)) return;
       if(area) totalByArea[area.key]++;
@@ -5651,7 +5655,7 @@ function mixedPool(){
 function mixedItems(){ return mixedPool().items; }   // [{p: part, q: question}]
 function mixedPairs(partObj){ return partObj.questions.map(q => [q.__mp, q.__mq]); }
 function mixedPartFrom(items, kinds, specialty){
-  const k = kinds === "mcq" || kinds === "saq" ? kinds : mixedKinds();
+  const k = kinds === "mcq" || kinds === "sba" || kinds === "saq" ? kinds : mixedKinds();
   const spec = mixedSpecialtyKey(specialty);
   const from = mixedSpecialtyName(spec);
   const topics = {};
@@ -5661,7 +5665,7 @@ function mixedPartFrom(items, kinds, specialty){
     topics[it.q.topic] = { name: area.name + " · " + t.name, advice: t.advice };
     return Object.assign({}, it.q, { n: i + 1, __mp: it.p.key, __mq: it.q.n });
   });
-  const what = k === "mcq" ? "MCQ / EMQ " : k === "saq" ? "SAQ " : "";
+  const what = k === "mcq" ? "MCQ / EMQ " : k === "sba" ? "SBA " : k === "saq" ? "SAQ " : "";
   return { key: MIXED_KEY, mixed: true, kind: "choice", title: "Review by shuffle", kinds: k,
     specialty: spec,
     fullTitle: "Review by shuffle — " + questions.length + " random " + what + "questions from " + from,
@@ -5788,6 +5792,7 @@ function mixedLogText(rec, withHeader){
     lines.push("Part      : " + (rec.flagged
       ? "Review by flagged — " + rec.q.length + " flagged question" + (rec.q.length === 1 ? "" : "s") + " from " + from
       : rec.mk === "mcq" ? "Review by shuffle — random MCQ / EMQ questions from " + from
+      : rec.mk === "sba" ? "Review by shuffle — random SBA questions from " + from
       : rec.mk === "saq" ? "Review by shuffle — random SAQ cases from " + from
       : "Review by shuffle — random questions from " + from));
     lines.push("Date      : " + fmtDate(rec.d));
@@ -6076,11 +6081,11 @@ function mockSpecialtyName(value){
 function mockKinds(){
   try{
     const k = localStorage.getItem("hku_mbbs_mock_kinds_v1");
-    return k === "mcq" || k === "saq" ? k : "both";
+    return k === "mcq" || k === "sba" || k === "saq" ? k : "both";
   }catch(e){ return "both"; }
 }
 function setMockKinds(value){
-  const k = value === "mcq" || value === "saq" ? value : "both";
+  const k = value === "mcq" || value === "sba" || value === "saq" ? value : "both";
   try{ localStorage.setItem("hku_mbbs_mock_kinds_v1", k); }catch(e){ storageError(e); }
   return k;
 }
@@ -6091,9 +6096,11 @@ function mockPoolFor(year, specialty, kinds){
   PARTS.forEach(p => {
     const area = mixedAreaForPart(p);
     if(!area || area.key !== specialty) return;
+    const partIsSba = p.kind === "sba";
     p.questions.forEach(q => {
-      if(!(q.examYears || []).includes(Number(year))) return;
-      if(kinds === "mcq" && q.written) return;
+      if(kinds !== "sba" && !(q.examYears || []).includes(Number(year))) return;
+      if(kinds === "mcq" && (q.written || partIsSba)) return;
+      if(kinds === "sba" && !partIsSba) return;
       if(kinds === "saq" && !q.written) return;
       items.push({ p: p, q: q });
       if(seen.has(p.key + "#" + q.n)) attempted++;
@@ -6119,7 +6126,7 @@ function mockItemsFromPairs(pairs){
   return items;
 }
 function mockPartFrom(items, year, specialty, kinds, review){
-  const k = kinds === "mcq" || kinds === "saq" ? kinds : "both";
+  const k = kinds === "mcq" || kinds === "sba" || kinds === "saq" ? kinds : "both";
   const spec = mockSpecialtyKey(specialty);
   const topics = {};
   const questions = items.map((it, i) => {
@@ -6231,7 +6238,7 @@ function renderMock(){
   const mismatch = !!sess && !mockSessionMatches(sess);
 
   $("myPool").textContent = pool.total.toLocaleString();
-  $("myPoolLabel").textContent = "questions in this paper";
+  $("myPoolLabel").textContent = mockKinds() === "sba" ? "SBA questions" : "questions in this paper";
   $("myBest").textContent = best === null ? "—" : best + "%";
   $("myRuns").textContent = recs.length;
 
@@ -6254,12 +6261,14 @@ function renderMock(){
     ? "No questions match these settings."
     : `${pool.attempted.toLocaleString()} / ${pool.total.toLocaleString()} attempted · ${recs.length} mock${recs.length === 1 ? "" : "s"} taken`;
   $("myNote").textContent = !pool.items.length
-    ? "No questions match this exam year and specialty."
-    : pool.mcq === 0
-      ? "SAQ cases are included for practice, but mock scores use MCQ / EMQ only."
-      : pool.saq > 0
-        ? "Answers are revealed after you submit. SAQ cases are not scored."
-        : "Answers are revealed only after you submit.";
+    ? "No questions match these settings."
+    : mockKinds() === "sba"
+      ? "SBA questions are shown regardless of exam year. Answers are revealed only after you submit."
+      : pool.mcq === 0
+        ? "SAQ cases are included for practice, but mock scores use MCQ / EMQ only."
+        : pool.saq > 0
+          ? "Answers are revealed after you submit. SAQ cases are not scored."
+          : "Answers are revealed only after you submit.";
 
   const pausedChoice = $("myPausedChoice");
   pausedChoice.classList.toggle("hidden", !mismatch);
