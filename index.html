@@ -5384,6 +5384,35 @@ function setMixedLength(n){
   try{ localStorage.setItem("hku_mbbs_mixed_length_v1", String(v)); }catch(e){ storageError(e); }
   return v;
 }
+function availableQuestionKinds(specialty){
+  const area = specialty === "all" ? null : AREAS.find(a => a.key === specialty);
+  const parts = area ? area.parts : PARTS;
+  const out = ["both", "mcq"];
+  if(parts.some(p => p.kind === "sba")) out.push("sba");
+  if(parts.some(p => p.kind === "written")) out.push("saq");
+  return out;
+}
+function kindSelectOptionsHtml(specialty){
+  const labels = {both:"Both", mcq:"MCQ / EMQ", sba:"SBA", saq:"SAQ cases"};
+  return availableQuestionKinds(specialty).map(value => `<option value="${value}">${labels[value]}</option>`).join("");
+}
+function normalizeKindsForSpecialty(kind, specialty, setter){
+  const allowed = availableQuestionKinds(specialty);
+  if(!allowed.includes(kind)){ setter("both"); return "both"; }
+  return kind;
+}
+function fillMixedKindsSelect(kinds){
+  const sel = $("mxKinds");
+  if(!sel) return;
+  const specialty = mixedSpecialty();
+  const sig = availableQuestionKinds(specialty).join(",");
+  if(sel.dataset.signature !== sig){
+    sel.innerHTML = kindSelectOptionsHtml(specialty);
+    sel.dataset.signature = sig;
+  }
+  sel.value = kinds;
+}
+
 /* Which kinds of question a run draws: "both", "mcq" (ordinary MCQs/EMQs),
    "sba" (O&G single best answers) or "saq" (self-assessed written cases). */
 function mixedKinds(){
@@ -5894,6 +5923,7 @@ function fillMixedLengthSelect(){
   sel.value = String(current);
 }
 function renderMixed(){
+  normalizeKindsForSpecialty(mixedKinds(), mixedSpecialty(), setMixedKinds);
   const pool = mixedPool();
   const items = pool.items;
   const kinds = mixedKinds();
@@ -5905,7 +5935,7 @@ function renderMixed(){
 
   fillMixedSpecialtySelect(pool);
   fillMixedLengthSelect();
-  $("mxKinds").value = kinds;
+  fillMixedKindsSelect(kinds);
   $("mxPool").textContent = items.length.toLocaleString();
   $("mxPoolLabel").textContent = pool.repeats ? "repeat questions available" : "unseen questions";
   $("mxRuns").textContent = recs.length;
@@ -6098,10 +6128,14 @@ function mockPoolFor(year, specialty, kinds){
     if(!area || area.key !== specialty) return;
     const partIsSba = p.kind === "sba";
     p.questions.forEach(q => {
-      if(kinds !== "sba" && !(q.examYears || []).includes(Number(year))) return;
-      if(kinds === "mcq" && (q.written || partIsSba)) return;
-      if(kinds === "sba" && !partIsSba) return;
-      if(kinds === "saq" && !q.written) return;
+      if(partIsSba){
+        if(kinds !== "both" && kinds !== "sba") return;
+      }else{
+        if(kinds === "sba") return;
+        if(!(q.examYears || []).includes(Number(year))) return;
+        if(kinds === "mcq" && q.written) return;
+        if(kinds === "saq" && !q.written) return;
+      }
       items.push({ p: p, q: q });
       if(seen.has(p.key + "#" + q.n)) attempted++;
     });
@@ -6225,7 +6259,17 @@ function fillMockSelects(){
     ss.dataset.signature = ssig;
   }
   ss.value = mockSpecialty();
-  $("myKinds").value = mockKinds();
+  const specialty = mockSpecialty();
+  normalizeKindsForSpecialty(mockKinds(), specialty, setMockKinds);
+  const ks = $("myKinds");
+  if(ks){
+    const ksig = availableQuestionKinds(specialty).join(",");
+    if(ks.dataset.signature !== ksig){
+      ks.innerHTML = kindSelectOptionsHtml(specialty);
+      ks.dataset.signature = ksig;
+    }
+    ks.value = mockKinds();
+  }
 }
 function renderMock(){
   if(!$("myPool")) return;
