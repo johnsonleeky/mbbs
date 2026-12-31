@@ -302,6 +302,39 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .opt.wrong .letter{background:var(--bad); color:var(--on-accent);}
   .opt.dimmed{opacity:.5;}
   .opt .tick{margin-left:auto; font-weight:800; font-size:15px;}
+  /* Desktop-only cross-out control for eliminating answer choices. */
+  .opt-row{position:relative;display:flex;}
+  .opt-row .opt-cross{display:none;}
+  @media (hover:hover) and (pointer:fine) and (min-width:701px){
+    .opt-row.has-cross .opt{padding-right:38px;}
+    .opt-row .opt-cross{
+      position:absolute;right:5px;top:50%;transform:translateY(-50%);
+      display:grid;place-items:center;width:30px;height:30px;padding:0;
+      appearance:none;border:0;border-radius:50%;background:transparent;
+      color:var(--muted);opacity:0;pointer-events:none;cursor:pointer;
+      transition:opacity .14s ease,color .12s ease;
+    }
+    .opt-row:hover .opt-cross,.opt-row:focus-within .opt-cross,.opt-row.crossed .opt-cross{opacity:.55;pointer-events:auto;}
+    .opt-row.crossed .opt-cross{color:var(--accent);opacity:.85;}
+    .opt-cross:hover{color:var(--accent-deep);opacity:1;}
+    .opt-cross:focus-visible{opacity:1;outline:2px solid rgba(177,45,99,.25);outline-offset:2px;border-radius:50%;}
+    .opt-cross svg{width:15px;height:15px;display:block;}
+  }
+  #screen-quiz .opt-row.crossed .opt,
+  html[data-theme] #screen-quiz .opt-row.crossed .opt{
+    background:transparent;border-style:dashed;border-color:var(--line);box-shadow:none;opacity:.66;
+  }
+  #screen-quiz .opt-row.crossed .opt:hover:not(:disabled),
+  html[data-theme] #screen-quiz .opt-row.crossed .opt:hover:not(:disabled){opacity:.82;}
+  #screen-quiz .opt-row.crossed .opt .letter,
+  html[data-theme] #screen-quiz .opt-row.crossed .opt .letter{
+    background:transparent;border-style:dashed;border-color:var(--line);color:var(--muted);
+  }
+  #screen-quiz .opt-row.crossed .opt .txt,
+  html[data-theme] #screen-quiz .opt-row.crossed .opt .txt{
+    color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px;
+    text-decoration-color:color-mix(in srgb,var(--muted) 78%,transparent);
+  }
   .banner{border-radius:12px; padding:14px 16px; font-weight:700; font-size:15px; margin:16px 0 0;}
   .banner.good{background:var(--good-soft); color:#14532d; border:1px solid #86efac;}
   .banner.bad{background:var(--bad-soft); color:#7f1d1d; border:1px solid #fca5a5;}
@@ -3335,7 +3368,8 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
     <div class="guide-body">
       <h4>31 Dec 2026</h4>
       <ul>
-        <li>Restored missing and corrected misplaced 2026 source explanations across all specialties from the original question collections.</li>
+        <li>Restored missing and corrected misplaced 2026 source explanations across all specialties.</li>
+        <li>Added option cross-out controls for MCQs</li>
       </ul>
 
       <h4>30 Dec 2026</h4>
@@ -4842,6 +4876,7 @@ const questionScroll = new Map();  // per-question scroll positions
 let idx = 0;
 let lastOptionTap = { question:null, letter:null, at:0 };
 let answers = {};                  // selected letter, not necessarily checked
+let crossedOut = {};               // desktop-only cross-outs by question number, not saved
 let checked = {};
 let revealed = {};
 let saqScores = {};                // written case number -> self-assessed score 0..10
@@ -5531,6 +5566,7 @@ function startFlaggedItems(items, specialty){
   specialtyTabs[MIXED_AREA.key] = "choice";
   mode = "full";
   answers = {};
+  crossedOut = {};
   drafts = {};
   saqDrafts = {};
   saqScores = {};
@@ -5727,6 +5763,7 @@ function startMixedItems(items, m, specialty, kinds){
   specialtyTabs[MIXED_AREA.key] = "choice";
   mode = m || "full";
   answers = {};
+  crossedOut = {};
   drafts = {};
   saqDrafts = {};
   saqScores = {};
@@ -6198,6 +6235,7 @@ function startMockItems(items, year, specialty, kinds, review){
   specialtyTabs[MIXED_AREA.key] = "choice";
   mode = review ? "review" : "mock";
   answers = {};
+  crossedOut = {};
   drafts = {};
   saqDrafts = {};
   saqScores = {};
@@ -6667,6 +6705,7 @@ function beginSession(key, sess, startIdx){
   specialtyTabs[activeArea.key] = part.kind;
   mode = sess.m || "full";
   answers = {};
+  crossedOut = {};
   drafts = sess.x || {};
   saqDrafts = sess.sd || {};
   saqScores = sess.sg || {};
@@ -6705,6 +6744,7 @@ function startReviewFrom(key, qids, m){
   specialtyTabs[activeArea.key] = part.kind;
   mode = m;
   answers = {};
+  crossedOut = {};
   drafts = {};
   saqDrafts = {};
   saqScores = {};
@@ -7115,11 +7155,27 @@ function renderQ(){
   $("qTopic").setAttribute("aria-label", yearLabel ? `Year examined: ${yearLabel}` : "Year examined");
   $("qStem").textContent = q.stem;
   $("qImages").innerHTML = (q.images || []).map(src => figureHtml(src, `Figure from question ${q.n}`, "", true)).join("");
+  if(checked[q.n] && crossedOut[q.n]) delete crossedOut[q.n];
+  const crossSet = crossedOut[q.n] || new Set();
+  const crossIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M6.2 6.2l11.6 11.6"/></svg>';
   $("qOpts").innerHTML = q.opts.map(o => {
     const unavailable = isUnavailableChoice(q, o);
     const label = unavailable ? "Option not available in source" : isUnavailableChoiceText(o.t) ? "No source option available (unscored; select to view notes)" : o.t;
-    return `<button type="button" class="opt${answers[q.n] === o.l ? " selected" : ""}${unavailable ? " unavailable" : ""}" data-l="${o.l}" ${unavailable ? 'disabled aria-disabled="true" title="This source option was not recorded and cannot be selected"' : ""}><span class="letter">${o.l}</span><span class="txt">${esc(label)}</span></button>`;
+    const optionButton = `<button type="button" class="opt${answers[q.n] === o.l ? " selected" : ""}${unavailable ? " unavailable" : ""}" data-l="${o.l}" ${unavailable ? 'disabled aria-disabled="true" title="This source option was not recorded and cannot be selected"' : ""}><span class="letter">${o.l}</span><span class="txt">${esc(label)}</span></button>`;
+    if(q.written) return optionButton;
+    const canCross = !checked[q.n] && !unavailable;
+    const isCrossed = canCross && crossSet.has(o.l);
+    const crossButton = canCross
+      ? `<button type="button" class="opt-cross" data-cross="${o.l}" aria-pressed="${isCrossed}" aria-label="${isCrossed ? "Restore" : "Cross out"} option ${o.l}" title="${isCrossed ? "Restore" : "Cross out"} option ${o.l}">${crossIcon}</button>`
+      : "";
+    return `<div class="opt-row${canCross ? " has-cross" : ""}${isCrossed ? " crossed" : ""}" data-l="${o.l}">${optionButton}${crossButton}</div>`;
   }).join("");
+  $("qOpts").querySelectorAll(".opt-cross").forEach(b => {
+    b.addEventListener("click", event => {
+      event.stopPropagation();
+      toggleCrossOut(q, b.dataset.cross);
+    });
+  });
   $("qOpts").querySelectorAll(".opt").forEach(b => {
     b.addEventListener("click", ()=>{
       const letter = b.dataset.l;
@@ -7232,6 +7288,40 @@ function renderQ(){
   else setTimeout(prefetchNextQuestion, 250);
 }
 
+function canCrossOutOptions(){
+  return !narrowScreen.matches && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+function refreshCrossOutUI(q){
+  const set = crossedOut[q.n] || new Set();
+  $("qOpts").querySelectorAll(".opt-row").forEach(row => {
+    const l = row.dataset.l;
+    const crossed = set.has(l);
+    row.classList.toggle("crossed", crossed);
+    const btn = row.querySelector(".opt-cross");
+    if(btn){
+      btn.setAttribute("aria-pressed", String(crossed));
+      btn.setAttribute("aria-label", `${crossed ? "Restore" : "Cross out"} option ${l}`);
+      btn.title = `${crossed ? "Restore" : "Cross out"} option ${l}`;
+    }
+  });
+}
+function toggleCrossOut(q, letter){
+  if(!canCrossOutOptions() || checked[q.n]) return;
+  if(!q.opts.some(o => o.l === letter && !isUnavailableChoice(q, o))) return;
+  const set = crossedOut[q.n] || (crossedOut[q.n] = new Set());
+  if(set.has(letter)){
+    set.delete(letter);
+  }else{
+    set.add(letter);
+    if(answers[q.n] === letter){
+      delete answers[q.n];
+      $("qOpts").querySelectorAll(".opt").forEach(b => b.classList.toggle("selected", false));
+      if(mode === "mock" && part && part.mock) updateNavigation();
+      else $("btnSubmit").disabled = true;
+    }
+  }
+  refreshCrossOutUI(q);
+}
 function select(letter){
   const selection = window.getSelection();
   if(selection && !selection.isCollapsed) return;
@@ -7239,6 +7329,10 @@ function select(letter){
   if(checked[q.n] || (q.written && !revealed[q.n])) return;
   if(!q.opts.some(o => o.l === letter && !isUnavailableChoice(q, o))) return;
   answers[q.n] = letter;
+  if(crossedOut[q.n] && crossedOut[q.n].has(letter)){
+    crossedOut[q.n].delete(letter);
+    refreshCrossOutUI(q);
+  }
   $("qOpts").querySelectorAll(".opt").forEach(b => b.classList.toggle("selected", b.dataset.l === letter));
   $("btnSubmit").disabled = false;
   if(mode === "mock" && part && part.mock) updateNavigation();
@@ -7311,6 +7405,7 @@ function submit(){
   if(runFinished) return;
   const q = QS()[queue[idx]];
   if(checked[q.n]) return;
+  delete crossedOut[q.n];
   if(q.written && !revealed[q.n]){
     revealed[q.n] = true;
     revealWritten(q);
@@ -10499,6 +10594,7 @@ function restoreRunState(saved){
   queue = saved.queue;
   idx = saved.idx;
   answers = saved.answers;
+  crossedOut = {};
   checked = saved.checked;
   revealed = saved.revealed;
   drafts = saved.drafts;
