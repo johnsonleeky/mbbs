@@ -314,7 +314,7 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
       color:var(--muted);opacity:0;pointer-events:none;cursor:pointer;
       transition:opacity .14s ease,color .12s ease;
     }
-    .opt-row:hover .opt-cross,.opt-row:focus-within .opt-cross,.opt-row.crossed .opt-cross{opacity:.55;pointer-events:auto;}
+    .opt-row:hover .opt-cross,.opt-row.crossed .opt-cross,.opt-cross:focus-visible{opacity:.55;pointer-events:auto;}
     .opt-row.crossed .opt-cross{color:var(--accent);opacity:.85;}
     .opt-cross:hover{color:var(--accent-deep);opacity:1;}
     .opt-cross:focus-visible{opacity:1;outline:2px solid rgba(177,45,99,.25);outline-offset:2px;border-radius:50%;}
@@ -7174,6 +7174,7 @@ function renderQ(){
     b.addEventListener("click", event => {
       event.stopPropagation();
       toggleCrossOut(q, b.dataset.cross);
+      if(event.detail > 0) b.blur();
     });
   });
   $("qOpts").querySelectorAll(".opt").forEach(b => {
