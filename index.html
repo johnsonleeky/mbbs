@@ -4999,7 +4999,14 @@ function figureHtml(src, alt, caption, lazy=true){
   </div>`;
 }
 function topicName(k){ const t = TOPICS()[k]; return t ? t.name : k; }
+function sbaRotationLabel(q){
+  if(!q || q.year !== "SBA") return "";
+  const match = /\bR(\d+)\s+SBA\b/i.exec(String(q.sourceId || ""));
+  return match ? `Rotation ${Number(match[1])}` : "";
+}
 function questionYearLabel(q){
+  const rotation = sbaRotationLabel(q);
+  if(rotation) return rotation;
   if(q.yearLabel) return q.yearLabel;
   if(q.examYears && q.examYears.length) return q.examYears.join(", ");
   return q.year || "";
@@ -7149,10 +7156,11 @@ function renderQ(){
   $("qNum").innerHTML = `<span class="qnum-full">Question ${idx+1} / ${queue.length}${kind}</span><span class="qnum-compact">Q${idx+1}/${queue.length}</span>`;
   $("qNum").setAttribute("aria-label", `Question ${idx+1} of ${queue.length}${kind}`);
   const yearLabel = questionYearLabel(q);
+  const rotationLabel = sbaRotationLabel(q);
   $("qTopic").innerHTML = yearLabel
     ? `<span class="topic-full">${esc(yearLabel)}</span><span class="topic-compact">${esc(yearLabel)}</span>`
     : `<span class="topic-full">Year examined</span><span class="topic-compact">Year</span>`;
-  $("qTopic").setAttribute("aria-label", yearLabel ? `Year examined: ${yearLabel}` : "Year examined");
+  $("qTopic").setAttribute("aria-label", rotationLabel ? `Rotation: ${rotationLabel}` : yearLabel ? `Year examined: ${yearLabel}` : "Year examined");
   $("qStem").textContent = q.stem;
   $("qImages").innerHTML = (q.images || []).map(src => figureHtml(src, `Figure from question ${q.n}`, "", true)).join("");
   if(checked[q.n] && crossedOut[q.n]) delete crossedOut[q.n];
