@@ -338,6 +338,14 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .banner{border-radius:12px; padding:14px 16px; font-weight:700; font-size:15px; margin:16px 0 0;}
   .banner.good{background:var(--good-soft); color:#14532d; border:1px solid #86efac;}
   .banner.bad{background:var(--bad-soft); color:#7f1d1d; border:1px solid #fca5a5;}
+  .banner.has-action{display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap;}
+  .banner .banner-action{
+    appearance:none; -webkit-appearance:none; border:0; padding:0; margin-left:auto; background:none;
+    font:inherit; font-weight:800; color:inherit; text-decoration:underline;
+    text-decoration-thickness:1.5px; text-underline-offset:2px; cursor:pointer; white-space:nowrap; flex:0 0 auto;
+  }
+  .banner .banner-action:hover{opacity:.75;}
+  .banner .banner-action:focus-visible{outline:2px solid currentColor; outline-offset:3px; border-radius:4px;}
   .inferred-note{margin-top:10px; font-size:12.5px; color:#b45309; background:var(--warn-soft); border:1px solid #fde68a; border-radius:10px; padding:8px 12px; font-weight:600;}
   .expl-box{margin-top:14px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; background:#fbfdff; padding:16px 18px; min-width:0; overflow-wrap:anywhere;}
   .expl-box .expl-title{font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px;}
@@ -1374,16 +1382,6 @@ html[data-theme] #screen-quiz .quiz-more .jump-form .btn.ghost:focus-visible{bac
 #screen-quiz .btn.quiz-primary{background:var(--accent-grad); color:var(--on-accent); border:0; box-shadow:0 10px 22px -14px rgba(177,45,99,.8); padding:10px 18px; font-weight:800;}
 #screen-quiz .btn.quiz-primary:hover,#screen-quiz .btn.quiz-primary:focus-visible{filter:brightness(1.04); outline:none;}
 #screen-quiz .btn.quiz-primary:disabled{opacity:.45; box-shadow:none;}
-#screen-quiz .btn.override-correct[aria-pressed="true"],
-html[data-theme] #screen-quiz .btn.override-correct[aria-pressed="true"]{
-  background:var(--good-soft); border-color:var(--good); color:var(--good);
-}
-#screen-quiz .btn.override-correct[aria-pressed="true"]:hover,
-#screen-quiz .btn.override-correct[aria-pressed="true"]:focus-visible,
-html[data-theme] #screen-quiz .btn.override-correct[aria-pressed="true"]:hover,
-html[data-theme] #screen-quiz .btn.override-correct[aria-pressed="true"]:focus-visible{
-  background:var(--good-soft); border-color:var(--good); color:var(--good);
-}
 @media (max-width:560px){
   .quiz-toolbar{align-items:flex-start;}
   .quiz-toolbar-actions{gap:5px; flex-wrap:wrap; justify-content:flex-end;}
@@ -3224,7 +3222,6 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
       
       <span class="dock-progress" id="dockProgress">1 / 1</span>
       <div class="quiz-primary-actions">
-        <button class="btn ghost small hidden override-correct" id="btnOverrideCorrect" type="button" aria-pressed="false">✓ Mark as correct</button>
         <button class="btn quiz-primary" id="btnSubmit" disabled>Check answer</button>
         <button class="btn quiz-primary hidden" id="btnNext">Next</button>
       </div>
@@ -7552,23 +7549,10 @@ function canOverrideAnswer(q){
   if(!part || !q || q.written || q.noAns || !checked[q.n]) return false;
   return !!manualCorrect[q.n] || !isCorrect(q);
 }
-function syncOverrideButton(q){
-  const btn = $("btnOverrideCorrect");
-  if(!btn) return;
-  const show = canOverrideAnswer(q);
-  btn.classList.toggle("hidden", !show);
-  if(!show){
-    btn.setAttribute("aria-pressed", "false");
-    btn.textContent = "✓ Mark as correct";
-    btn.title = "Source answer key is wrong? Count your answer as correct";
-    btn.setAttribute("aria-label", "Mark this question as correct");
-    return;
-  }
+function overrideBannerAction(q){
+  if(!canOverrideAnswer(q)) return "";
   const active = !!manualCorrect[q.n];
-  btn.setAttribute("aria-pressed", String(active));
-  btn.textContent = active ? "✓ Marked correct" : "✓ Mark as correct";
-  btn.title = active ? "Undo — count this answer as incorrect" : "Source answer key is wrong? Count your answer as correct";
-  btn.setAttribute("aria-label", active ? "Undo marking this question as correct" : "Mark this question as correct");
+  return `<button class="banner-action" type="button" data-override-correct aria-pressed="${active}" aria-label="${active ? "Undo marking this question as correct" : "Mark this question as correct"}" title="${active ? "Undo and count this answer as incorrect" : "Source answer key is wrong? Count your answer as correct"}">${active ? "Undo" : "Mark as correct"}</button>`;
 }
 
 function updateNavigation(){
@@ -7941,7 +7925,6 @@ function renderQ(){
   });
   const lastLetter = q.opts[q.opts.length - 1].l;
   $("feedbackZone").innerHTML = "";
-  syncOverrideButton(q);
   $("btnQuit").classList.remove("hidden");
   if(structuredSaq){
     $("qStem").classList.add("hidden");
@@ -8131,13 +8114,14 @@ function renderCheckedFeedback(q){
       `<div class="expl-box"><div class="expl-title">Note</div><div class="expl">${renderExpl(q.expl)}</div></div>` + renderAiSug(q);
   }else{
     const label = [q.answer, ...(q.alt || [])].join("/");
+    const overrideAction = overrideBannerAction(q);
     const banner = q.written
       ? `<div class="banner ${isCorrect(q) ? "good" : "bad"}">Self-assessment recorded: ${esc(optText(q, chosen))}.</div>`
       : overridden
-        ? `<div class="banner good">✓ Marked as correct by you — your choice ${chosen} counts as correct (source key: ${label}).</div>`
+        ? `<div class="banner good has-action"><span>✓ Marked as correct by you — your choice ${chosen} counts as correct (source key: ${label}).</span>${overrideAction}</div>`
         : isCorrect(q)
           ? `<div class="banner good">✓ Correct — the answer is ${label}. Your choice: ${chosen}.</div>`
-          : `<div class="banner bad">✕ Incorrect — the correct answer is ${label} (your choice: ${chosen}).</div>`;
+          : `<div class="banner bad has-action"><span>✕ Incorrect — the correct answer is ${label} (your choice: ${chosen}).</span>${overrideAction}</div>`;
     $("feedbackZone").innerHTML = banner +
       `<div class="expl-box"><div class="expl-title">${q.written ? "Answer · self-assessment only" : "Explanation"}</div><div class="expl">${renderExpl(q.expl)}</div></div>` +
       renderAiSug(q) +
@@ -8149,7 +8133,6 @@ function renderCheckedFeedback(q){
   $("btnNext").classList.remove("hidden");
   $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("See my results →", "Results") : "Next";
   if(q.written) $("feedbackZone").after($("qOpts"));
-  syncOverrideButton(q);
   applySavedHighlights();
 }
 
@@ -9092,12 +9075,19 @@ $("btnHubFromLogs").addEventListener("click", backToHub);
 $("btnHubFromRev").addEventListener("click", backToHub);
 $("btnSubmit").addEventListener("click", submit);
 $("btnNext").addEventListener("click", next);
-$("btnOverrideCorrect").addEventListener("click", () => {
+$("feedbackZone").addEventListener("click", event => {
+  const button = event.target.closest("[data-override-correct]");
+  if(!button) return;
   const q = QS()[queue[idx]];
   if(!canOverrideAnswer(q)) return;
+  const restoreFocus = document.activeElement === button;
   if(manualCorrect[q.n]) delete manualCorrect[q.n];
   else manualCorrect[q.n] = true;
   renderQ();
+  if(restoreFocus){
+    const nextButton = $("feedbackZone").querySelector("[data-override-correct]");
+    if(nextButton) nextButton.focus({preventScroll:true});
+  }
 });
 $("btnRestart").addEventListener("click", ()=>{ currentRecord = null; clearSession(part.key); if(part.mock){ restartMock(); return; } if(part.mixed){ restartMixed(); return; } startReviewFrom(part.key, QS().map(q=>q.n), "full"); });
 $("btnRestart2").addEventListener("click", ()=>{ clearSession(part.key); if(part.mockReview){ enterMixed("year"); return; } if(part.mock){ restartMock(); return; } if(part.mixed){ restartMixed(); return; } startReviewFrom(part.key, QS().map(q=>q.n), "full"); });
