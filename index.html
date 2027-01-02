@@ -511,22 +511,38 @@ html.install-open, html.install-open body{overflow:hidden;overscroll-behavior:no
 .install-actions .btn.ghost:hover{background:var(--accent-soft);color:var(--accent);}
 
 /* ---------- notes inbox inside Search ---------- */
-.note-inbox-head{display:flex;align-items:center;gap:10px;padding:8px 10px 4px;}
-.note-area-wrap{position:relative;display:inline-flex;align-items:center;min-width:0;max-width:calc(100% - 76px);}
+.note-inbox-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:9px 12px 8px;border-bottom:1px solid var(--line);
+}
+.note-inbox-left{display:flex;align-items:baseline;gap:8px;min-width:0;}
+.note-inbox-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);}
+.note-inbox-count{font-size:10.5px;color:var(--muted);font-weight:600;}
+.note-inbox-actions{display:flex;align-items:center;gap:2px;margin-left:auto;}
+.note-area-wrap{position:relative;display:inline-flex;align-items:center;min-width:0;}
 .note-area-wrap::after{
-  content:"";position:absolute;right:11px;top:50%;width:5px;height:5px;pointer-events:none;
-  border-right:1.7px solid var(--accent);border-bottom:1.7px solid var(--accent);
-  transform:translateY(-68%) rotate(45deg);
+  content:"";position:absolute;right:7px;top:50%;width:5px;height:5px;pointer-events:none;
+  border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+  color:var(--muted);transform:translateY(-68%) rotate(45deg);
 }
 .note-area-select{
-  appearance:none;-webkit-appearance:none;min-width:0;max-width:100%;margin:0;
-  border:1px solid var(--line);border-radius:999px;background-color:var(--card);color:var(--accent);
-  font:inherit;font-size:10.5px;font-weight:800;line-height:1.2;padding:5px 25px 5px 10px;cursor:pointer;
-  text-overflow:ellipsis;
+  appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:11.5px;font-weight:700;line-height:1.2;padding:5px 22px 5px 7px;
+  margin:0;cursor:pointer;border-radius:8px;max-width:100%;text-overflow:ellipsis;
+  transition:background .12s ease,color .12s ease;
 }
-.note-area-select:hover,.note-export:hover{background:var(--accent-soft);}
-.note-area-select:focus-visible,.note-export:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-.note-export{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--accent);font:inherit;font-size:10.5px;font-weight:800;border-radius:999px;padding:5px 10px;cursor:pointer;line-height:1.2;flex:0 0 auto;}
+.note-area-select:hover{color:var(--accent);background:var(--accent-soft);}
+.note-area-select:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 28%,transparent);outline-offset:2px;}
+.note-export{
+  appearance:none;border:0;background:transparent;color:var(--accent);
+  display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:11px;font-weight:800;
+  padding:5px 8px;border-radius:8px;cursor:pointer;line-height:1.2;white-space:nowrap;
+  transition:background .12s ease,color .12s ease;
+}
+.note-export:hover{background:var(--accent-soft);color:var(--accent-2);}
+.note-export:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 28%,transparent);outline-offset:2px;}
+.note-export svg{width:13px;height:13px;flex:0 0 auto;}
+.search-group.note-group{margin-top:0;}
 .search-result.note-card{display:block;width:100%;padding:11px 12px;border-radius:14px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px -22px rgba(70,20,42,.4);}
 .search-result.note-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));}
 .search-result.note-card.selected{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 32%,var(--line));box-shadow:inset 3px 0 0 var(--accent),0 10px 24px -22px rgba(70,20,42,.4);}
@@ -679,6 +695,8 @@ html.install-open, html.install-open body{overflow:hidden;overscroll-behavior:no
     .search-body{grid-template-columns:minmax(0,1fr);}
     .search-detail{display:none;}
     .search-results{padding:6px 6px 10px;}
+    .note-inbox-head{align-items:flex-start;}
+    .note-inbox-actions{margin-left:0;}
     .search-result{padding:9px 8px; gap:9px;}
     .search-result-icon{width:30px; height:30px;}
     .search-result-title{font-size:13px;}
@@ -4897,6 +4915,7 @@ let searchOpen = false;
 let searchQuery = "";
 let searchFilter = "all";
 let searchNoteArea = "all";
+let searchFlagArea = "all";
 let searchSelected = 0;
 let searchFlat = [];
 let searchCurrent = null;
@@ -9407,7 +9426,7 @@ function buildSearchIndex(){
         if(hasFlag){
           flags.push({
             type:"flag", id:"flag:" + p.key + ":" + q.n, partKey:p.key, qn:q.n,
-            title:p.title, titleLower, areaName:area.name, areaLower, partTitle:p.title, year, stem:q.stem, stemLower,
+            title:p.title, titleLower, areaName:area.name, areaLower, areaKey:area.key, partTitle:p.title, year, stem:q.stem, stemLower,
             search:[p.title, area.name, q.stem, year, q.n, "q" + q.n, "flagged flag"].join(" ").toLowerCase()
           });
         }
@@ -9509,7 +9528,9 @@ function searchItemsByFilter(filter){
   if(filter === "note"){
     return searchIndex.notes.filter(item => searchNoteArea === "all" || item.areaKey === searchNoteArea);
   }
-  if(filter === "flag") return searchIndex.flags;
+  if(filter === "flag"){
+    return searchIndex.flags.filter(item => searchFlagArea === "all" || item.areaKey === searchFlagArea);
+  }
   if(filter === "action") return searchIndex.actions;
   return [];
 }
@@ -9539,7 +9560,7 @@ function searchGroups(){
   if(!query){
     if(searchFilter !== "all"){
       const items = searchItemsByFilter(searchFilter);
-      const limit = searchFilter === "note" ? items.length : (searchLimits[searchFilter] || SEARCH_PAGE);
+      const limit = (searchFilter === "note" || searchFilter === "flag") ? items.length : (searchLimits[searchFilter] || SEARCH_PAGE);
       return items.length ? [{type:searchFilter, items:items.slice(0, limit), total:items.length, max:0}] : [];
     }
     const groups = [];
@@ -9557,6 +9578,7 @@ function searchGroups(){
   pool.forEach(item => {
     if(searchFilter !== "all" && item.type !== searchFilter) return;
     if(searchFilter === "note" && searchNoteArea !== "all" && item.areaKey !== searchNoteArea) return;
+    if(searchFilter === "flag" && searchFlagArea !== "all" && item.areaKey !== searchFlagArea) return;
     const score = searchScore(item, query);
     if(!score) return;
     if(!buckets.has(item.type)) buckets.set(item.type, []);
@@ -9629,27 +9651,42 @@ function noteCardHtml(item, index, query){
   </button>`;
 }
 
-function noteAreas(){
+function inboxAreas(items){
   const map = new Map();
-  (searchIndex.notes || []).forEach(item => {
+  (items || []).forEach(item => {
     if(!item.areaKey) return;
     if(!map.has(item.areaKey)) map.set(item.areaKey, {key:item.areaKey, name:item.areaName, count:0});
     map.get(item.areaKey).count += 1;
   });
   return [...map.values()];
 }
+function noteAreas(){ return inboxAreas(searchIndex.notes); }
+function flagAreas(){ return inboxAreas(searchIndex.flags); }
 
-function noteInboxHeader(){
-  const areas = noteAreas();
-  const picker = areas.length > 1 ? `<span class="note-area-wrap"><select class="note-area-select" data-note-area-select aria-label="Filter notes by specialty">
-      <option value="all"${searchNoteArea === "all" ? " selected" : ""}>All specialties</option>
-      ${areas.map(area => `<option value="${searchEsc(area.key)}"${searchNoteArea === area.key ? " selected" : ""}>${searchEsc(area.name)}</option>`).join("")}
+function inboxHeader(kind, count){
+  const isFlag = kind === "flag";
+  const areas = isFlag ? flagAreas() : noteAreas();
+  const selected = isFlag ? searchFlagArea : searchNoteArea;
+  const attr = isFlag ? "data-flag-area-select" : "data-note-area-select";
+  const noun = isFlag ? "flag" : "note";
+  const title = isFlag ? "Flags" : "Notes";
+  const picker = areas.length > 1 ? `<span class="note-area-wrap"><select class="note-area-select" ${attr} aria-label="Filter ${noun}s by specialty">
+      <option value="all"${selected === "all" ? " selected" : ""}>All specialties</option>
+      ${areas.map(area => `<option value="${searchEsc(area.key)}"${selected === area.key ? " selected" : ""}>${searchEsc(area.name)}</option>`).join("")}
     </select></span>` : "";
+  const exportButton = isFlag ? "" : `<button class="note-export" type="button" data-note-export><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download PDF</button>`;
   return `<div class="note-inbox-head">
-      ${picker}
-      <button class="note-export" type="button" data-note-export>Download PDF</button>
+      <div class="note-inbox-left">
+        <span class="note-inbox-kicker">${title}</span>
+        <span class="note-inbox-count">${count} ${noun}${count === 1 ? "" : "s"}</span>
+      </div>
+      <div class="note-inbox-actions">
+        ${picker}${exportButton}
+      </div>
     </div>`;
 }
+function noteInboxHeader(noteCount = 0){ return inboxHeader("note", noteCount); }
+function flagInboxHeader(flagCount = 0){ return inboxHeader("flag", flagCount); }
 
 function exportNotesPdf(){
   const allNotes = (searchIndex && searchIndex.notes) || [];
@@ -9693,13 +9730,17 @@ function renderSearch(keepKey = null, keepScroll = null){
   searchCurrent = null;
 
   const noteInbox = searchFilter === "note";
+  const flagInbox = searchFilter === "flag";
   const hasAnyNotes = noteInbox && searchIndex.notes && searchIndex.notes.length > 0;
-  if(!groups.length && !hasAnyNotes){
+  const hasAnyFlags = flagInbox && searchIndex.flags && searchIndex.flags.length > 0;
+  if(!groups.length && !hasAnyNotes && !hasAnyFlags){
     const emptyQuery = !searchQuery.trim();
     const message = noteInbox && emptyQuery
       ? {title:"No notes yet", body:"Open any question and tap Notes to write one. Your notes will be collected here."}
-      : {title:emptyQuery ? "Nothing here yet" : `No matches for “${searchEsc(searchQuery.trim())}”`,
-         body:emptyQuery ? "Try a topic, a question number like Q165, or a word from your notes." : "Try a different word, a topic name, or a question number."};
+      : flagInbox && emptyQuery
+        ? {title:"No flags yet", body:"Open any question and tap Flag to keep it here."}
+        : {title:emptyQuery ? "Nothing here yet" : `No matches for “${searchEsc(searchQuery.trim())}”`,
+           body:emptyQuery ? "Try a topic, a question number like Q165, or a word from your notes." : "Try a different word, a topic name, or a question number."};
     results.innerHTML = `<div class="search-empty">
       <b>${message.title}</b>
       <p>${message.body}</p>
@@ -9714,61 +9755,81 @@ function renderSearch(keepKey = null, keepScroll = null){
       renderSearch();
       $("searchInput").focus();
     });
-    $("searchFootLeft").textContent = emptyQuery ? (noteInbox ? "No notes yet" : "Nothing here yet") : "No results";
+    $("searchFootLeft").textContent = emptyQuery
+      ? (noteInbox ? "No notes yet" : flagInbox ? "No flags yet" : "Nothing here yet")
+      : "No results";
     renderSearchDetail(null);
     return;
   }
 
   let index = 0;
   let total = 0;
+  const noteTotal = noteInbox ? (groups.find(group => group.type === "note")?.total || 0) : 0;
+  const flagTotal = flagInbox ? (groups.find(group => group.type === "flag")?.total || 0) : 0;
   const groupsHtml = groups.map(group => {
     total += group.total;
     const groupStart = index;
     const noteGroup = noteInbox && group.type === "note";
+    const flagGroup = flagInbox && group.type === "flag";
+    const inboxGroup = noteGroup || flagGroup;
     const countLabel = noteGroup
       ? `${group.total} note${group.total === 1 ? "" : "s"}`
-      : group.total > group.items.length
-        ? `Showing ${group.items.length} of ${group.total}`
-        : `${group.total} result${group.total === 1 ? "" : "s"}`;
+      : flagGroup
+        ? `${group.total} flag${group.total === 1 ? "" : "s"}`
+        : group.total > group.items.length
+          ? `Showing ${group.items.length} of ${group.total}`
+          : `${group.total} result${group.total === 1 ? "" : "s"}`;
     const rows = group.items.map(item => {
       searchFlat.push(item);
       const html = searchResultHtml(item, index);
       index += 1;
       return html;
     }).join("");
-    const more = !noteGroup && group.total > group.items.length
+    const more = !inboxGroup && group.total > group.items.length
       ? `<button class="search-more" type="button" data-search-more="${group.type}" data-search-more-first="${groupStart + group.items.length}">View more <span>${group.total - group.items.length} remaining</span></button>`
       : "";
-    const headLabel = noteGroup
-      ? (searchNoteArea === "all" ? "All notes" : (noteAreas().find(area => area.key === searchNoteArea)?.name || "Notes"))
-      : SEARCH_LABELS[group.type];
-    return `<div class="search-group">
-      <div class="search-group-head"><span>${searchEsc(headLabel)}</span><span>${countLabel}</span></div>
+    const headLabel = SEARCH_LABELS[group.type];
+    return `<div class="search-group${inboxGroup ? " note-group" : ""}">
+      ${inboxGroup ? "" : `<div class="search-group-head"><span>${searchEsc(headLabel)}</span><span>${countLabel}</span></div>`}
       ${rows}${more}
     </div>`;
   }).join("");
 
+  const inboxHeaderHtml = noteInbox
+    ? noteInboxHeader(noteTotal)
+    : flagInbox
+      ? flagInboxHeader(flagTotal)
+      : "";
+
   if(!groups.length){
     const emptyQuery = !searchQuery.trim();
+    const inboxNoun = flagInbox ? "flags" : "notes";
+    const inboxItem = flagInbox ? "flagged question" : "note";
+    const inboxArea = flagInbox ? searchFlagArea : searchNoteArea;
     const emptyBody = emptyQuery
-      ? `No notes in this specialty yet.${searchNoteArea !== "all" ? " Choose All specialties to see every note." : ""}`
+      ? `No ${inboxNoun} in this specialty yet.${inboxArea !== "all" ? ` Choose All specialties to see every ${inboxItem}.` : ""}`
       : "Try a different word, or choose All specialties.";
-    results.innerHTML = `${noteInbox ? noteInboxHeader() : ""}<div class="search-empty">
-      <b>${emptyQuery ? "No notes here yet" : `No notes match “${searchEsc(searchQuery.trim())}”`}</b>
+    const emptyTitle = emptyQuery
+      ? (flagInbox ? "No flags here yet" : "No notes here yet")
+      : `${flagInbox ? "No flags match" : "No notes match"} “${searchEsc(searchQuery.trim())}”`;
+    results.innerHTML = `${inboxHeaderHtml}<div class="search-empty">
+      <b>${emptyTitle}</b>
       <p>${emptyBody}</p>
       ${emptyQuery ? "" : '<button class="search-btn ghost" type="button" data-search-clear>Clear search</button>'}
     </div>`;
   }else{
-    results.innerHTML = `${noteInbox ? noteInboxHeader() : ""}${groupsHtml}`;
+    results.innerHTML = `${inboxHeaderHtml}${groupsHtml}`;
   }
 
-  if(noteInbox){
-    const areaSelect = results.querySelector("[data-note-area-select]");
+  if(noteInbox || flagInbox){
+    const selectSelector = noteInbox ? "[data-note-area-select]" : "[data-flag-area-select]";
+    const areaSelect = results.querySelector(selectSelector);
     if(areaSelect) areaSelect.addEventListener("change", () => {
-      searchNoteArea = areaSelect.value;
+      if(noteInbox) searchNoteArea = areaSelect.value;
+      else searchFlagArea = areaSelect.value;
       searchDetailActive = true;
       renderSearch();
-      const nextSelect = results.querySelector("[data-note-area-select]");
+      const nextSelect = results.querySelector(selectSelector);
       if(nextSelect) nextSelect.focus({preventScroll:true});
     });
     const exportButton = results.querySelector("[data-note-export]");
@@ -9820,7 +9881,9 @@ function renderSearch(keepKey = null, keepScroll = null){
 
   $("searchFootLeft").textContent = noteInbox
     ? `${total} note${total === 1 ? "" : "s"}`
-    : `${total} result${total === 1 ? "" : "s"}`;
+    : flagInbox
+      ? `${total} flag${total === 1 ? "" : "s"}`
+      : `${total} result${total === 1 ? "" : "s"}`;
   updateSearchSelection();
 }
 
@@ -10075,6 +10138,7 @@ function openSearch(){
   searchQuery = "";
   searchFilter = "all";
   searchNoteArea = "all";
+  searchFlagArea = "all";
   searchSelected = 0;
   searchDetailActive = false;
   searchLimits = Object.create(null);
@@ -10125,6 +10189,7 @@ $("searchFilters").addEventListener("click", event => {
   searchLimits = Object.create(null);
   setSearchFilter(button.dataset.searchFilter);
   if(searchFilter !== "note") searchNoteArea = "all";
+  if(searchFilter !== "flag") searchFlagArea = "all";
   searchDetailActive = searchFilter !== "all" || !!searchQuery.trim();
   renderSearch();
   $("searchInput").focus();
