@@ -2517,7 +2517,7 @@ button,.opt{touch-action:manipulation;}
   #categoryCards .category-stats-line{margin-top:8px;font-size:11px;line-height:1.45;}
   #categoryCards .category-stats-line b{font-size:13px;}
   #categoryCards .category-review-lines{display:none;}
-  #categoryCards .category-review-line-mobile{display:block;font-size:11.5px;line-height:1.45;letter-spacing:-.01em;margin-top:8px;white-space:nowrap;}
+  #categoryCards .category-review-line-mobile{display:block;font-size:11.5px;line-height:1.45;letter-spacing:-.01em;margin-top:8px;white-space:normal;}
   #categoryCards .category-review-line-mobile b{margin-right:0;}
   #categoryCards .category-title br{display:none;}
   #screen-categories .disclaimer{display:none;}
@@ -2988,14 +2988,53 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
   <!-- ============ REVIEW: SHUFFLE / BY YEAR ============ -->
   <section id="screen-mixed" class="hidden">
     <div class="card">
-      <h2>Review</h2>
+      <h2>Questions by incorrect, flagged, shuffle, or year</h2>
       <div class="review-mode-switch" role="tablist" aria-label="Review mode">
-        <button class="review-mode-btn" id="tabReviewShuffle" type="button" role="tab" aria-selected="true" aria-controls="panelReviewShuffle">Review by shuffle</button>
+        <button class="review-mode-btn" id="tabReviewIncorrect" type="button" role="tab" aria-selected="true" aria-controls="panelReviewIncorrect">Review by incorrect</button>
         <button class="review-mode-btn" id="tabReviewFlagged" type="button" role="tab" aria-selected="false" aria-controls="panelReviewFlagged">Review by flagged</button>
+        <button class="review-mode-btn" id="tabReviewShuffle" type="button" role="tab" aria-selected="false" aria-controls="panelReviewShuffle">Review by shuffle</button>
         <button class="review-mode-btn" id="tabReviewYear" type="button" role="tab" aria-selected="false" aria-controls="panelReviewYear">Review by year</button>
       </div>
 
-      <div class="review-panel" id="panelReviewShuffle">
+      <div class="review-panel" id="panelReviewIncorrect">
+        <div class="mix-stats">
+          <div class="mix-stat"><b id="miPool">0</b><span id="miPoolLabel">incorrect questions</span></div>
+          <div class="mix-stat"><b id="miRuns">0</b><span>runs completed</span></div>
+        </div>
+        <div class="mix-controls">
+          <label class="mix-field" for="miSpecialty"><span>Specialty</span><select id="miSpecialty"></select></label>
+          <label class="mix-field" for="miKinds"><span>Question type</span>
+            <select id="miKinds">
+              <option value="both">Both</option>
+              <option value="mcq">MCQ / EMQ</option>
+              <option value="sba">SBA</option>
+              <option value="saq">SAQ cases</option>
+            </select>
+          </label>
+          <label class="mix-field" for="miLength"><span>Questions per run</span><select id="miLength"></select></label>
+        </div>
+        <p class="mix-priority-note">Most-missed questions come first. A correct answer clears the question from Incorrect; a wrong answer increases its missed count.</p>
+        <div class="mix-start-row">
+          <button class="btn primary" id="btnIncorrectStart">▶ &nbsp;Start</button>
+          <span class="mix-status" id="miStatus" role="status"></span>
+        </div>
+        <div class="mix-paused hidden" id="miPausedChoice">
+          <div class="mix-paused-copy">
+            <b id="miPausedTitle"></b>
+            <span id="miPausedText"></span>
+          </div>
+          <div class="btn-row">
+            <button class="btn ghost small" id="btnIncorrectResumePaused" type="button">Resume</button>
+            <button class="btn ghost small danger" id="btnIncorrectReplacePaused" type="button">Start new</button>
+          </div>
+        </div>
+        <div class="mix-history-row">
+          <button class="btn ghost small" id="btnIncorrectLogs">Attempt history</button>
+          <button class="btn ghost small danger" id="btnIncorrectClear">Clear history</button>
+        </div>
+      </div>
+
+      <div class="review-panel hidden" id="panelReviewShuffle">
         <div class="mix-stats">
           <div class="mix-stat"><b id="mxPool">0</b><span id="mxPoolLabel">questions available</span></div>
           <div class="mix-stat"><b id="mxRuns">0</b><span>runs completed</span></div>
@@ -3365,8 +3404,9 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
 
       <h4>Review and logs</h4>
       <ul>
-        <li><b>Review by shuffle</b> draws unseen questions first, then repeats; choose specialty, question type and length.</li>
+        <li><b>Review by incorrect</b> draws questions still in your incorrect sets; a correct answer clears the question from incorrect.</li>
         <li><b>Review by flagged</b> collects flagged questions without removing their flags.</li>
+        <li><b>Review by shuffle</b> draws unseen questions first, then repeats; choose specialty, question type and length.</li>
         <li><b>Review by year</b> builds a full paper with answers hidden until submit and scores kept separate from topic bests.</li>
         <li>Completed sessions keep downloadable logs with your answers, correct answers and topics.</li>
       </ul>
@@ -5396,6 +5436,7 @@ async function shareQuestionImage(q){
 function findPart(key){
   if(key === MIXED_KEY) return mixedRun || MIXED_META;
   if(key === FLAGGED_KEY) return flaggedRun || FLAGGED_META;
+  if(key === INCORRECT_KEY) return incorrectRun || INCORRECT_META;
   if(key === MOCK_KEY) return (mockRun && mockRun.key === MOCK_KEY) ? mockRun : MOCK_META;
   if(key === MOCK_REVIEW_KEY) return (mockRun && mockRun.key === MOCK_REVIEW_KEY) ? mockRun : MOCK_META;
   return PARTS.find(p => p.key === key);
@@ -5801,6 +5842,11 @@ const FLAGGED_META = { key: FLAGGED_KEY, mixed: true, flagged: true, kind: "choi
   fullTitle: "Review by flagged — questions you have flagged for another look",
   topics: {}, questions: [] };
 let flaggedRun = null;                   // the flagged review in progress (or just finished)
+const INCORRECT_KEY = "IncorrectReview";
+const INCORRECT_META = { key: INCORRECT_KEY, mixed: true, incorrect: true, kind: "choice", title: "Review by incorrect",
+  fullTitle: "Review by incorrect — questions you have previously answered incorrectly",
+  topics: {}, questions: [] };
+let incorrectRun = null;                 // the incorrect review in progress (or just finished)
 
 /* Run length: the three presets on the mixed screen, or any number typed
    into its box (1..500; a run stops at whatever the pool still holds). */
@@ -6009,6 +6055,207 @@ function renderFlagged(){
     $("mfPausedText").textContent = `From ${flaggedSpecialtyName(sess.ms)}. Reviewing does not unflag.`;
   }
 }
+/* ---- review by incorrect: every question currently recorded in the
+   incorrect sets across the bank, drawn into one review run. ---- */
+function incorrectSpecialty(){
+  try{ return mixedSpecialtyKey(localStorage.getItem("hku_mbbs_incorrect_specialty_v1")); }
+  catch(e){ return "all"; }
+}
+function setIncorrectSpecialty(value){
+  const v = mixedSpecialtyKey(value);
+  try{ localStorage.setItem("hku_mbbs_incorrect_specialty_v1", v); }catch(e){ storageError(e); }
+  return v;
+}
+function incorrectSpecialtyName(value){
+  const key = mixedSpecialtyKey(value);
+  if(key === "all") return "all specialties";
+  const area = AREAS.find(item => item.key === key);
+  return area ? area.name : "all specialties";
+}
+function incorrectKinds(){
+  try{
+    const k = localStorage.getItem("hku_mbbs_incorrect_kinds_v1");
+    return k === "mcq" || k === "sba" || k === "saq" ? k : "both";
+  }catch(e){ return "both"; }
+}
+function setIncorrectKinds(k){
+  const v = k === "mcq" || k === "sba" || k === "saq" ? k : "both";
+  try{ localStorage.setItem("hku_mbbs_incorrect_kinds_v1", v); }catch(e){ storageError(e); }
+  return v;
+}
+function incorrectLength(){
+  try{
+    const n = Math.round(Number(localStorage.getItem("hku_mbbs_incorrect_length_v1")));
+    return Number.isFinite(n) && n >= 1 ? Math.min(n, 500) : 20;
+  }catch(e){ return 20; }
+}
+function setIncorrectLength(n){
+  const v = Math.min(500, Math.max(1, Math.round(Number(n)) || 20));
+  try{ localStorage.setItem("hku_mbbs_incorrect_length_v1", String(v)); }catch(e){ storageError(e); }
+  return v;
+}
+function incorrectPool(){
+  const kinds = incorrectKinds(), specialty = incorrectSpecialty();
+  const byArea = {};
+  AREAS.forEach(area => { byArea[area.key] = 0; });
+  const items = [];
+  PARTS.forEach(p => {
+    const area = mixedAreaForPart(p);
+    if(!area) return;
+    const ws = loadWrongSet(p.key);
+    const partIsSba = p.kind === "sba";
+    Object.keys(ws || {}).map(Number).sort((a, b) => a - b).forEach(n => {
+      const q = p.questions.find(item => item.n === n);
+      if(!q || questionExcluded(area.key, q)) return;
+      if(kinds === "mcq" && (q.written || partIsSba)) return;
+      if(kinds === "sba" && !partIsSba) return;
+      if(kinds === "saq" && !q.written) return;
+      byArea[area.key] = (byArea[area.key] || 0) + 1;
+      if(specialty === "all" || specialty === area.key){
+        items.push({ p: p, q: q, missed: ws[n] || {}, order: n });
+      }
+    });
+  });
+  items.sort((a, b) => {
+    const misses = (Number(b.missed.w) || 0) - (Number(a.missed.w) || 0);
+    if(misses) return misses;
+    const dates = String(a.missed.d || "").localeCompare(String(b.missed.d || ""));
+    if(dates) return dates;
+    return String(a.p.key).localeCompare(String(b.p.key)) || a.order - b.order;
+  });
+  return { items: items, byArea: byArea, specialty: specialty, kinds: kinds };
+}
+function fillIncorrectSpecialtySelect(pool){
+  const sel = $("miSpecialty");
+  if(!sel) return;
+  const signature = AREAS.map(area => pool.byArea[area.key] || 0).join(",");
+  if(sel.dataset.signature !== signature){
+    const total = AREAS.reduce((sum, area) => sum + (pool.byArea[area.key] || 0), 0);
+    sel.innerHTML = `<option value="all">All specialties (${total})</option>` +
+      AREAS.map(area => `<option value="${area.key}">${area.name} (${pool.byArea[area.key] || 0})</option>`).join("");
+    sel.dataset.signature = signature;
+  }
+  sel.value = pool.specialty;
+}
+function fillIncorrectKindsSelect(kinds){
+  const sel = $("miKinds");
+  if(!sel) return;
+  const specialty = incorrectSpecialty();
+  const sig = availableQuestionKinds(specialty).join(",");
+  if(sel.dataset.signature !== sig){
+    sel.innerHTML = kindSelectOptionsHtml(specialty);
+    sel.dataset.signature = sig;
+  }
+  sel.value = kinds;
+}
+function fillIncorrectLengthSelect(){
+  const sel = $("miLength");
+  if(!sel) return;
+  const current = incorrectLength();
+  const values = [...new Set([5, 10, 20, 30, 40, 50, 100, 200, 500, current])].sort((a, b) => a - b);
+  const signature = values.join(",");
+  if(sel.dataset.signature !== signature){
+    sel.innerHTML = values.map(n => `<option value="${n}">${n} question${n === 1 ? "" : "s"}</option>`).join("");
+    sel.dataset.signature = signature;
+  }
+  sel.value = String(current);
+}
+function incorrectPartFrom(items, specialty, kinds){
+  const k = kinds === "mcq" || kinds === "sba" || kinds === "saq" ? kinds : incorrectKinds();
+  const spec = mixedSpecialtyKey(specialty);
+  const from = incorrectSpecialtyName(spec);
+  const topics = {};
+  const questions = items.map((it, i) => {
+    const area = subjectForPart(it.p);
+    const t = it.p.topics[it.q.topic] || { name: it.p.title, advice: "" };
+    topics[it.q.topic] = { name: area.name + " · " + t.name, advice: t.advice };
+    return Object.assign({}, it.q, { n: i + 1, __mp: it.p.key, __mq: it.q.n });
+  });
+  const what = k === "mcq" ? "MCQ / EMQ " : k === "sba" ? "SBA " : k === "saq" ? "SAQ " : "";
+  return { key: INCORRECT_KEY, mixed: true, incorrect: true, kind: "choice",
+    title: "Review by incorrect", kinds: k, specialty: spec,
+    fullTitle: "Review by incorrect — " + questions.length + " " + what + "question" + (questions.length === 1 ? "" : "s") + " from " + from,
+    topics: topics, questions: questions };
+}
+function startIncorrectItems(items, m, specialty, kinds){
+  ["flags", "highlights", "scratchpad"].forEach(kind => writeAnnotations(INCORRECT_KEY, kind, {}));
+  incorrectRun = incorrectPartFrom(items, specialty, kinds);
+  part = incorrectRun;
+  activeArea = MIXED_AREA;
+  specialtyTabs[MIXED_AREA.key] = "choice";
+  mode = m || "full";
+  answers = {};
+  crossedOut = {};
+  drafts = {};
+  saqDrafts = {};
+  saqScores = {};
+  checked = {};
+  revealed = {};
+  runFinished = false;
+  currentRecord = null;
+  queue = incorrectRun.questions.map((q, i) => i);
+  idx = 0;
+  reviewView = "incorrect";
+  hideAll();
+  setFullTitleText($("quizPartName"), incorrectRun.title);
+  $("screen-quiz").classList.remove("hidden");
+  renderQ();
+}
+function startIncorrectRun(){
+  const pool = incorrectPool();
+  if(!pool.items.length){ renderIncorrect(); return; }
+  const items = pool.items.slice(0, Math.min(incorrectLength(), pool.items.length));
+  startIncorrectItems(items, "full", pool.specialty, pool.kinds);
+}
+function resumeIncorrectRun(sess){
+  const items = mixedItemsFromPairs(sess.mq);
+  if(!items.length){ clearSession(INCORRECT_KEY); enterMixed("incorrect"); return; }
+  incorrectRun = incorrectPartFrom(items, sess.ms, sess.mk);
+  part = incorrectRun;
+  reviewView = "incorrect";
+  beginSession(INCORRECT_KEY, sess, sess.i);
+}
+function renderIncorrect(){
+  normalizeKindsForSpecialty(incorrectKinds(), incorrectSpecialty(), setIncorrectKinds);
+  const pool = incorrectPool();
+  fillIncorrectSpecialtySelect(pool);
+  fillIncorrectKindsSelect(pool.kinds);
+  fillIncorrectLengthSelect();
+  const sess = loadSession(INCORRECT_KEY);
+  const recs = loadRecords(INCORRECT_KEY);
+  $("miPool").textContent = pool.items.length.toLocaleString();
+  $("miPoolLabel").textContent = pool.specialty === "all" ? "incorrect across all specialties" : "incorrect in " + incorrectSpecialtyName(pool.specialty);
+  $("miRuns").textContent = recs.length;
+  const btn = $("btnIncorrectStart");
+  if(sess){
+    btn.disabled = false;
+    btn.innerHTML = `▶ &nbsp;Resume run · Q ${Math.min(sess.i + 1, sess.q.length)}/${sess.q.length}`;
+  }else if(pool.items.length){
+    const count = Math.min(incorrectLength(), pool.items.length);
+    btn.disabled = false;
+    btn.innerHTML = `▶ &nbsp;Start ${count} incorrect question${count === 1 ? "" : "s"}`;
+  }else{
+    btn.disabled = true;
+    btn.innerHTML = "▶ &nbsp;No incorrect questions";
+  }
+  $("miStatus").textContent = !pool.items.length && !sess ? "Questions you answer incorrectly during a run will build this list." : "";
+  const paused = $("miPausedChoice");
+  paused.classList.toggle("hidden", !sess);
+  if(sess){
+    $("miPausedTitle").textContent = `Paused: ${sess.q.length} incorrect question${sess.q.length === 1 ? "" : "s"} · Q${Math.min(sess.i + 1, sess.q.length)}/${sess.q.length}`;
+    $("miPausedText").textContent = `From ${incorrectSpecialtyName(sess.ms)}. Correct answers clear questions from Incorrect.`;
+  }
+}
+function clearIncorrectHistory(){
+  const recs = loadRecords(INCORRECT_KEY);
+  if(!recs.length) return;
+  const paused = loadSession(INCORRECT_KEY) ? " Your paused run is not affected." : "";
+  if(!confirm("Delete all " + recs.length + " recorded incorrect review run" + (recs.length === 1 ? "" : "s") + " and " + (recs.length === 1 ? "its" : "their") + " session logs?\n\nThis cannot be undone. Incorrect questions remain based on your other recorded attempts." + paused)) return;
+  saveRecords(INCORRECT_KEY, []);
+  pruneMixedRevisionSets(recs);
+  renderIncorrect();
+}
+
 /* "Attempted" means the question was done and validated: it was in the
    queue of a finished run of its own part, was drawn in a finished mixed
    run, or was answered and checked in a run that is merely paused. A
@@ -6020,6 +6267,7 @@ function attemptedSet(){
   PARTS.forEach(p => loadRecords(p.key).forEach(r => (r.q || []).forEach(n => seen.add(p.key + "#" + n))));
   loadRecords(MIXED_KEY).forEach(r => (r.mq || []).forEach(pair => { if(pair) seen.add(pair[0] + "#" + pair[1]); }));
   loadRecords(FLAGGED_KEY).forEach(r => (r.mq || []).forEach(pair => { if(pair) seen.add(pair[0] + "#" + pair[1]); }));
+  loadRecords(INCORRECT_KEY).forEach(r => (r.mq || []).forEach(pair => { if(pair) seen.add(pair[0] + "#" + pair[1]); }));
   loadRecords(MOCK_KEY).forEach(r => (r.mq || []).forEach(pair => { if(pair) seen.add(pair[0] + "#" + pair[1]); }));
   // checked questions of a paused part run
   PARTS.forEach(p => {
@@ -6054,6 +6302,17 @@ function attemptedSet(){
       const pair = (fsess.mq || [])[local - 1];
       if(!pair) return;
       const done = fsess.nv === 2 ? !!(fsess.c || {})[local] : i < (fsess.i || 0);
+      if(done) seen.add(pair[0] + "#" + pair[1]);
+    });
+  }
+  // checked questions of a paused incorrect review
+  const isess = loadSession(INCORRECT_KEY);
+  if(isess){
+    (isess.q || []).forEach((n, i) => {
+      const local = Number(n);
+      const pair = (isess.mq || [])[local - 1];
+      if(!pair) return;
+      const done = isess.nv === 2 ? !!(isess.c || {})[local] : i < (isess.i || 0);
       if(done) seen.add(pair[0] + "#" + pair[1]);
     });
   }
@@ -6194,6 +6453,7 @@ function restartMixed(){                          // the same draw again
   });
   if(items.length){
     if(part && part.flagged) startFlaggedItems(items, part.specialty || "all");
+    else if(part && part.incorrect) startIncorrectItems(items, "full", part.specialty || "all", part.kinds);
     else startMixedItems(items, "full", specialty, kinds);
   }
 }
@@ -6206,7 +6466,10 @@ function startMixedReviewWrong(){                 // just the ones this run got 
     const q = p && p.questions.find(x => x.n === pair[1]);
     if(p && q && !questionExcluded(subjectForPart(p).key, q)) items.push({ p: p, q: q });
   });
-  if(items.length) startMixedItems(items, "review", currentRecord.ms, currentRecord.mk);
+  if(items.length){
+    if(part && part.incorrect) startIncorrectItems(items, "review", currentRecord.ms, currentRecord.mk);
+    else startMixedItems(items, "review", currentRecord.ms, currentRecord.mk);
+  }
 }
 /* A mixed run adds each wrong answer to the incorrect questions of the part it
    came from, so deleting mixed history has to revisit those too. */
@@ -6215,6 +6478,8 @@ function stillWrongInSomeRecord(key, qid){
   return loadRecords(MIXED_KEY).some(r => (r.mq || []).some((pair, i) =>
     pair && pair[0] === key && pair[1] === qid && (r.w || []).includes(i + 1)))
     || loadRecords(FLAGGED_KEY).some(r => (r.mq || []).some((pair, i) =>
+      pair && pair[0] === key && pair[1] === qid && (r.w || []).includes(i + 1)))
+    || loadRecords(INCORRECT_KEY).some(r => (r.mq || []).some((pair, i) =>
       pair && pair[0] === key && pair[1] === qid && (r.w || []).includes(i + 1)));
 }
 function pruneMixedRevisionSets(removed){
@@ -6245,12 +6510,13 @@ function mixedLogText(rec, withHeader){
     });
     const drawn = AREAS.map(a => a.name).filter(name => tally[name])
       .map(name => name + " " + tally[name]).join(" · ");
-    const from = mixedSpecialtyName(rec.ms);
+    const from = rec.incorrect ? incorrectSpecialtyName(rec.ms) : mixedSpecialtyName(rec.ms);
     lines.push("==============================================");
     lines.push("HKU MBBS QUESTION BANK — SESSION LOG");
     lines.push("==============================================");
-    lines.push("Part      : " + (rec.flagged
-      ? "Review by flagged — " + rec.q.length + " flagged question" + (rec.q.length === 1 ? "" : "s") + " from " + from
+    lines.push("Part      : " + (rec.incorrect
+      ? "Review by incorrect — " + rec.q.length + " incorrect question" + (rec.q.length === 1 ? "" : "s") + " from " + from
+      : rec.flagged ? "Review by flagged — " + rec.q.length + " flagged question" + (rec.q.length === 1 ? "" : "s") + " from " + from
       : rec.mk === "mcq" ? "Review by shuffle — random MCQ / EMQ questions from " + from
       : rec.mk === "sba" ? "Review by shuffle — random SBA questions from " + from
       : rec.mk === "saq" ? "Review by shuffle — random SAQ cases from " + from
@@ -6283,44 +6549,49 @@ function mixedLogText(rec, withHeader){
   return lines.join("\n").trim();
 }
 function totalRevSet(){ return PARTS.reduce((sum, p) => sum + wrongSetQids(p.key).length, 0); }
-let reviewView = "shuffle";
+let reviewView = "incorrect";
 function storedReviewView(){
   try{
     const v = localStorage.getItem("hku_mbbs_review_view_v1");
-    return v === "year" || v === "flagged" ? v : "shuffle";
-  }catch(e){ return "shuffle"; }
+    return v === "incorrect" || v === "year" || v === "flagged" || v === "shuffle" ? v : "incorrect";
+  }catch(e){ return "incorrect"; }
 }
 function setReviewView(view, persist){
-  reviewView = view === "year" || view === "flagged" ? view : "shuffle";
+  reviewView = view === "incorrect" || view === "year" || view === "flagged" || view === "shuffle" ? view : "incorrect";
   if(persist){
     try{ localStorage.setItem("hku_mbbs_review_view_v1", reviewView); }catch(e){ storageError(e); }
   }
-  const sh = $("tabReviewShuffle"), fl = $("tabReviewFlagged"), yr = $("tabReviewYear");
-  if(sh && fl && yr){
-    sh.setAttribute("aria-selected", String(reviewView === "shuffle"));
+  const inc = $("tabReviewIncorrect"), sh = $("tabReviewShuffle"), fl = $("tabReviewFlagged"), yr = $("tabReviewYear");
+  if(inc && fl && sh && yr){
+    inc.setAttribute("aria-selected", String(reviewView === "incorrect"));
     fl.setAttribute("aria-selected", String(reviewView === "flagged"));
+    sh.setAttribute("aria-selected", String(reviewView === "shuffle"));
     yr.setAttribute("aria-selected", String(reviewView === "year"));
-    $("panelReviewShuffle").classList.toggle("hidden", reviewView !== "shuffle");
+    $("panelReviewIncorrect").classList.toggle("hidden", reviewView !== "incorrect");
     $("panelReviewFlagged").classList.toggle("hidden", reviewView !== "flagged");
+    $("panelReviewShuffle").classList.toggle("hidden", reviewView !== "shuffle");
     $("panelReviewYear").classList.toggle("hidden", reviewView !== "year");
   }
-  if(reviewView === "year") renderMock();
+  if(reviewView === "incorrect") renderIncorrect();
+  else if(reviewView === "year") renderMock();
   else if(reviewView === "flagged") renderFlagged();
   else renderMixed();
 }
 function enterMixed(view){
   mixedRun = null;
   flaggedRun = null;
+  incorrectRun = null;
   mockRun = null;
   activeArea = null;
   hideAll();
-  const next = view === "year" || view === "shuffle" || view === "flagged" ? view : storedReviewView();
-  part = next === "flagged" ? FLAGGED_META : MIXED_META;
+  const next = view === "year" || view === "shuffle" || view === "flagged" || view === "incorrect" ? view : storedReviewView();
+  part = next === "incorrect" ? INCORRECT_META : next === "flagged" ? FLAGGED_META : MIXED_META;
   setReviewView(next, false);
   $("screen-mixed").classList.remove("hidden");
 }
 function backToHub(){
   if(part && (part.mock || part.mockReview)){ enterMixed("year"); return; }
+  if(part && part.incorrect){ enterMixed("incorrect"); return; }
   if(part && part.flagged){ enterMixed("flagged"); return; }
   if(part && part.mixed){ enterMixed(reviewView); return; }
   showHub();
@@ -6407,11 +6678,9 @@ function mixedCardHtml(){
         ${cardArt(MIXED_AREA)}
         <span class="category-title">Review</span>
         <span class="category-review-lines">
-          <span class="category-stats-line category-review-line">Questions by <b>shuffle</b></span>
-          <span class="category-stats-line category-review-line">Questions by <b>flagged</b></span>
-          <span class="category-stats-line category-review-line">Questions by <b>year</b></span>
+          <span class="category-stats-line category-review-line">Questions by <b>incorrect</b>, <b>flagged</b>, <b>shuffle</b>, or <b>year</b></span>
         </span>
-        <span class="category-stats-line category-review-line category-review-line-mobile">Questions by <b>shuffle</b>, <b>flagged</b>, or <b>year</b></span>
+        <span class="category-stats-line category-review-line category-review-line-mobile">Questions by <b>incorrect</b>, <b>flagged</b>, <b>shuffle</b>, or <b>year</b></span>
         <span class="category-hairline" aria-hidden="true"></span>
         <span class="category-enter">Enter review →</span>
       </button>
@@ -6764,9 +7033,43 @@ function clearMockHistory(){
   saveRecords(MOCK_KEY, []);
   renderMock();
 }
-$("tabReviewShuffle").addEventListener("click", () => setReviewView("shuffle", true));
+$("tabReviewIncorrect").addEventListener("click", () => setReviewView("incorrect", true));
 $("tabReviewFlagged").addEventListener("click", () => setReviewView("flagged", true));
+$("tabReviewShuffle").addEventListener("click", () => setReviewView("shuffle", true));
 $("tabReviewYear").addEventListener("click", () => setReviewView("year", true));
+$("miSpecialty").addEventListener("change", () => {
+  setIncorrectSpecialty($("miSpecialty").value);
+  renderIncorrect();
+});
+$("miKinds").addEventListener("change", () => {
+  setIncorrectKinds($("miKinds").value);
+  renderIncorrect();
+});
+$("miLength").addEventListener("change", () => {
+  setIncorrectLength(Number($("miLength").value));
+  renderIncorrect();
+});
+$("btnIncorrectStart").addEventListener("click", () => {
+  const sess = loadSession(INCORRECT_KEY);
+  if(sess){ resumeIncorrectRun(sess); return; }
+  startIncorrectRun();
+});
+$("btnIncorrectResumePaused").addEventListener("click", () => {
+  const sess = loadSession(INCORRECT_KEY);
+  if(sess) resumeIncorrectRun(sess); else renderIncorrect();
+});
+$("btnIncorrectReplacePaused").addEventListener("click", () => {
+  const pool = incorrectPool();
+  const count = Math.min(incorrectLength(), pool.items.length);
+  const message = count
+    ? `Discard the paused incorrect review run and start a fresh review of ${count} incorrect question${count === 1 ? "" : "s"} from ${incorrectSpecialtyName(pool.specialty)}?`
+    : `Discard the paused incorrect review run? There are no incorrect questions in ${incorrectSpecialtyName(pool.specialty)} right now.`;
+  if(!confirm(message)) return;
+  clearSession(INCORRECT_KEY);
+  if(count) startIncorrectRun(); else renderIncorrect();
+});
+$("btnIncorrectLogs").addEventListener("click", () => openLogs(INCORRECT_KEY));
+$("btnIncorrectClear").addEventListener("click", clearIncorrectHistory);
 $("mfSpecialty").addEventListener("change", () => {
   setFlaggedSpecialty($("mfSpecialty").value);
   renderFlagged();
@@ -6897,7 +7200,7 @@ function hubBandHtml(){
   const pct = exact <= 0 ? "0%" : exact < 0.1 ? "&lt;0.1%"
     : exact >= 10 ? Math.round(exact) + "%" : (Math.round(exact * 10) / 10) + "%";
   const rev = totalRevSet();
-  const paused = PARTS.filter(p => loadSession(p.key)).length + (loadSession(MIXED_KEY) ? 1 : 0) + (loadSession(FLAGGED_KEY) ? 1 : 0) + (loadSession(MOCK_KEY) ? 1 : 0);
+  const paused = PARTS.filter(p => loadSession(p.key)).length + (loadSession(MIXED_KEY) ? 1 : 0) + (loadSession(FLAGGED_KEY) ? 1 : 0) + (loadSession(INCORRECT_KEY) ? 1 : 0) + (loadSession(MOCK_KEY) ? 1 : 0);
   const last = latestRun();
   const lastPlain = last ? esc(runLabel(last.key, last.sess)) : "";
   return `<div class="hub-band">
@@ -6930,6 +7233,8 @@ function latestRun(){
   if(mixed && mixed.u) runs.push({ key: MIXED_KEY, sess: mixed });
   const flagged = loadSession(FLAGGED_KEY);
   if(flagged && flagged.u) runs.push({ key: FLAGGED_KEY, sess: flagged });
+  const incorrect = loadSession(INCORRECT_KEY);
+  if(incorrect && incorrect.u) runs.push({ key: INCORRECT_KEY, sess: incorrect });
   const mock = loadSession(MOCK_KEY);
   if(mock && mock.u) runs.push({ key: MOCK_KEY, sess: mock });
   runs.sort((a, b) => new Date(b.sess.u) - new Date(a.sess.u));
@@ -6938,6 +7243,7 @@ function latestRun(){
 function runLabel(key, sess){
   if(key === MIXED_KEY) return "Review by shuffle";
   if(key === FLAGGED_KEY) return "Review by flagged";
+  if(key === INCORRECT_KEY) return "Review by incorrect";
   if(key === MOCK_KEY) return `${sess && sess.my ? sess.my : ""} ${sess && sess.ms ? mockSpecialtyName(sess.ms) : "mock exam"}${sess && sess.my ? " mock exam" : ""}`.trim();
   const area = subjectForPart(findPart(key));
   return area ? area.name : key;
@@ -6953,6 +7259,7 @@ function resumeLatestRun(){
   if(!run) return;
   if(run.key === MIXED_KEY){ resumeMixedRun(run.sess); return; }
   if(run.key === FLAGGED_KEY){ resumeFlaggedRun(run.sess); return; }
+  if(run.key === INCORRECT_KEY){ resumeIncorrectRun(run.sess); return; }
   if(run.key === MOCK_KEY){ resumeMockRun(run.sess); return; }
   beginSession(run.key, run.sess, run.sess.i);
 }
@@ -8001,6 +8308,7 @@ function finishRun(force=false){
   };
   if(part.mixed){ record.mk = part.kinds; record.ms = part.specialty || "all"; record.mq = mixedPairs(part); }
   if(part.flagged) record.flagged = true;
+  if(part.incorrect) record.incorrect = true;
   currentRecord = record;
   if(mode === "review"){
     showReviewSummary(correct, total, pct, remaining);
@@ -8083,7 +8391,7 @@ function finishMock(force=false){
 function showResults(correct, total, pct, wrong, remaining){
   hideAll();
   const isMock = !!part.mock;
-  $("btnHubFromRes").innerHTML = isMock ? "← &nbsp;Review by year" : part.flagged ? "← &nbsp;Review by flagged" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
+  $("btnHubFromRes").innerHTML = isMock ? "← &nbsp;Review by year" : part.incorrect ? "← &nbsp;Review by incorrect" : part.flagged ? "← &nbsp;Review by flagged" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
   $("screen-result").classList.remove("hidden");
   setFullTitleText($("resPartName"), part.title);
   $("scorePct").textContent = total ? pct + "%" : "N/A";
@@ -8330,7 +8638,7 @@ function toggleResultLog(){
 function showReviewSummary(correct, total, pct, remaining){
   hideAll();
   $("screen-review-summary").classList.remove("hidden");
-  $("btnHubFromRev").innerHTML = part.mockReview ? "← &nbsp;Review by year" : part.flagged ? "← &nbsp;Review by flagged" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
+  $("btnHubFromRev").innerHTML = part.mockReview ? "← &nbsp;Review by year" : part.incorrect ? "← &nbsp;Review by incorrect" : part.flagged ? "← &nbsp;Review by flagged" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
   const scoreLine = part && part.kind === "written"
     ? `Score: <b>${total ? pct + "%" : "N/A"}</b>`
     : `Score: <b>${correct}/${total} (${total ? pct + "%" : "N/A"})</b>`;
@@ -8350,7 +8658,7 @@ function openLogs(key){
   specialtyTabs[activeArea.key] = part.kind;
   hideAll();
   $("screen-logs").classList.remove("hidden");
-  $("btnHubFromLogs").innerHTML = part.mock ? "← &nbsp;Review by year" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
+  $("btnHubFromLogs").innerHTML = part.mock ? "← &nbsp;Review by year" : part.incorrect ? "← &nbsp;Review by incorrect" : part.flagged ? "← &nbsp;Review by flagged" : part.mixed ? "← &nbsp;Review by shuffle" : "← &nbsp;All topics";
   setFullTitleText($("logsPartName"), part.mock ? "Mock exam history" : part.title);
   renderLogsScreen();
 }
@@ -8401,17 +8709,25 @@ function pruneRevisionSet(key, removed){
   if(dropped) saveWrongSet(key, ws);
   return dropped;
 }
+function renderPartReviewScreen(){
+  if(!part) return;
+  if(part.mock) renderMock();
+  else if(part.incorrect) renderIncorrect();
+  else if(part.flagged) renderFlagged();
+  else if(part.mixed) renderMixed();
+  else renderHub();
+}
 function deleteAttempt(index){
   const recs = loadRecords(part.key);
   if(!recs[index]){ renderLogsScreen(); return; }
   const r = recs[index];
-  const what = part.mock ? "mock exam" : part.mixed ? "mixed run" : "attempt";
+  const what = part.mock ? "mock exam" : part.incorrect ? "incorrect review run" : part.flagged ? "flagged review run" : part.mixed ? "mixed run" : "attempt";
   if(!confirm("Delete the " + what + " recorded on " + fmtDate(r.d) + " (" + scoreLabel(r) + ") and its session log?\n\nThis cannot be undone." + (part.mock ? " Incorrect questions are not affected." : " Any question that no other recorded attempt got wrong is removed from incorrect questions too."))) return;
   const removed = recs.splice(index, 1);
   saveRecords(part.key, recs);
   if(part.mixed) pruneMixedRevisionSets(removed); else if(!part.mock) pruneRevisionSet(part.key, removed);
   renderLogsScreen();
-  if(part.mock) renderMock(); else if(part.mixed) renderMixed(); else renderHub();
+  renderPartReviewScreen();
 }
 function deleteAllAttempts(){
   const recs = loadRecords(part.key);
@@ -8427,7 +8743,7 @@ function deleteAllAttempts(){
   else if(part.mixed) pruneMixedRevisionSets(recs);
   else saveWrongSet(part.key, {});
   renderLogsScreen();
-  if(part.mock) renderMock(); else if(part.mixed) renderMixed(); else renderHub();
+  renderPartReviewScreen();
 }
 function showLogView(rec, index){
   viewingLogRecord = rec;
@@ -9452,6 +9768,7 @@ function buildSearchActions(){
     let label = "Saved run";
     if(run.key === MIXED_KEY) label = "Mixed review";
     else if(run.key === FLAGGED_KEY) label = "Flagged review";
+    else if(run.key === INCORRECT_KEY) label = "Incorrect review";
     else if(run.key === MOCK_KEY || run.key === MOCK_REVIEW_KEY) label = "Mock exam";
     else {
       const p = findPart(run.key);
@@ -9505,7 +9822,7 @@ function searchRecentQuestions(){
     }
   });
 
-  if(run && run.key !== MIXED_KEY && run.key !== FLAGGED_KEY && run.key !== MOCK_KEY && run.key !== MOCK_REVIEW_KEY){
+  if(run && run.key !== MIXED_KEY && run.key !== FLAGGED_KEY && run.key !== INCORRECT_KEY && run.key !== MOCK_KEY && run.key !== MOCK_REVIEW_KEY){
     const runTime = String(run.sess.u || "");
     if(!latest || runTime >= String(latest.rec.d)){
       const start = run.sess.i || 0;
@@ -11133,14 +11450,14 @@ function setQuestionFlag(key, number, flag){
 }
 function refreshQuestionFlag(){
   const q = QS()[queue[idx]];
-  const target = part.flagged && q.__mp ? { key: q.__mp, n: q.__mq } : { key: part.key, n: q.n };
+  const target = (part.flagged || part.incorrect) && q.__mp ? { key: q.__mp, n: q.__mq } : { key: part.key, n: q.n };
   const flags = readAnnotations(target.key, "flags");
   const flagged = !!(flags && flags[target.n]);
   $("btnFlagQuestion").innerHTML = FLAG_ICON + (flagged ? " Unflag" : " Flag");
   $("btnFlagQuestion").setAttribute("aria-pressed", String(flagged));
   $("btnFlagQuestion").setAttribute("aria-label", (flagged ? "Unflag" : "Flag") + " question " + target.n);
   $("btnOpenFlags").innerHTML = "Flagged (" + flaggedQuestions(part.key).length + ")";
-  $("btnOpenFlags").classList.toggle("hidden", !!part.flagged);
+  $("btnOpenFlags").classList.toggle("hidden", !!(part.flagged || part.incorrect));
   const dockFlag = $("btnDockFlag");
   if(dockFlag){
     dockFlag.setAttribute("aria-pressed", String(flagged));
@@ -11191,7 +11508,7 @@ function closeFlags(restoreFocus=true){
 
 let questionMapReturnFocus = null;
 function questionFlagTarget(q){
-  return part.flagged && q.__mp ? { key: q.__mp, n: q.__mq } : { key: part.key, n: q.n };
+  return (part.flagged || part.incorrect) && q.__mp ? { key: q.__mp, n: q.__mq } : { key: part.key, n: q.n };
 }
 function renderQuestionMap(){
   if(!part) return;
@@ -11499,11 +11816,11 @@ function saveSelectedHighlight(remove=false){
 
 function toggleCurrentQuestionFlag(){
   const q = QS()[queue[idx]];
-  const target = part.flagged && q.__mp ? { key: q.__mp, n: q.__mq } : { key: part.key, n: q.n };
+  const target = (part.flagged || part.incorrect) && q.__mp ? { key: q.__mp, n: q.__mq } : { key: part.key, n: q.n };
   const flags = readAnnotations(target.key, "flags");
   if(flags){
     setQuestionFlag(target.key, target.n, !flags[target.n]);
-    if(part.flagged) refreshQuestionFlag();
+    if(part.flagged || part.incorrect) refreshQuestionFlag();
   }
 }
 let dockFlagScroll = null;
