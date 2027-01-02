@@ -339,17 +339,23 @@ html[data-theme] .section-empty{background:var(--card);border-color:var(--line)}
   .banner.good{background:var(--good-soft); color:#14532d; border:1px solid #86efac;}
   .banner.bad{background:var(--bad-soft); color:#7f1d1d; border:1px solid #fca5a5;}
   .banner.has-action{display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap;}
-  .banner .banner-action{
-    appearance:none; -webkit-appearance:none; border:0; padding:0; margin-left:auto; background:none;
-    font:inherit; font-weight:800; color:inherit; text-decoration:underline;
-    text-decoration-thickness:1.5px; text-underline-offset:2px; cursor:pointer; white-space:nowrap; flex:0 0 auto;
+  .banner .verdict-seg{
+    display:inline-flex; align-items:center; gap:2px; padding:3px; margin-left:auto; flex:0 1 auto; max-width:100%;
+    border:1px solid color-mix(in srgb,currentColor 20%,transparent); border-radius:999px;
+    background:color-mix(in srgb,var(--card) 55%,transparent);
   }
-  .banner .banner-action:hover{opacity:.75;}
-  .banner .banner-action:focus-visible{outline:2px solid currentColor; outline-offset:3px; border-radius:4px;}
-  .banner .banner-decisions{display:flex;align-items:center;justify-content:flex-end;gap:4px 12px;flex-wrap:wrap;margin-left:auto;}
-  .banner .banner-decisions .banner-action{margin-left:0;}
-  .banner .banner-decisions .banner-action[aria-pressed="true"]{text-decoration:none;opacity:.72;cursor:default;}
-  .banner .banner-decisions .banner-action[aria-pressed="true"]:hover{opacity:.72;}
+  .banner .verdict-seg-btn{
+    appearance:none; -webkit-appearance:none; border:0; background:transparent; color:inherit;
+    font:inherit; font-size:11.5px; font-weight:800; line-height:1.2; padding:5px 10px; border-radius:999px;
+    cursor:pointer; white-space:nowrap; opacity:.72; display:inline-flex; align-items:center; gap:4px;
+  }
+  .banner .verdict-seg-btn:hover{opacity:1; background:color-mix(in srgb,var(--card) 55%,transparent);}
+  .banner .verdict-seg-btn[aria-pressed="true"]{opacity:1; background:var(--card); box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .banner .verdict-seg-btn[data-value="correct"][aria-pressed="true"]{color:var(--good); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--good) 45%,transparent),0 1px 3px rgba(0,0,0,.06);}
+  .banner .verdict-seg-btn[data-value="incorrect"][aria-pressed="true"]{color:var(--bad); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent),0 1px 3px rgba(0,0,0,.06);}
+  .banner .verdict-seg-btn[data-value="unscored"][aria-pressed="true"]{color:inherit;}
+  .banner .verdict-seg.single .verdict-seg-btn{padding:5px 12px;}
+  .banner .verdict-seg-btn:focus-visible{outline:2px solid currentColor; outline-offset:3px;}
   .inferred-note{margin-top:10px; font-size:12.5px; color:#b45309; background:var(--warn-soft); border:1px solid #fde68a; border-radius:10px; padding:8px 12px; font-weight:600;}
   .expl-box{margin-top:14px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; background:#fbfdff; padding:16px 18px; min-width:0; overflow-wrap:anywhere;}
   .expl-box .expl-title{font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px;}
@@ -3428,7 +3434,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <li><b>Map</b> shows the whole run, including answered, flagged and unanswered questions.</li>
         <li>Unanswered scored questions count as incorrect and are added to the topic’s incorrect questions.</li>
         <li>Wrong answers stay in the topic’s incorrect questions until answered correctly later or the attempt is deleted.</li>
-        <li>After checking a wrong answer, choose <b>Mark as correct</b> if the source key is wrong; it counts as correct and clears the question from incorrect questions.</li>
+        <li>After checking a wrong answer, choose <b>Mark as Correct</b> if the source key is wrong; it counts as correct and clears the question from incorrect questions.</li>
       </ul>
 
       <h4>Notes, flags and reports</h4>
@@ -7600,11 +7606,11 @@ function manualUnscoredOutcome(q){
 function unscoredBannerActions(q){
   if(!q || !q.noAns || q.written || !checked[q.n]) return "";
   const current = manualUnscoredOutcome(q) || "unscored";
-  const option = (value, label) => {
+  const option = (value, label, title) => {
     const active = current === value;
-    return `<button class="banner-action" type="button" data-unscored-decision="${value}" aria-pressed="${active}" title="${active ? `Currently marked ${value}` : `Mark as ${value}`}">${label}</button>`;
+    return `<button class="verdict-seg-btn" type="button" data-unscored-decision="${value}" data-value="${value}" aria-pressed="${active}" title="${active ? `Currently marked ${value}` : title}">${label}</button>`;
   };
-  return `<span class="banner-decisions">${option("correct", "Mark correct")}${option("incorrect", "Mark incorrect")}${option("unscored", "Leave unscored")}</span>`;
+  return `<span class="verdict-seg" role="group" aria-label="Count this question as">${option("correct", "✓ Correct", "Mark as correct")}${option("incorrect", "✕ Incorrect", "Mark as incorrect")}${option("unscored", "– Unscored", "Leave unscored")}</span>`;
 }
 function canOverrideAnswer(q){
   if(!part || !q || q.written || q.noAns || !checked[q.n]) return false;
@@ -7613,7 +7619,7 @@ function canOverrideAnswer(q){
 function overrideBannerAction(q){
   if(!canOverrideAnswer(q)) return "";
   const active = !!manualCorrect[q.n];
-  return `<button class="banner-action" type="button" data-override-correct aria-pressed="${active}" aria-label="${active ? "Undo marking this question as correct" : "Mark this question as correct"}" title="${active ? "Undo and count this answer as incorrect" : "Source answer key is wrong? Count your answer as correct"}">${active ? "Undo" : "Mark as correct"}</button>`;
+  return `<span class="verdict-seg single"><button class="verdict-seg-btn" type="button" data-override-correct data-value="correct" aria-pressed="${active}" aria-label="${active ? "Undo marking this question as Correct" : "Mark this question as Correct"}" title="${active ? "Undo and count this answer as incorrect" : "Source answer key is wrong? Count your answer as Correct"}">${active ? "Undo" : "✓ Mark as Correct"}</button></span>`;
 }
 
 function updateNavigation(){
