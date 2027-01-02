@@ -5014,14 +5014,60 @@ function questionYearLabel(q){
 }
 const SHARE_CARD_SPEC = {
   width: 1080, outer: 36, padX: 64, padTop: 64, padBottom: 64,
-  colors: {
-    outerTop: "#FFEAF3", outerBottom: "#FFF6FA", card: "#FFFDFD", cardBorder: "#EFDBE5",
-    accent: "#B12D63", stem: "#321722", option: "#38212B", optionBorder: "#ECD9E3",
-    letterBorder: "#E3C5D2", white: "#FFFFFF"
-  },
   sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   serif: 'Georgia, "Times New Roman", serif'
 };
+function shareCardCssVar(name, fallback){
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback || "";
+}
+function shareCardParseHex(color){
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(color || "").trim());
+  if(!match) return null;
+  let hex = match[1];
+  if(hex.length === 3) hex = hex.split("").map(ch => ch + ch).join("");
+  return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+}
+function shareCardMix(colorA, colorB, amount){
+  const a = shareCardParseHex(colorA), b = shareCardParseHex(colorB);
+  if(!a || !b) return colorA;
+  const t = Math.max(0, Math.min(1, amount));
+  const blend = i => Math.round(a[i] * (1 - t) + b[i] * t);
+  return `rgb(${blend(0)},${blend(1)},${blend(2)})`;
+}
+function shareCardIsDark(color){
+  const rgb = shareCardParseHex(color);
+  if(!rgb) return false;
+  return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) < 128;
+}
+function shareCardPalette(){
+  const bg = shareCardCssVar("--bg", "#FFF6FA");
+  const card = shareCardCssVar("--card", "#FFFFFF");
+  const line = shareCardCssVar("--line", "#F3D9E4");
+  const accent = shareCardCssVar("--accent", "#B12D63");
+  const accent2 = shareCardCssVar("--accent-2", "#92204E");
+  const navy = shareCardCssVar("--navy", "#46142A");
+  const ink = shareCardCssVar("--ink", "#38212B");
+  const themeBg1 = shareCardCssVar("--theme-bg-1", "");
+  const pageTop = shareCardCssVar("--page-top", "#FFDFEC");
+  const themeGold = shareCardCssVar("--theme-gold", "");
+  const outerTop = themeBg1 || shareCardMix(pageTop, "#FFFFFF", 0.42);
+  const dark = shareCardIsDark(card);
+  return {
+    outerTop,
+    outerBottom: bg,
+    card,
+    border: line,
+    accent,
+    accentDeep: accent2,
+    stem: navy,
+    ink,
+    meta: themeGold || accent,
+    optionBorder: shareCardMix(line, accent, 0.12),
+    letterBorder: shareCardMix(line, accent, 0.24),
+    shadow: dark ? "rgba(0,0,0,.52)" : "rgba(70,20,42,.12)"
+  };
+}
 function shareCardRoundRect(ctx, x, y, w, h, r){
   const rr = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -5109,6 +5155,14 @@ function shareCardComputeLayout(sample, images){
     const scale = Math.min(CONTENT_W / img.naturalWidth, 560 / img.naturalHeight);
     return { img, w: Math.round(img.naturalWidth * scale), h: Math.round(img.naturalHeight * scale) };
   });
+  const subLineH = 62;
+  const subGap = 20;
+  measure.font = `400 44px ${S.serif}`;
+  const subquestions = (sample.subquestions || []).map(text => {
+    const lines = shareCardWrapLines(measure, text, CONTENT_W);
+    const h = lines.reduce((sum, line) => sum + (line ? subLineH : 32), 0);
+    return { lines, h };
+  });
   measure.font = `500 34px ${S.sans}`;
   const optLineH = 48;
   const optGap = 16;
@@ -5134,20 +5188,27 @@ function shareCardComputeLayout(sample, images){
     });
     y += 30;
   }
+  if(subquestions.length){
+    subquestions.forEach((sq, i) => {
+      y += sq.h;
+      if(i < subquestions.length - 1) y += subGap;
+    });
+    y += 30;
+  }
   options.forEach((o, i) => {
     y += o.h;
     if(i < options.length - 1) y += optGap;
   });
   y += S.padBottom;
   return {
-    metaText, metaH, stemLines, stemLineH, imgItems, imgGap, options, optLineH, optGap,
-    optPadY, optPadL, optPadR, letterD, letterGap, contentX: CONTENT_X, contentW: CONTENT_W,
-    canvasH: y + S.outer
+    metaText, metaH, stemLines, stemLineH, imgItems, imgGap, subquestions, subLineH, subGap,
+    options, optLineH, optGap, optPadY, optPadL, optPadR, letterD, letterGap,
+    contentX: CONTENT_X, contentW: CONTENT_W, canvasH: y + S.outer
   };
 }
 function shareCardDraw(sample, layout){
   const S = SHARE_CARD_SPEC;
-  const C = S.colors;
+  const C = shareCardPalette();
   const W = S.width;
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -5163,7 +5224,7 @@ function shareCardDraw(sample, layout){
   const cardW = W - S.outer * 2;
   const cardH = layout.canvasH - S.outer * 2;
   ctx.save();
-  ctx.shadowColor = "rgba(70,20,42,.11)";
+  ctx.shadowColor = C.shadow;
   ctx.shadowBlur = 46;
   ctx.shadowOffsetY = 18;
   shareCardRoundRect(ctx, S.outer, S.outer, cardW, cardH, 28);
@@ -5172,7 +5233,7 @@ function shareCardDraw(sample, layout){
   ctx.restore();
   ctx.save();
   shareCardRoundRect(ctx, S.outer, S.outer, cardW, cardH, 28);
-  ctx.strokeStyle = C.cardBorder;
+  ctx.strokeStyle = C.border;
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -5181,7 +5242,7 @@ function shareCardDraw(sample, layout){
   ctx.textBaseline = "middle";
   if(layout.metaText){
     ctx.font = `800 22px ${S.sans}`;
-    ctx.fillStyle = C.accent;
+    ctx.fillStyle = C.meta;
     if("letterSpacing" in ctx) ctx.letterSpacing = "1.5px";
     ctx.fillText(layout.metaText, layout.contentX, y + layout.metaH / 2);
     if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
@@ -5200,13 +5261,13 @@ function shareCardDraw(sample, layout){
     ctx.save();
     shareCardRoundRect(ctx, x, y, it.w, it.h, 18);
     ctx.clip();
-    ctx.fillStyle = C.white;
+    ctx.fillStyle = C.card;
     ctx.fillRect(x, y, it.w, it.h);
     ctx.drawImage(it.img, x, y, it.w, it.h);
     ctx.restore();
     ctx.save();
     shareCardRoundRect(ctx, x, y, it.w, it.h, 18);
-    ctx.strokeStyle = C.cardBorder;
+    ctx.strokeStyle = C.border;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
@@ -5214,11 +5275,24 @@ function shareCardDraw(sample, layout){
     if(i < layout.imgItems.length - 1) y += layout.imgGap;
   });
   if(layout.imgItems.length) y += 30;
+  if(layout.subquestions.length){
+    ctx.font = `400 44px ${S.serif}`;
+    ctx.fillStyle = C.ink;
+    layout.subquestions.forEach((sq, i) => {
+      sq.lines.forEach(line => {
+        if(!line){ y += 32; return; }
+        ctx.fillText(line, layout.contentX, y + layout.subLineH / 2);
+        y += layout.subLineH;
+      });
+      if(i < layout.subquestions.length - 1) y += layout.subGap;
+    });
+    y += 30;
+  }
   layout.options.forEach((o, i) => {
     const boxY = y;
     ctx.save();
     shareCardRoundRect(ctx, layout.contentX, boxY, layout.contentW, o.h, 18);
-    ctx.fillStyle = C.white;
+    ctx.fillStyle = C.card;
     ctx.fill();
     ctx.strokeStyle = C.optionBorder;
     ctx.lineWidth = 1.5;
@@ -5239,7 +5313,7 @@ function shareCardDraw(sample, layout){
     ctx.fillText(o.l, circleX, circleY + 1);
     ctx.textAlign = "left";
     ctx.font = `500 34px ${S.sans}`;
-    ctx.fillStyle = C.option;
+    ctx.fillStyle = C.ink;
     const textX = layout.contentX + layout.optPadL + layout.letterD + layout.letterGap;
     o.lines.forEach((line, li) => {
       ctx.fillText(line, textX, boxY + layout.optPadY + layout.optLineH / 2 + li * layout.optLineH);
@@ -5253,14 +5327,32 @@ async function shareQuestionImage(q){
   q = q || QS()[queue[idx]];
   if(!q) return;
   if(document.fonts && document.fonts.ready) await document.fonts.ready;
-  const refs = Array.from(new Set([...(q.images || []), ...(q.scenarioImages || [])]));
+  const isSaq = !!q.written && Array.isArray(q.saq) && q.saq.length;
+  const refs = Array.from(new Set(isSaq
+    ? [
+        ...(((q.scenarioImages && q.scenarioImages.length) ? q.scenarioImages : (q.images || [])) || []),
+        ...((q.saq || []).flatMap(step => (step && step.images) || []))
+      ]
+    : [...(q.images || []), ...(q.scenarioImages || [])]));
   const loaded = (await Promise.all(refs.map(shareCardLoadImage))).filter(Boolean);
-  const sample = {
-    meta: shareCardMeta(q),
-    stem: q.stem || "",
-    options: q.written ? [] : (q.opts || []).map(o => ({ l: o.l, t: o.t })),
-    images: loaded
-  };
+  let sample;
+  if(isSaq){
+    const scenario = String(q.scenario || saqScenario(q) || q.stem || "").trim();
+    const subquestions = (q.saq || []).map((step, index) => {
+      const prompt = cleanSaqQuestion(step && step.q).trim();
+      if(!prompt) return "";
+      return /^question\s+\d+[.:]?/i.test(prompt) ? prompt : `Question ${index + 1}. ${prompt}`;
+    }).filter(Boolean);
+    sample = { meta: shareCardMeta(q), stem: scenario, options: [], images: loaded, subquestions };
+  }else{
+    sample = {
+      meta: shareCardMeta(q),
+      stem: q.stem || "",
+      options: (q.opts || []).map(o => ({ l: o.l, t: o.t })),
+      images: loaded,
+      subquestions: []
+    };
+  }
   const layout = shareCardComputeLayout(sample, loaded);
   const canvas = shareCardDraw(sample, layout);
   const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
