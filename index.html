@@ -2829,6 +2829,27 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
 #passwordGate .auth-links button::before{content:"";position:absolute;inset:-9px -6px;border-radius:999px;}
 #categoryCards .card-grip::before{content:"";position:absolute;inset:-8px;border-radius:50%;}
 @media (max-width:700px){#categoryCards .card-grip::before{inset:-9px;}}
+/* ---------- print-to-PDF exports (real text) ---------- */
+.print-document{display:none;}
+.print-document .export-header{padding-bottom:11pt;border-bottom:1px solid var(--print-line,#EAD8E0);margin-bottom:15pt;}
+.print-document .export-brand{color:var(--print-accent,#B12D63);font-size:8.5pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}
+.print-document .export-title{font-family:Georgia,"Times New Roman",serif;font-size:30pt;font-weight:700;line-height:1.05;color:var(--print-heading,#3F1426);margin:5pt 0 3pt;}
+.print-document .export-meta{font-size:10pt;font-weight:500;color:var(--print-muted,#755B67);}
+.print-document .export-area{margin:14pt 0 6pt;color:var(--print-accent,#B12D63);font-size:10pt;font-weight:800;letter-spacing:.13em;text-transform:uppercase;break-after:avoid;page-break-after:avoid;}
+.print-document .export-area-group:first-of-type .export-area{margin-top:0;}
+.print-document .export-note{margin:0 0 12pt;padding:0 0 11pt;border-bottom:1px solid var(--print-line,#EAD8E0);break-inside:avoid;page-break-inside:avoid;}
+.print-document .export-note-title{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:14pt;font-weight:700;line-height:1.3;color:var(--print-heading,#3F1426);}
+.print-document .export-note-tags{margin:2pt 0 5pt;color:var(--print-muted,#755B67);font-size:8.5pt;font-weight:800;letter-spacing:.04em;}
+.print-document .export-note-body{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:11.5pt;line-height:1.55;color:var(--print-ink,#2E2026);white-space:pre-wrap;overflow-wrap:anywhere;}
+.print-document pre.export-log{margin:0;font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;font-size:8.6pt;line-height:1.48;color:var(--print-ink,#2E2026);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
+@media print{
+  @page{size:A4;margin:14mm 14mm 18mm;}
+  html.print-export,html.print-export body{background:var(--print-page,#fff) !important;color:var(--print-ink,#2E2026) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+  html.print-export body::before,html.print-export body::after{display:none !important;content:none !important;}
+  html.print-export body > *:not(.print-document){display:none !important;}
+  html.print-export .print-document{display:block !important;background:var(--print-page,#fff) !important;color:var(--print-ink,#2E2026) !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:11pt;line-height:1.5;}
+  html.print-export .print-document *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+}
 </style>
 </head>
 <body>
@@ -8805,16 +8826,7 @@ let viewingLogIndex = -1;
 $("btnDeleteLog2").addEventListener("click", deleteViewedAttempt);
 
 /* ================= PDF exports ================= */
-const PDF_PAGE_W = 1240;
-const PDF_PAGE_H = 1754;
-const PDF_MARGIN_X = 84;
-const PDF_MARGIN_TOP = 78;
-const PDF_MARGIN_BOTTOM = 96;
-const PDF_CONTENT_W = PDF_PAGE_W - PDF_MARGIN_X * 2;
-const PDF_FONT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-const PDF_FONT_SERIF = 'Georgia, "Times New Roman", serif';
-const PDF_FONT_MONO = '"SFMono-Regular", Menlo, Consolas, monospace';
-function pdfThemeColors(){
+function exportThemeColors(){
   const css = (name, fallback) => {
     const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return value || fallback;
@@ -8828,250 +8840,106 @@ function pdfThemeColors(){
     line: css("--line", "#EAD8E0")
   };
 }
-function pdfNewCanvasPage(palette){
-  const canvas = document.createElement("canvas");
-  canvas.width = PDF_PAGE_W;
-  canvas.height = PDF_PAGE_H;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = palette.page;
-  ctx.fillRect(0, 0, PDF_PAGE_W, PDF_PAGE_H);
-  return { canvas, ctx };
-}
-function pdfAddPageNumbers(pages, palette){
-  const total = pages.length;
-  pages.forEach((canvas, i) => {
-    const ctx = canvas.getContext("2d");
-    ctx.save();
-    ctx.font = `500 17px ${PDF_FONT_SANS}`;
-    ctx.fillStyle = palette.muted;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText(`Page ${i + 1} of ${total}`, PDF_PAGE_W / 2, PDF_PAGE_H - 46);
-    ctx.restore();
-  });
-}
-function pdfCanvasToJpegBytes(canvas, quality = 0.92){
-  const data = canvas.toDataURL("image/jpeg", quality);
-  const base64 = data.split(",")[1] || "";
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for(let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-function pdfBuildFromCanvases(canvases){
-  const encoder = new TextEncoder();
-  const chunks = [];
-  let offset = 0;
-  const push = part => {
-    const bytes = typeof part === "string" ? encoder.encode(part) : part;
-    chunks.push(bytes);
-    offset += bytes.length;
-  };
-  const offsets = [0];
-  const startObj = num => { offsets[num] = offset; push(`${num} 0 obj\n`); };
-  const endObj = () => push("endobj\n");
-  push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
-  const pageCount = canvases.length;
-  const totalObjs = 2 + pageCount * 3;
-  const kids = [];
-  for(let i = 0; i < pageCount; i++) kids.push(`${3 + i * 3} 0 R`);
-  startObj(1);
-  push("<< /Type /Catalog /Pages 2 0 R >>\n");
-  endObj();
-  startObj(2);
-  push(`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pageCount} >>\n`);
-  endObj();
-  canvases.forEach((canvas, i) => {
-    const pageObj = 3 + i * 3;
-    const imgObj = 4 + i * 3;
-    const contentObj = 5 + i * 3;
-    const jpeg = pdfCanvasToJpegBytes(canvas);
-    const content = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-    const contentBytes = encoder.encode(content);
-    startObj(pageObj);
-    push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>\n`);
-    endObj();
-    startObj(imgObj);
-    push(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
-    push(jpeg);
-    push("\nendstream\n");
-    endObj();
-    startObj(contentObj);
-    push(`<< /Length ${contentBytes.length} >>\nstream\n`);
-    push(contentBytes);
-    push("\nendstream\n");
-    endObj();
-  });
-  const xrefOffset = offset;
-  push(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
-  for(let n = 1; n <= totalObjs; n++) push(`${String(offsets[n]).padStart(10, "0")} 00000 n \n`);
-  push(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
-  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-  const bytes = new Uint8Array(total);
-  let pos = 0;
-  chunks.forEach(chunk => { bytes.set(chunk, pos); pos += chunk.length; });
-  return new Blob([bytes], { type: "application/pdf" });
-}
-function pdfDownload(blob, filename){
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.style.display = "none";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
-function renderNotesPdfPages(notes){
-  const palette = pdfThemeColors();
-  const pages = [];
-  let ctx = null;
-  let y = PDF_MARGIN_TOP;
-  const newPage = () => {
-    const page = pdfNewCanvasPage(palette);
-    pages.push(page.canvas);
-    ctx = page.ctx;
-    y = PDF_MARGIN_TOP;
-  };
-  newPage();
-  ctx.save();
-  ctx.font = `800 17px ${PDF_FONT_SANS}`;
-  ctx.fillStyle = palette.accent;
-  if("letterSpacing" in ctx) ctx.letterSpacing = "1.6px";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("HKU MBBS QUESTION BANK", PDF_MARGIN_X, y + 18);
-  if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  y += 34;
-  ctx.font = `700 50px ${PDF_FONT_SERIF}`;
-  ctx.fillStyle = palette.heading;
-  ctx.fillText("Notes", PDF_MARGIN_X, y + 44);
-  y += 62;
-  const dateLabel = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  ctx.font = `500 20px ${PDF_FONT_SANS}`;
-  ctx.fillStyle = palette.muted;
-  ctx.fillText(`Exported ${dateLabel} · ${notes.length} note${notes.length === 1 ? "" : "s"}`, PDF_MARGIN_X, y + 16);
-  y += 32;
-  ctx.strokeStyle = palette.line;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(PDF_MARGIN_X, y);
-  ctx.lineTo(PDF_PAGE_W - PDF_MARGIN_X, y);
-  ctx.stroke();
-  y += 30;
-  ctx.restore();
-  let lastArea = "";
+function exportNotesHtml(notes){
+  const groups = [];
+  let lastArea = null;
+  let group = null;
   notes.forEach(item => {
-    if(item.areaName !== lastArea){
-      if(y > PDF_MARGIN_TOP + 40) y += 12;
-      ctx.save();
-      ctx.font = `800 22px ${PDF_FONT_SANS}`;
-      const areaLines = shareCardWrapLines(ctx, String(item.areaName || "").toUpperCase(), PDF_CONTENT_W);
-      const areaH = areaLines.reduce((sum, line) => sum + (line ? 32 : 10), 0);
-      if(y + areaH + 16 > PDF_PAGE_H - PDF_MARGIN_BOTTOM) newPage();
-      ctx.fillStyle = palette.accent;
-      areaLines.forEach(line => {
-        if(!line){ y += 10; return; }
-        ctx.fillText(line, PDF_MARGIN_X, y + 20);
-        y += 32;
-      });
-      ctx.restore();
-      y += 10;
-      lastArea = item.areaName;
+    const areaName = item.areaName || "";
+    if(areaName !== lastArea){
+      lastArea = areaName;
+      group = { name: areaName, items: [] };
+      groups.push(group);
     }
-    const title = `${item.title} · Q${item.qn}${item.year ? ` (${item.year})` : ""}`;
-    const tags = [];
-    if(item.flag) tags.push("Flagged");
-    if(item.status === "wrong") tags.push("Wrong last time");
-    tags.push(item.kind === "written" ? "SAQ" : item.kind === "sba" ? "SBA" : "MCQ");
-    const tagText = tags.join(" · ");
-    const body = String(item.note || "").trim();
-    ctx.save();
-    ctx.font = `700 27px ${PDF_FONT_SERIF}`;
-    const titleLines = shareCardWrapLines(ctx, title, PDF_CONTENT_W);
-    ctx.font = `400 22px ${PDF_FONT_SERIF}`;
-    const bodyLines = body ? shareCardWrapLines(ctx, body, PDF_CONTENT_W) : [];
-    const titleH = titleLines.reduce((sum, line) => sum + (line ? 36 : 18), 0);
-    const bodyFirstH = bodyLines.length ? 34 : 0;
-    if(y + titleH + 28 + bodyFirstH > PDF_PAGE_H - PDF_MARGIN_BOTTOM) newPage();
-    ctx.restore();
-    ctx.save();
-    ctx.font = `700 27px ${PDF_FONT_SERIF}`;
-    ctx.fillStyle = palette.heading;
-    titleLines.forEach(line => {
-      if(!line){ y += 18; return; }
-      ctx.fillText(line, PDF_MARGIN_X, y + 27);
-      y += 36;
-    });
-    ctx.font = `500 18px ${PDF_FONT_SANS}`;
-    ctx.fillStyle = palette.muted;
-    ctx.fillText(tagText, PDF_MARGIN_X, y + 18);
-    y += 28;
-    ctx.restore();
-    bodyLines.forEach(line => {
-      if(!line){ y += 18; return; }
-      if(y + 34 > PDF_PAGE_H - PDF_MARGIN_BOTTOM) newPage();
-      ctx.save();
-      ctx.font = `400 22px ${PDF_FONT_SERIF}`;
-      ctx.fillStyle = palette.ink;
-      ctx.fillText(line, PDF_MARGIN_X, y + 22);
-      ctx.restore();
-      y += 34;
-    });
-    y += 18;
-    ctx.save();
-    ctx.strokeStyle = palette.line;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(PDF_MARGIN_X, y);
-    ctx.lineTo(PDF_PAGE_W - PDF_MARGIN_X, y);
-    ctx.stroke();
-    ctx.restore();
-    y += 26;
+    group.items.push(item);
   });
-  pdfAddPageNumbers(pages, palette);
-  return pages;
+  const dateLabel = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const sections = groups.map(group => {
+    const rows = group.items.map(item => {
+      const tags = [];
+      if(item.flag) tags.push("Flagged");
+      if(item.status === "wrong") tags.push("Wrong last time");
+      tags.push(item.kind === "written" ? "SAQ" : item.kind === "sba" ? "SBA" : "MCQ");
+      const title = `${item.title} · Q${item.qn}${item.year ? ` (${item.year})` : ""}`;
+      return `<article class="export-note">
+        <h2 class="export-note-title">${esc(title)}</h2>
+        <div class="export-note-tags">${esc(tags.join(" · "))}</div>
+        <div class="export-note-body">${esc(String(item.note || "").trim())}</div>
+      </article>`;
+    }).join("");
+    return `<section class="export-area-group">
+      <h2 class="export-area">${esc(String(group.name || "Notes").toUpperCase())}</h2>
+      ${rows}
+    </section>`;
+  }).join("");
+  const count = `${notes.length} note${notes.length === 1 ? "" : "s"}`;
+  return `<header class="export-header">
+      <div class="export-brand">HKU MBBS QUESTION BANK</div>
+      <h1 class="export-title">Notes</h1>
+      <div class="export-meta">Exported ${esc(dateLabel)} · ${esc(count)}</div>
+    </header>${sections}`;
 }
-function renderTextPdfPages(text){
-  const palette = pdfThemeColors();
-  const pages = [];
-  let ctx = null;
-  let y = PDF_MARGIN_TOP;
-  const newPage = () => {
-    const page = pdfNewCanvasPage(palette);
-    pages.push(page.canvas);
-    ctx = page.ctx;
-    y = PDF_MARGIN_TOP;
+function exportLogHtml(text){
+  return `<pre class="export-log">${esc(String(text || "").trim())}</pre>`;
+}
+let pdfPrintCleanup = null;
+function printPdfDocument(html, filename){
+  if(pdfPrintCleanup){ pdfPrintCleanup(); pdfPrintCleanup = null; }
+  const root = document.documentElement;
+  const previousTitle = document.title;
+  const palette = exportThemeColors();
+  const vars = {
+    "--print-page": palette.page,
+    "--print-ink": palette.ink,
+    "--print-heading": palette.heading,
+    "--print-muted": palette.muted,
+    "--print-accent": palette.accent,
+    "--print-line": palette.line
   };
-  newPage();
-  const sourceLines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
-  sourceLines.forEach(line => {
-    if(!line.trim()){ y += 14; return; }
-    ctx.save();
-    ctx.font = `400 17px ${PDF_FONT_MONO}`;
-    const wrapped = shareCardWrapLines(ctx, line, PDF_CONTENT_W);
-    ctx.restore();
-    wrapped.forEach(part => {
-      if(y + 25 > PDF_PAGE_H - PDF_MARGIN_BOTTOM) newPage();
-      ctx.save();
-      ctx.font = `400 17px ${PDF_FONT_MONO}`;
-      ctx.fillStyle = palette.ink;
-      ctx.fillText(part || " ", PDF_MARGIN_X, y + 18);
-      ctx.restore();
-      y += 25;
-    });
-  });
-  pdfAddPageNumbers(pages, palette);
-  return pages;
+  Object.keys(vars).forEach(name => root.style.setProperty(name, vars[name]));
+  let host = $("printDocument");
+  if(!host){
+    host = document.createElement("div");
+    host.id = "printDocument";
+    host.className = "print-document";
+    host.setAttribute("aria-hidden", "true");
+    document.body.appendChild(host);
+  }
+  host.innerHTML = html;
+  root.classList.add("print-export");
+  document.title = filename.replace(/\.pdf$/i, "");
+  let cleaned = false;
+  let fallbackTimer = 0;
+  const cleanup = () => {
+    if(cleaned) return;
+    cleaned = true;
+    window.removeEventListener("afterprint", cleanup);
+    clearTimeout(fallbackTimer);
+    root.classList.remove("print-export");
+    host.innerHTML = "";
+    document.title = previousTitle;
+    Object.keys(vars).forEach(name => root.style.removeProperty(name));
+    if(pdfPrintCleanup === cleanup) pdfPrintCleanup = null;
+  };
+  pdfPrintCleanup = cleanup;
+  window.addEventListener("afterprint", cleanup);
+  fallbackTimer = setTimeout(cleanup, 300000);
+  setTimeout(() => {
+    if(cleaned) return;
+    try{ window.print(); }
+    catch(error){
+      console.error("HKU MBBS Question Bank print export error", error);
+      cleanup();
+    }
+  }, 60);
 }
+
 /* ================= downloads ================= */
 function downloadLog(rec){
   const txt = buildLogText(part, rec, true);
-  const pages = renderTextPdfPages(txt);
-  const blob = pdfBuildFromCanvases(pages);
   const d = new Date(); const p = n => String(n).padStart(2,"0");
   const stamp = `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
-  pdfDownload(blob, `${part.key.toUpperCase()}_session_log_${stamp}.pdf`);
+  printPdfDocument(exportLogHtml(txt), `${part.key.toUpperCase()}_session_log_${stamp}.pdf`);
 }
 
 /* ================= events ================= */
@@ -10089,11 +9957,9 @@ function exportNotesPdf(){
     ? allNotes
     : allNotes.filter(item => item.areaKey === searchNoteArea);
   if(!notes.length) return;
-  const pages = renderNotesPdfPages(notes);
-  const blob = pdfBuildFromCanvases(pages);
   const today = new Date().toISOString().slice(0, 10);
   const areaSuffix = searchNoteArea === "all" ? "" : `-${String(searchNoteArea).replace(/[^A-Za-z0-9]+/g, "-")}`;
-  pdfDownload(blob, `hku-mbbs-notes${areaSuffix}-${today}.pdf`);
+  printPdfDocument(exportNotesHtml(notes), `hku-mbbs-notes${areaSuffix}-${today}.pdf`);
 }
 
 function searchResultHtml(item, index){
