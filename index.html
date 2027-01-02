@@ -3401,7 +3401,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <li><b>Map</b> shows the whole run, including answered, flagged and unanswered questions.</li>
         <li>Unanswered scored questions count as incorrect and are added to the topic’s incorrect questions.</li>
         <li>Wrong answers stay in the topic’s incorrect questions until answered correctly later or the attempt is deleted.</li>
-        <li>When reviewing incorrect questions, after checking a wrong answer choose <b>Mark as correct</b> if the source key is wrong; it counts as correct and clears the question from incorrect questions.</li>
+        <li>After checking a wrong answer, choose <b>Mark as correct</b> if the source key is wrong; it counts as correct and clears the question from incorrect questions.</li>
       </ul>
 
       <h4>Notes, flags and reports</h4>
@@ -7550,7 +7550,6 @@ function isCorrect(q){
 }
 function canOverrideAnswer(q){
   if(!part || !q || q.written || q.noAns || !checked[q.n]) return false;
-  if(!(part.incorrect || mode === "review")) return false;
   return !!manualCorrect[q.n] || !isCorrect(q);
 }
 function syncOverrideButton(q){
