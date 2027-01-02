@@ -3121,8 +3121,17 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <div class="mix-stats">
           <div class="mix-stat"><b id="mfPool">0</b><span id="mfPoolLabel">flagged questions</span></div>
         </div>
-        <div class="mix-controls single">
+        <div class="mix-controls">
           <label class="mix-field" for="mfSpecialty"><span>Specialty</span><select id="mfSpecialty"></select></label>
+          <label class="mix-field" for="mfKinds"><span>Question type</span>
+            <select id="mfKinds">
+              <option value="both">Both</option>
+              <option value="mcq">MCQ / EMQ</option>
+              <option value="sba">SBA</option>
+              <option value="saq">SAQ cases</option>
+            </select>
+          </label>
+          <label class="mix-field" for="mfLength"><span>Questions per run</span><select id="mfLength"></select></label>
         </div>
         <p class="mix-priority-note">Reviewing a flagged question does not remove its flag. Flags stay until you remove them with the Flag button.</p>
         <div class="mix-start-row">
@@ -3450,7 +3459,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
       <h4>Review and logs</h4>
       <ul>
         <li><b>Review by incorrect</b> draws questions still in your incorrect sets; a correct answer clears the question from incorrect.</li>
-        <li><b>Review by flagged</b> collects flagged questions without removing their flags.</li>
+        <li><b>Review by flagged</b> collects flagged questions without removing their flags; choose specialty, question type and length.</li>
         <li><b>Review by shuffle</b> draws unseen questions first, then repeats; choose specialty, question type and length.</li>
         <li><b>Review by year</b> builds a full paper with answers hidden until submit and scores kept separate from topic bests.</li>
         <li>Completed sessions keep downloadable logs with your answers, correct answers and topics.</li>
@@ -6001,8 +6010,31 @@ function flaggedSpecialtyName(value){
   const area = AREAS.find(item => item.key === key);
   return area ? area.name : "all specialties";
 }
+function flaggedKinds(){
+  try{
+    const k = localStorage.getItem("hku_mbbs_flagged_kinds_v1");
+    return k === "mcq" || k === "sba" || k === "saq" ? k : "both";
+  }catch(e){ return "both"; }
+}
+function setFlaggedKinds(k){
+  const v = k === "mcq" || k === "sba" || k === "saq" ? k : "both";
+  try{ localStorage.setItem("hku_mbbs_flagged_kinds_v1", v); }catch(e){ storageError(e); }
+  return v;
+}
+function flaggedLength(){
+  try{
+    const n = Math.round(Number(localStorage.getItem("hku_mbbs_flagged_length_v1")));
+    return Number.isFinite(n) && n >= 1 ? Math.min(n, 500) : 20;
+  }catch(e){ return 20; }
+}
+function setFlaggedLength(n){
+  const v = Math.min(500, Math.max(1, Math.round(Number(n)) || 20));
+  try{ localStorage.setItem("hku_mbbs_flagged_length_v1", String(v)); }catch(e){ storageError(e); }
+  return v;
+}
 function flaggedPool(){
   const specialty = flaggedSpecialty();
+  const kinds = flaggedKinds();
   const byArea = {}, totalByArea = {};
   AREAS.forEach(area => { byArea[area.key] = 0; totalByArea[area.key] = 0; });
   const items = [];
@@ -6011,15 +6043,19 @@ function flaggedPool(){
     if(!area) return;
     const flags = readAnnotations(p.key, "flags");
     if(!flags) return;
+    const partIsSba = p.kind === "sba";
     Object.keys(flags).map(Number).sort((a, b) => a - b).forEach(n => {
       const q = p.questions.find(item => item.n === n);
       if(!q || questionExcluded(area.key, q)) return;
+      if(kinds === "mcq" && (q.written || partIsSba)) return;
+      if(kinds === "sba" && !partIsSba) return;
+      if(kinds === "saq" && !q.written) return;
       totalByArea[area.key] = (totalByArea[area.key] || 0) + 1;
       byArea[area.key] = (byArea[area.key] || 0) + 1;
       if(specialty === "all" || specialty === area.key) items.push({ p: p, q: q });
     });
   });
-  return { items: items, byArea: byArea, totalByArea: totalByArea, specialty: specialty };
+  return { items: items, byArea: byArea, totalByArea: totalByArea, specialty: specialty, kinds: kinds };
 }
 function fillFlaggedSpecialtySelect(pool){
   const sel = $("mfSpecialty");
@@ -6033,7 +6069,31 @@ function fillFlaggedSpecialtySelect(pool){
   }
   sel.value = pool.specialty;
 }
-function flaggedPartFrom(items, specialty){
+function fillFlaggedKindsSelect(kinds){
+  const sel = $("mfKinds");
+  if(!sel) return;
+  const specialty = flaggedSpecialty();
+  const sig = availableQuestionKinds(specialty).join(",");
+  if(sel.dataset.signature !== sig){
+    sel.innerHTML = kindSelectOptionsHtml(specialty);
+    sel.dataset.signature = sig;
+  }
+  sel.value = kinds;
+}
+function fillFlaggedLengthSelect(){
+  const sel = $("mfLength");
+  if(!sel) return;
+  const current = flaggedLength();
+  const values = [...new Set([5, 10, 20, 30, 40, 50, 100, 200, 500, current])].sort((a, b) => a - b);
+  const signature = values.join(",");
+  if(sel.dataset.signature !== signature){
+    sel.innerHTML = values.map(n => `<option value="${n}">${n} question${n === 1 ? "" : "s"}</option>`).join("");
+    sel.dataset.signature = signature;
+  }
+  sel.value = String(current);
+}
+function flaggedPartFrom(items, specialty, kinds){
+  const k = kinds === "mcq" || kinds === "sba" || kinds === "saq" ? kinds : flaggedKinds();
   const spec = mixedSpecialtyKey(specialty);
   const from = flaggedSpecialtyName(spec);
   const topics = {};
@@ -6043,14 +6103,15 @@ function flaggedPartFrom(items, specialty){
     topics[it.q.topic] = { name: area.name + " · " + t.name, advice: t.advice };
     return Object.assign({}, it.q, { n: i + 1, __mp: it.p.key, __mq: it.q.n });
   });
+  const what = k === "mcq" ? "MCQ / EMQ " : k === "sba" ? "SBA " : k === "saq" ? "SAQ " : "";
   return { key: FLAGGED_KEY, mixed: true, flagged: true, kind: "choice",
-    title: "Review by flagged", kinds: "both", specialty: spec,
-    fullTitle: "Review by flagged — " + questions.length + " flagged question" + (questions.length === 1 ? "" : "s") + " from " + from,
+    title: "Review by flagged", kinds: k, specialty: spec,
+    fullTitle: "Review by flagged — " + questions.length + " " + what + "flagged question" + (questions.length === 1 ? "" : "s") + " from " + from,
     topics: topics, questions: questions };
 }
-function startFlaggedItems(items, specialty){
+function startFlaggedItems(items, specialty, kinds){
   ["flags", "highlights", "scratchpad"].forEach(kind => writeAnnotations(FLAGGED_KEY, kind, {}));
-  flaggedRun = flaggedPartFrom(items, specialty);
+  flaggedRun = flaggedPartFrom(items, specialty, kinds);
   part = flaggedRun;
   activeArea = MIXED_AREA;
   specialtyTabs[MIXED_AREA.key] = "choice";
@@ -6077,19 +6138,23 @@ function startFlaggedItems(items, specialty){
 function startFlaggedRun(){
   const pool = flaggedPool();
   if(!pool.items.length){ renderFlagged(); return; }
-  startFlaggedItems(pool.items, pool.specialty);
+  const items = pool.items.slice(0, Math.min(flaggedLength(), pool.items.length));
+  startFlaggedItems(items, pool.specialty, pool.kinds);
 }
 function resumeFlaggedRun(sess){
   const items = mixedItemsFromPairs(sess.mq);
   if(!items.length){ clearSession(FLAGGED_KEY); enterMixed("flagged"); return; }
-  flaggedRun = flaggedPartFrom(items, sess.ms);
+  flaggedRun = flaggedPartFrom(items, sess.ms, sess.mk);
   part = flaggedRun;
   reviewView = "flagged";
   beginSession(FLAGGED_KEY, sess, sess.i);
 }
 function renderFlagged(){
+  normalizeKindsForSpecialty(flaggedKinds(), flaggedSpecialty(), setFlaggedKinds);
   const pool = flaggedPool();
   fillFlaggedSpecialtySelect(pool);
+  fillFlaggedKindsSelect(pool.kinds);
+  fillFlaggedLengthSelect();
   $("mfPool").textContent = pool.items.length.toLocaleString();
   $("mfPoolLabel").textContent = pool.specialty === "all" ? "flagged across all specialties" : "flagged in " + flaggedSpecialtyName(pool.specialty);
   const sess = loadSession(FLAGGED_KEY);
@@ -6098,8 +6163,9 @@ function renderFlagged(){
     btn.disabled = false;
     btn.innerHTML = `▶ &nbsp;Resume run · Q ${Math.min(sess.i + 1, sess.q.length)}/${sess.q.length}`;
   }else if(pool.items.length){
+    const count = Math.min(flaggedLength(), pool.items.length);
     btn.disabled = false;
-    btn.innerHTML = `▶ &nbsp;Start ${pool.items.length} flagged question${pool.items.length === 1 ? "" : "s"}`;
+    btn.innerHTML = `▶ &nbsp;Start ${count} flagged question${count === 1 ? "" : "s"}`;
   }else{
     btn.disabled = true;
     btn.innerHTML = "▶ &nbsp;No flagged questions";
@@ -6513,7 +6579,7 @@ function restartMixed(){                          // the same draw again
     if(p && orig && !questionExcluded(subjectForPart(p).key, orig)) items.push({ p: p, q: orig });
   });
   if(items.length){
-    if(part && part.flagged) startFlaggedItems(items, part.specialty || "all");
+    if(part && part.flagged) startFlaggedItems(items, part.specialty || "all", part.kinds);
     else if(part && part.incorrect) startIncorrectItems(items, "full", part.specialty || "all", part.kinds);
     else startMixedItems(items, "full", specialty, kinds);
   }
@@ -7138,6 +7204,14 @@ $("mfSpecialty").addEventListener("change", () => {
   setFlaggedSpecialty($("mfSpecialty").value);
   renderFlagged();
 });
+$("mfKinds").addEventListener("change", () => {
+  setFlaggedKinds($("mfKinds").value);
+  renderFlagged();
+});
+$("mfLength").addEventListener("change", () => {
+  setFlaggedLength(Number($("mfLength").value));
+  renderFlagged();
+});
 $("btnFlaggedStart").addEventListener("click", () => {
   const sess = loadSession(FLAGGED_KEY);
   if(sess){ resumeFlaggedRun(sess); return; }
@@ -7149,13 +7223,13 @@ $("btnFlaggedResumePaused").addEventListener("click", () => {
 });
 $("btnFlaggedReplacePaused").addEventListener("click", () => {
   const pool = flaggedPool();
-  const count = pool.items.length;
+  const count = Math.min(flaggedLength(), pool.items.length);
   const message = count
     ? `Discard the paused flagged run and start a fresh review of ${count} flagged question${count === 1 ? "" : "s"} from ${flaggedSpecialtyName(pool.specialty)}?`
     : `Discard the paused flagged run? There are no flagged questions in ${flaggedSpecialtyName(pool.specialty)} right now.`;
   if(!confirm(message)) return;
   clearSession(FLAGGED_KEY);
-  if(count) startFlaggedItems(pool.items, pool.specialty); else renderFlagged();
+  if(count) startFlaggedRun(); else renderFlagged();
 });
 $("myYear").addEventListener("change", () => {
   setMockYear($("myYear").value);
