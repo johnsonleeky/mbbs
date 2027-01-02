@@ -1374,6 +1374,16 @@ html[data-theme] #screen-quiz .quiz-more .jump-form .btn.ghost:focus-visible{bac
 #screen-quiz .btn.quiz-primary{background:var(--accent-grad); color:var(--on-accent); border:0; box-shadow:0 10px 22px -14px rgba(177,45,99,.8); padding:10px 18px; font-weight:800;}
 #screen-quiz .btn.quiz-primary:hover,#screen-quiz .btn.quiz-primary:focus-visible{filter:brightness(1.04); outline:none;}
 #screen-quiz .btn.quiz-primary:disabled{opacity:.45; box-shadow:none;}
+#screen-quiz .btn.override-correct[aria-pressed="true"],
+html[data-theme] #screen-quiz .btn.override-correct[aria-pressed="true"]{
+  background:var(--good-soft); border-color:var(--good); color:var(--good);
+}
+#screen-quiz .btn.override-correct[aria-pressed="true"]:hover,
+#screen-quiz .btn.override-correct[aria-pressed="true"]:focus-visible,
+html[data-theme] #screen-quiz .btn.override-correct[aria-pressed="true"]:hover,
+html[data-theme] #screen-quiz .btn.override-correct[aria-pressed="true"]:focus-visible{
+  background:var(--good-soft); border-color:var(--good); color:var(--good);
+}
 @media (max-width:560px){
   .quiz-toolbar{align-items:flex-start;}
   .quiz-toolbar-actions{gap:5px; flex-wrap:wrap; justify-content:flex-end;}
@@ -3214,6 +3224,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
       
       <span class="dock-progress" id="dockProgress">1 / 1</span>
       <div class="quiz-primary-actions">
+        <button class="btn ghost small hidden override-correct" id="btnOverrideCorrect" type="button" aria-pressed="false">✓ Mark as correct</button>
         <button class="btn quiz-primary" id="btnSubmit" disabled>Check answer</button>
         <button class="btn quiz-primary hidden" id="btnNext">Next</button>
       </div>
@@ -3390,6 +3401,7 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
         <li><b>Map</b> shows the whole run, including answered, flagged and unanswered questions.</li>
         <li>Unanswered scored questions count as incorrect and are added to the topic’s incorrect questions.</li>
         <li>Wrong answers stay in the topic’s incorrect questions until answered correctly later or the attempt is deleted.</li>
+        <li>When reviewing incorrect questions, after checking a wrong answer choose <b>Mark as correct</b> if the source key is wrong; it counts as correct and clears the question from incorrect questions.</li>
       </ul>
 
       <h4>Notes, flags and reports</h4>
@@ -4945,6 +4957,7 @@ let crossedOut = {};               // desktop-only cross-outs by question number
 let checked = {};
 let revealed = {};
 let saqScores = {};                // written case number -> self-assessed score 0..10
+let manualCorrect = {};            // question number -> user marked the checked answer correct
 let runFinished = false;
 let annotationTimer = null;
 
@@ -6001,6 +6014,7 @@ function startFlaggedItems(items, specialty){
   specialtyTabs[MIXED_AREA.key] = "choice";
   mode = "full";
   answers = {};
+  manualCorrect = {};
   crossedOut = {};
   drafts = {};
   saqDrafts = {};
@@ -6185,6 +6199,7 @@ function startIncorrectItems(items, m, specialty, kinds){
   specialtyTabs[MIXED_AREA.key] = "choice";
   mode = m || "full";
   answers = {};
+  manualCorrect = {};
   crossedOut = {};
   drafts = {};
   saqDrafts = {};
@@ -6411,6 +6426,7 @@ function startMixedItems(items, m, specialty, kinds){
   specialtyTabs[MIXED_AREA.key] = "choice";
   mode = m || "full";
   answers = {};
+  manualCorrect = {};
   crossedOut = {};
   drafts = {};
   saqDrafts = {};
@@ -6893,6 +6909,7 @@ function startMockItems(items, year, specialty, kinds, review){
   specialtyTabs[MIXED_AREA.key] = "choice";
   mode = review ? "review" : "mock";
   answers = {};
+  manualCorrect = {};
   crossedOut = {};
   drafts = {};
   saqDrafts = {};
@@ -7401,6 +7418,7 @@ function beginSession(key, sess, startIdx){
   specialtyTabs[activeArea.key] = part.kind;
   mode = sess.m || "full";
   answers = {};
+  manualCorrect = sess.mc && typeof sess.mc === "object" ? Object.assign({}, sess.mc) : {};
   crossedOut = {};
   drafts = sess.x || {};
   saqDrafts = sess.sd || {};
@@ -7440,6 +7458,7 @@ function startReviewFrom(key, qids, m){
   specialtyTabs[activeArea.key] = part.kind;
   mode = m;
   answers = {};
+  manualCorrect = {};
   crossedOut = {};
   drafts = {};
   saqDrafts = {};
@@ -7525,8 +7544,32 @@ function uncheckedQids(){
 }
 
 function isCorrect(q){
+  if(manualCorrect[q.n] && !q.written) return !!checked[q.n];
   if(q.written && typeof saqScores[q.n] === "number") return !!checked[q.n] && saqScores[q.n] >= 5;
   return !!checked[q.n] && (answers[q.n] === q.answer || (q.alt || []).includes(answers[q.n]));
+}
+function canOverrideAnswer(q){
+  if(!part || !q || q.written || q.noAns || !checked[q.n]) return false;
+  if(!(part.incorrect || mode === "review")) return false;
+  return !!manualCorrect[q.n] || !isCorrect(q);
+}
+function syncOverrideButton(q){
+  const btn = $("btnOverrideCorrect");
+  if(!btn) return;
+  const show = canOverrideAnswer(q);
+  btn.classList.toggle("hidden", !show);
+  if(!show){
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = "✓ Mark as correct";
+    btn.title = "Source answer key is wrong? Count your answer as correct";
+    btn.setAttribute("aria-label", "Mark this question as correct");
+    return;
+  }
+  const active = !!manualCorrect[q.n];
+  btn.setAttribute("aria-pressed", String(active));
+  btn.textContent = active ? "✓ Marked correct" : "✓ Mark as correct";
+  btn.title = active ? "Undo — count this answer as incorrect" : "Source answer key is wrong? Count your answer as correct";
+  btn.setAttribute("aria-label", active ? "Undo marking this question as correct" : "Mark this question as correct");
 }
 
 function updateNavigation(){
@@ -7899,6 +7942,7 @@ function renderQ(){
   });
   const lastLetter = q.opts[q.opts.length - 1].l;
   $("feedbackZone").innerHTML = "";
+  syncOverrideButton(q);
   $("btnQuit").classList.remove("hidden");
   if(structuredSaq){
     $("qStem").classList.add("hidden");
@@ -8058,12 +8102,20 @@ function moveChoice(direction){
 
 function renderCheckedFeedback(q){
   const chosen = answers[q.n];
+  const overridden = !!manualCorrect[q.n] && !q.written;
   $("qOpts").classList.remove("hidden");
   $("qOpts").querySelectorAll(".opt").forEach(button => {
     button.disabled = true;
     if(button.classList.contains("unavailable")) return;
     if(q.noAns){
       button.classList.add("dimmed");
+    }else if(overridden){
+      if(button.dataset.l === chosen){
+        button.classList.add("correct");
+        button.innerHTML += '<span class="tick">✓</span>';
+      }else{
+        button.classList.add("dimmed");
+      }
     }else if(button.dataset.l === q.answer || (q.alt || []).includes(button.dataset.l)){
       button.classList.add("correct");
       button.innerHTML += '<span class="tick">✓</span>';
@@ -8082,9 +8134,11 @@ function renderCheckedFeedback(q){
     const label = [q.answer, ...(q.alt || [])].join("/");
     const banner = q.written
       ? `<div class="banner ${isCorrect(q) ? "good" : "bad"}">Self-assessment recorded: ${esc(optText(q, chosen))}.</div>`
-      : isCorrect(q)
-        ? `<div class="banner good">✓ Correct — the answer is ${label}. Your choice: ${chosen}.</div>`
-        : `<div class="banner bad">✕ Incorrect — the correct answer is ${label} (your choice: ${chosen}).</div>`;
+      : overridden
+        ? `<div class="banner good">✓ Marked as correct by you — your choice ${chosen} counts as correct (source key: ${label}).</div>`
+        : isCorrect(q)
+          ? `<div class="banner good">✓ Correct — the answer is ${label}. Your choice: ${chosen}.</div>`
+          : `<div class="banner bad">✕ Incorrect — the correct answer is ${label} (your choice: ${chosen}).</div>`;
     $("feedbackZone").innerHTML = banner +
       `<div class="expl-box"><div class="expl-title">${q.written ? "Answer · self-assessment only" : "Explanation"}</div><div class="expl">${renderExpl(q.expl)}</div></div>` +
       renderAiSug(q) +
@@ -8096,6 +8150,7 @@ function renderCheckedFeedback(q){
   $("btnNext").classList.remove("hidden");
   $("btnNext").textContent = idx === queue.length - 1 ? primaryActionText("See my results →", "Results") : "Next";
   if(q.written) $("feedbackZone").after($("qOpts"));
+  syncOverrideButton(q);
   applySavedHighlights();
 }
 
@@ -8200,6 +8255,7 @@ function saveQuizProgress(){
     x: drafts,
     sd: saqDrafts,
     sg: saqScores,
+    mc: Object.assign({}, manualCorrect),
     u: new Date().toISOString()
   };
   if(part.mixed){ sess.mk = part.kinds; sess.ms = part.specialty || "all"; sess.mq = mixedPairs(part); }
@@ -9037,6 +9093,13 @@ $("btnHubFromLogs").addEventListener("click", backToHub);
 $("btnHubFromRev").addEventListener("click", backToHub);
 $("btnSubmit").addEventListener("click", submit);
 $("btnNext").addEventListener("click", next);
+$("btnOverrideCorrect").addEventListener("click", () => {
+  const q = QS()[queue[idx]];
+  if(!canOverrideAnswer(q)) return;
+  if(manualCorrect[q.n]) delete manualCorrect[q.n];
+  else manualCorrect[q.n] = true;
+  renderQ();
+});
 $("btnRestart").addEventListener("click", ()=>{ currentRecord = null; clearSession(part.key); if(part.mock){ restartMock(); return; } if(part.mixed){ restartMixed(); return; } startReviewFrom(part.key, QS().map(q=>q.n), "full"); });
 $("btnRestart2").addEventListener("click", ()=>{ clearSession(part.key); if(part.mockReview){ enterMixed("year"); return; } if(part.mock){ restartMock(); return; } if(part.mixed){ restartMixed(); return; } startReviewFrom(part.key, QS().map(q=>q.n), "full"); });
 $("btnReviewWrongRes").addEventListener("click", ()=>{
@@ -10319,8 +10382,8 @@ function reviewSearchTopic(item){
 function captureSearchRun(){
   return {
     part, activeArea, mode, queue:queue.slice(), idx,
-    answers:{...answers}, checked:{...checked}, revealed:{...revealed},
-    drafts:{...drafts}, saqDrafts:{...saqDrafts}, runFinished
+    answers:{...answers}, manualCorrect:{...manualCorrect}, checked:{...checked}, revealed:{...revealed},
+    drafts:{...drafts}, saqDrafts:{...saqDrafts}, saqScores:{...saqScores}, runFinished
   };
 }
 
@@ -10846,7 +10909,7 @@ function filterSessionForYearFilter(partObj, sess, startIdx){
       q: keptPositions.map(i => oldQueue[i]),
       i: newIdx,
       a: prune(sess.a), c: prune(sess.c), r: prune(sess.r),
-      x: prune(sess.x), sd: prune(sess.sd), sg: prune(sess.sg)
+      x: prune(sess.x), sd: prune(sess.sd), sg: prune(sess.sg), mc: prune(sess.mc)
     }),
     startIndex: newIdx
   };
@@ -11611,6 +11674,7 @@ function restoreRunState(saved){
   queue = saved.queue;
   idx = saved.idx;
   answers = saved.answers;
+  manualCorrect = saved.manualCorrect ? Object.assign({}, saved.manualCorrect) : {};
   crossedOut = {};
   checked = saved.checked;
   revealed = saved.revealed;
