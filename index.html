@@ -2843,11 +2843,16 @@ body.is-reordering, body.is-reordering *{cursor:grabbing!important; user-select:
 .print-document .export-note-body{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:11.5pt;line-height:1.55;color:var(--print-ink,#2E2026);white-space:pre-wrap;overflow-wrap:anywhere;}
 .print-document pre.export-log{margin:0;font-family:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;font-size:8.6pt;line-height:1.48;color:var(--print-ink,#2E2026);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
 @media print{
-  @page{size:A4;margin:14mm 14mm 18mm;}
+  @page{size:A4;margin:0;}
   html.print-export,html.print-export body{background:var(--print-page,#fff) !important;color:var(--print-ink,#2E2026) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
   html.print-export body::before,html.print-export body::after{display:none !important;content:none !important;}
   html.print-export body > *:not(.print-document){display:none !important;}
-  html.print-export .print-document{display:block !important;background:var(--print-page,#fff) !important;color:var(--print-ink,#2E2026) !important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:11pt;line-height:1.5;}
+  html.print-export .print-document{
+    display:block !important;background:var(--print-page,#fff) !important;color:var(--print-ink,#2E2026) !important;
+    padding:14mm 14mm 18mm;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:11pt;line-height:1.5;
+  }
   html.print-export .print-document *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
 }
 </style>
